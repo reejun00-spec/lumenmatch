@@ -1,8 +1,8 @@
 /* =========================================================
-   루멘매치 LumenMatch — Service Worker (PWA v0.3)
+   루멘매치 LumenMatch — Service Worker (PWA v1.0)
    오프라인 정적 자산 캐시 · 외부 요청 없음
    ========================================================= */
-const CACHE_NAME = 'lumenmatch-pwa-v0.3';
+const CACHE_NAME = 'lumenmatch-pwa-v1.0';
 const APP_SHELL = [
   './',
   './index.html',

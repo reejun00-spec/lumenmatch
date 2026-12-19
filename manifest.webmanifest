@@ -1,7 +1,7 @@
 {
   "name": "루멘매치 LumenMatch",
   "short_name": "루멘매치",
-  "description": "실감미디어·전시·팝업 제작을 위한 표준 견적 시뮬레이터와 검증 제작사 매칭 플랫폼 — AX 컬처 랩 신사업 플랫폼",
+  "description": "관공서·공공기관·유관기관·기업체·사기업 5대 발주처를 위한 실감미디어 표준 견적·RFP 3부 생성·제작사 매칭·1:1 견적 채팅·평가위원 신청서 자동화 플랫폼 — AX 컬처 랩 신사업 플랫폼 v1.0",
   "lang": "ko",
   "dir": "ltr",
   "id": "./",
@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "portrait-primary",
-  "background_color": "#070d1b",
-  "theme_color": "#070d1b",
+  "background_color": "#f6f8fb",
+  "theme_color": "#f6f8fb",
   "categories": ["business", "productivity"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
@@ -22,24 +22,24 @@
   ],
   "shortcuts": [
     {
-      "name": "표준 견적 60초",
-      "short_name": "견적",
-      "description": "조건만 입력하면 예산 범위를 즉시 계산",
+      "name": "60초 표준 견적",
+      "short_name": "견적·RFP",
+      "description": "조건만 고르면 예산 범위와 RFP 3부를 즉시 생성",
       "url": "./index.html#quote",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "제작사 매칭",
+      "name": "제작사 매칭·채팅",
       "short_name": "매칭",
-      "description": "조건에 맞는 제작사 3곳 제안 비교",
+      "description": "적합도 순 제작사 카드와 1:1 견적 채팅",
       "url": "./index.html#match",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "입찰 레이더",
-      "short_name": "입찰",
-      "description": "실감미디어 공공입찰·낙찰 사례",
-      "url": "./index.html#radar",
+      "name": "평가위원 신청서",
+      "short_name": "평가위원",
+      "description": "평가위원 신청서·경력요약·보안각서·동의서 자동 생성",
+      "url": "./index.html#evaluator",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
