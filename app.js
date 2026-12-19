@@ -1938,22 +1938,35 @@
       }).catch(() => { /* 등록 실패 시에도 앱은 정상 동작 */ });
     });
   }
-  function copyText(t) {
-    const done = () => toast('클립보드에 복사했습니다.');
+  function copyText(t, title) {
+    const openFallback = () => openCopySheet(t, title || '복사용 텍스트');
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t));
+        navigator.clipboard.writeText(t).then(() => toast('클립보드에 복사했습니다.'), openFallback);
         return;
       }
     } catch (e) { /* fallthrough */ }
-    fallbackCopy(t);
+    openFallback();
   }
-  function fallbackCopy(t) {
-    const ta = document.createElement('textarea');
-    ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); toast('클립보드에 복사했습니다.'); } catch (e) { toast('복사에 실패했습니다. 문서를 선택해 복사해 주세요.'); }
-    document.body.removeChild(ta);
+  function openCopySheet(text, title) {
+    openSheet(title, '<p class="hint" style="margin:0 0 8px">이 화면에서는 자동 복사가 막혀 있을 수 있습니다. 아래 텍스트를 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>' +
+      '<div class="export-preview" id="copy-sheet-text">' + esc(text) + '</div>' +
+      '<div class="sheet-actions" style="margin-top:10px"><button type="button" class="btn btn-primary btn-sm" id="copy-sheet-select">전체 선택</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="copy-sheet-close">닫기</button></div>');
+    const box = $('copy-sheet-text');
+    const selBtn = $('copy-sheet-select');
+    if (selBtn && box) selBtn.addEventListener('click', () => {
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(range);
+        box.scrollIntoView({ block: 'nearest' });
+        toast('전체 선택했습니다. 길게 눌러 복사하세요.');
+      } catch (e) { toast('텍스트를 길게 눌러 선택해 주세요.'); }
+    });
+    const closeBtn = $('copy-sheet-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeSheet);
   }
 
   /* =========================================================
@@ -1999,7 +2012,7 @@
     $('btn-rfp-export').addEventListener('click', exportRfpPackage);
     $('btn-rfp-copy').addEventListener('click', () => {
       if (!store.rfpDraft) { toast('먼저 기본 초안을 생성해 주세요.'); return; }
-      copyText(currentRfpText(!!store.rfpDraft.exported));
+      copyText(currentRfpText(!!store.rfpDraft.exported), 'RFP 초안 텍스트');
     });
     $('btn-rfp-print').addEventListener('click', () => window.print());
 
@@ -2033,7 +2046,7 @@
     $('btn-eval-copy').addEventListener('click', () => {
       const app = currentEvalApp();
       if (!app) { toast('먼저 신청서를 생성해 주세요.'); return; }
-      copyText(currentEvalText(!!app.exported));
+      copyText(currentEvalText(!!app.exported), '평가위원 신청서 텍스트');
     });
     $('btn-eval-print').addEventListener('click', () => window.print());
 
