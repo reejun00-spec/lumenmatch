@@ -1,0 +1,46 @@
+{
+  "name": "루멘매치 LumenMatch",
+  "short_name": "루멘매치",
+  "description": "실감미디어·전시·팝업 제작을 위한 표준 견적 시뮬레이터와 검증 제작사 매칭 플랫폼 — AX 컬처 랩 신사업 플랫폼",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#070d1b",
+  "theme_color": "#070d1b",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    {
+      "name": "표준 견적 60초",
+      "short_name": "견적",
+      "description": "조건만 입력하면 예산 범위를 즉시 계산",
+      "url": "./index.html#quote",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "제작사 매칭",
+      "short_name": "매칭",
+      "description": "조건에 맞는 제작사 3곳 제안 비교",
+      "url": "./index.html#match",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "입찰 레이더",
+      "short_name": "입찰",
+      "description": "실감미디어 공공입찰·낙찰 사례",
+      "url": "./index.html#radar",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
