@@ -124,13 +124,88 @@
     d6: { name: '약 6개월', f: 1.12 },
     d12: { name: '1년 이상 (상설)', f: 1.2 }
   };
+  // 전국 17개 시·도 + 해외. 가격 계수는 기존 5단계 체계를 그대로 유지한다
+  // (서울 1.0 / 경기·인천 1.05 / 광역시·도 1.10 / 제주 1.14 / 해외 1.20).
+  // group은 제작사 매칭 시 같은 권역(근접 지역) 가산점에만 쓰인다.
   const REGIONS = {
-    seoul: { name: '서울', f: 1.0 },
-    metro: { name: '경기·인천', f: 1.05 },
-    local: { name: '지방 (광역시·도)', f: 1.1 },
-    jeju: { name: '제주', f: 1.14 },
-    overseas: { name: '해외', f: 1.2 }
+    seoul: { name: '서울', f: 1.0, group: '수도권' },
+    gyeonggi: { name: '경기', f: 1.05, group: '수도권' },
+    incheon: { name: '인천', f: 1.05, group: '수도권' },
+    gangwon: { name: '강원', f: 1.1, group: '수도권' },
+    chungbuk: { name: '충북', f: 1.1, group: '충청권' },
+    chungnam: { name: '충남', f: 1.1, group: '충청권' },
+    daejeon: { name: '대전', f: 1.1, group: '충청권' },
+    sejong: { name: '세종', f: 1.1, group: '충청권' },
+    jeonbuk: { name: '전북', f: 1.1, group: '호남권' },
+    jeonnam: { name: '전남', f: 1.1, group: '호남권' },
+    gwangju: { name: '광주', f: 1.1, group: '호남권' },
+    gyeongbuk: { name: '경북', f: 1.1, group: '대경권' },
+    daegu: { name: '대구', f: 1.1, group: '대경권' },
+    gyeongnam: { name: '경남', f: 1.1, group: '동남권' },
+    busan: { name: '부산', f: 1.1, group: '동남권' },
+    ulsan: { name: '울산', f: 1.1, group: '동남권' },
+    jeju: { name: '제주', f: 1.14, group: '제주권' },
+    overseas: { name: '해외', f: 1.2, group: '해외' }
   };
+  // 2단계 지역 선택: 광역 시·도(17) → 기초 시·군·구(전체 포함).
+  // 전국 226개 기초자치단체 + 세종특별자치시(단일) + 제주 행정시 2개 = 229개, 빠짐없이 수록.
+  const SIDO_DISTRICTS = {
+    seoul: ['종로구','중구','용산구','성동구','광진구','동대문구','중랑구','성북구','강북구','도봉구','노원구','은평구','서대문구','마포구','양천구','강서구','구로구','금천구','영등포구','동작구','관악구','서초구','강남구','송파구','강동구'],
+    gyeonggi: ['수원시','용인시','고양시','성남시','화성시','부천시','남양주시','안산시','평택시','안양시','시흥시','파주시','김포시','의정부시','광주시','하남시','이천시','양주시','구리시','오산시','안성시','포천시','의왕시','군포시','여주시','광명시','동두천시','과천시','가평군','양평군','연천군'],
+    incheon: ['중구','동구','미추홀구','연수구','남동구','부평구','계양구','서구','강화군','옹진군'],
+    gangwon: ['춘천시','원주시','강릉시','동해시','태백시','속초시','삼척시','홍천군','횡성군','영월군','평창군','정선군','철원군','화천군','양구군','인제군','고성군','양양군'],
+    chungbuk: ['청주시','충주시','제천시','보은군','옥천군','영동군','증평군','진천군','괴산군','음성군','단양군'],
+    chungnam: ['천안시','공주시','보령시','아산시','서산시','논산시','계룡시','당진시','금산군','부여군','서천군','청양군','홍성군','예산군','태안군'],
+    daejeon: ['동구','중구','서구','유성구','대덕구'],
+    sejong: ['세종시'],
+    jeonbuk: ['전주시','군산시','익산시','정읍시','남원시','김제시','완주군','진안군','무주군','장수군','임실군','순창군','고창군','부안군'],
+    jeonnam: ['목포시','여수시','순천시','나주시','광양시','담양군','곡성군','구례군','고흥군','보성군','화순군','장흥군','강진군','해남군','영암군','무안군','함평군','영광군','장성군','완도군','진도군','신안군'],
+    gwangju: ['동구','서구','남구','북구','광산구'],
+    gyeongbuk: ['포항시','경주시','김천시','안동시','구미시','영주시','영천시','상주시','문경시','경산시','의성군','청송군','영양군','영덕군','청도군','고령군','성주군','칠곡군','예천군','봉화군','울진군','울릉군'],
+    daegu: ['중구','동구','서구','남구','북구','수성구','달서구','달성군','군위군'],
+    gyeongnam: ['창원시','진주시','통영시','사천시','김해시','밀양시','거제시','양산시','의령군','함안군','창녕군','고성군','남해군','하동군','산청군','함양군','거창군','합천군'],
+    busan: ['중구','서구','동구','영도구','부산진구','동래구','남구','북구','해운대구','사하구','금정구','강서구','연제구','수영구','사상구','기장군'],
+    ulsan: ['중구','남구','동구','북구','울주군'],
+    jeju: ['제주시','서귀포시']
+  };
+  Object.keys(SIDO_DISTRICTS).forEach((k) => { if (REGIONS[k]) REGIONS[k].districts = SIDO_DISTRICTS[k]; });
+  // v0.2 이전 localStorage에 저장된 권역 코드 호환(견적 기록·의뢰 메타 표시용)
+  const LEGACY_REGION_INFO = {
+    metro: { name: '경기·인천', f: 1.05 },
+    local: { name: '지방 (광역시·도)', f: 1.1 }
+  };
+  function regionInfo(code) { return REGIONS[code] || LEGACY_REGION_INFO[code] || null; }
+  function regionLabel(code) { const r = regionInfo(code); return r ? r.name : ''; }
+  function regionFactor(code) { const r = regionInfo(code); return r ? r.f : 1.0; }
+  function makerRegionCode(regionName) {
+    return Object.keys(REGIONS).find((k) => REGIONS[k].name === regionName) || null;
+  }
+  function regionBonus(inputCode, makerRegion) {
+    const mc = makerRegionCode(makerRegion);
+    if (!mc) return 0;
+    if (REGIONS[inputCode]) {
+      if (REGIONS[inputCode].name === makerRegion) return 4;
+      if (REGIONS[inputCode].group === REGIONS[mc].group) return 2;
+      return 0;
+    }
+    // v0.2 저장 의뢰 호환
+    if (inputCode === 'metro') return (makerRegion === '경기' || makerRegion === '인천') ? 4 : ((makerRegion === '서울' || makerRegion === '강원') ? 2 : 0);
+    if (inputCode === 'local') return (makerRegion !== '서울' && makerRegion !== '경기' && makerRegion !== '인천' && makerRegion !== '제주' && makerRegion !== '해외') ? 4 : 0;
+    if (inputCode === 'jeju') return makerRegion === '제주' ? 4 : 0;
+    if (inputCode === 'overseas') return 0;
+    return 0;
+  }
+  function domesticRegionNames() {
+    return Object.keys(REGIONS).filter((k) => k !== 'overseas').map((k) => REGIONS[k].name);
+  }
+  function districtNames(regionCode) { return (REGIONS[regionCode] && REGIONS[regionCode].districts) || []; }
+  function populateDistrictOptions(selectId, regionCode, keep) {
+    const el = document.getElementById(selectId);
+    if (!el) return;
+    const list = ['전체'].concat(districtNames(regionCode));
+    el.innerHTML = list.map((d) => '<option value="' + esc(d) + '">' + esc(d) + '</option>').join('');
+    el.value = (keep && list.indexOf(keep) >= 0) ? keep : '전체';
+  }
   const URGENCY = {
     standard: { name: '표준 일정', f: 1.0 },
     fast: { name: '다소 급함 (표준의 80%)', f: 1.15 },
@@ -163,6 +238,7 @@
       interaction: document.getElementById('q-interaction').value,
       duration: document.getElementById('q-duration').value,
       region: document.getElementById('q-region').value,
+      district: document.getElementById('q-district').value,
       urgency: document.getElementById('q-urgency').value,
       hardware: document.getElementById('q-hardware').checked
     };
@@ -177,7 +253,7 @@
     const methodF = METHODS[inp.method].f;
     const interF = INTERACTIONS[inp.interaction].f;
     const durF = DURATIONS[inp.duration].f;
-    const regF = REGIONS[inp.region].f;
+    const regF = regionFactor(inp.region);
     const urgF = URGENCY[inp.urgency].f;
     let mid = t.base * areaF * screenF * methodF * interF * durF * regF * urgF;
     if (inp.hardware) mid = mid * 1.35;
@@ -252,18 +328,20 @@
      2) 제작사(데모) 데이터 · 매칭
      ========================================================= */
   const MAKERS = [
-    { id: 'm1', name: '스튜디오 루멘', region: '서울', min: 5000, since: 2019, projects: 48, response: 96, rating: 4.9, tags: ['미디어파사드', '전시관', '3D', '프로젝션'], badges: ['사업자 검증', '포트폴리오 검증', '표준계약 사용'] },
-    { id: 'm2', name: '프로젝션랩', region: '서울', min: 3000, since: 2018, projects: 34, response: 94, rating: 4.8, tags: ['미디어파사드', '인터랙티브', '프로젝션'], badges: ['사업자 검증', '표준계약 사용'] },
-    { id: 'm3', name: '모먼트 스튜디오', region: '서울', min: 1500, since: 2020, projects: 62, response: 97, rating: 4.8, tags: ['팝업', '행사', '브랜드체험'], badges: ['사업자 검증', '포트폴리오 검증'] },
-    { id: 'm4', name: '비주얼웍스', region: '경기', min: 4000, since: 2017, projects: 41, response: 92, rating: 4.7, tags: ['전시관', '4D', '특수영상', '3D'], badges: ['사업자 검증', '포트폴리오 검증'] },
-    { id: 'm5', name: '인터랙트랩', region: '대전', min: 1200, since: 2021, projects: 29, response: 98, rating: 4.9, tags: ['인터랙티브', '키오스크', '전시관'], badges: ['사업자 검증', '표준계약 사용'] },
-    { id: 'm6', name: '딥스테이지', region: '부산', min: 6000, since: 2018, projects: 22, response: 90, rating: 4.8, tags: ['미디어파사드', '3D', '프로젝션'], badges: ['사업자 검증', '포트폴리오 검증'] },
-    { id: 'm7', name: '파노라마랩', region: '서울', min: 800, since: 2022, projects: 57, response: 95, rating: 4.6, tags: ['사이니지', '행사', '영상', '팝업'], badges: ['사업자 검증'] },
-    { id: 'm8', name: '빛결 스튜디오', region: '광주', min: 2500, since: 2020, projects: 18, response: 93, rating: 4.7, tags: ['전시관', '미디어파사드', '3D'], badges: ['사업자 검증', '표준계약 사용'] },
-    { id: 'm9', name: '펄스 인터랙티브', region: '서울', min: 3500, since: 2019, projects: 25, response: 95, rating: 4.8, tags: ['인터랙티브', '4D', '키오스크'], badges: ['사업자 검증', '포트폴리오 검증'] },
-    { id: 'm10', name: '스페이스모먼트', region: '경기', min: 1000, since: 2021, projects: 39, response: 96, rating: 4.6, tags: ['팝업', '행사', '키오스크'], badges: ['사업자 검증'] },
-    { id: 'm11', name: '노바픽처스', region: '대구', min: 3000, since: 2016, projects: 20, response: 89, rating: 4.5, tags: ['4D', '특수영상', '사이니지'], badges: ['사업자 검증'] },
-    { id: 'm12', name: '오션미디어', region: '제주', min: 2000, since: 2020, projects: 15, response: 91, rating: 4.7, tags: ['미디어파사드', '행사', '사이니지'], badges: ['사업자 검증', '표준계약 사용'] }
+    { id: 'm1', name: '스튜디오 루멘', region: '서울', district: '마포구', min: 5000, since: 2019, projects: 48, response: 96, rating: 4.9, tags: ['미디어파사드', '전시관', '3D', '프로젝션'], badges: ['사업자 검증', '포트폴리오 검증', '표준계약 사용'] },
+    { id: 'm2', name: '프로젝션랩', region: '서울', district: '성동구', min: 3000, since: 2018, projects: 34, response: 94, rating: 4.8, tags: ['미디어파사드', '인터랙티브', '프로젝션'], badges: ['사업자 검증', '표준계약 사용'] },
+    { id: 'm3', name: '모먼트 스튜디오', region: '서울', district: '강남구', min: 1500, since: 2020, projects: 62, response: 97, rating: 4.8, tags: ['팝업', '행사', '브랜드체험'], badges: ['사업자 검증', '포트폴리오 검증'] },
+    { id: 'm4', name: '비주얼웍스', region: '경기', district: '성남시', min: 4000, since: 2017, projects: 41, response: 92, rating: 4.7, tags: ['전시관', '4D', '특수영상', '3D'], badges: ['사업자 검증', '포트폴리오 검증'] },
+    { id: 'm5', name: '인터랙트랩', region: '대전', district: '유성구', min: 1200, since: 2021, projects: 29, response: 98, rating: 4.9, tags: ['인터랙티브', '키오스크', '전시관'], badges: ['사업자 검증', '표준계약 사용'] },
+    { id: 'm6', name: '딥스테이지', region: '부산', district: '해운대구', min: 6000, since: 2018, projects: 22, response: 90, rating: 4.8, tags: ['미디어파사드', '3D', '프로젝션'], badges: ['사업자 검증', '포트폴리오 검증'] },
+    { id: 'm7', name: '파노라마랩', region: '서울', district: '송파구', min: 800, since: 2022, projects: 57, response: 95, rating: 4.6, tags: ['사이니지', '행사', '영상', '팝업'], badges: ['사업자 검증'] },
+    { id: 'm8', name: '빛결 스튜디오', region: '광주', district: '동구', min: 2500, since: 2020, projects: 18, response: 93, rating: 4.7, tags: ['전시관', '미디어파사드', '3D'], badges: ['사업자 검증', '표준계약 사용'] },
+    { id: 'm9', name: '펄스 인터랙티브', region: '서울', district: '영등포구', min: 3500, since: 2019, projects: 25, response: 95, rating: 4.8, tags: ['인터랙티브', '4D', '키오스크'], badges: ['사업자 검증', '포트폴리오 검증'] },
+    { id: 'm10', name: '스페이스모먼트', region: '경기', district: '수원시', min: 1000, since: 2021, projects: 39, response: 96, rating: 4.6, tags: ['팝업', '행사', '키오스크'], badges: ['사업자 검증'] },
+    { id: 'm11', name: '노바픽처스', region: '대구', district: '수성구', min: 3000, since: 2016, projects: 20, response: 89, rating: 4.5, tags: ['4D', '특수영상', '사이니지'], badges: ['사업자 검증'] },
+    { id: 'm12', name: '오션미디어', region: '제주', district: '제주시', min: 2000, since: 2020, projects: 15, response: 91, rating: 4.7, tags: ['미디어파사드', '행사', '사이니지'], badges: ['사업자 검증', '표준계약 사용'] },
+    { id: 'm13', name: '설악 비주얼랩', region: '강원', district: '춘천시', min: 2200, since: 2019, projects: 27, response: 94, rating: 4.8, tags: ['미디어파사드', '전시관', '3D', '프로젝션'], badges: ['사업자 검증', '포트폴리오 검증'] },
+    { id: 'm14', name: '빛바다 스튜디오', region: '전남', district: '여수시', min: 2000, since: 2020, projects: 21, response: 93, rating: 4.7, tags: ['미디어파사드', '전시관', '사이니지', '3D'], badges: ['사업자 검증', '표준계약 사용'] }
   ];
   const SPECIALTIES = ['전체', '미디어파사드', '전시관', '팝업', '인터랙티브', '4D', '키오스크', '행사', '사이니지'];
 
@@ -279,8 +357,7 @@
     score += Math.min(42, overlap * 14);
     score += Math.round((maker.rating - 4.5) * 10);
     score += Math.round((maker.response - 85) / 5);
-    if (REGIONS[q.input.region] && REGIONS[q.input.region].name.indexOf(maker.region) === 0) score += 4;
-    if (q.input.region === 'seoul' && (maker.region === '서울' || maker.region === '경기')) score += 2;
+    score += regionBonus(q.input.region, maker.region);
     if (maker.min <= q.high) score += 6; else score -= 12;
     return Math.max(35, Math.min(99, score));
   }
@@ -295,16 +372,24 @@
   }
   function renderRegionOptions() {
     const sel = document.getElementById('filter-region');
-    const regions = ['전체'].concat(Array.from(new Set(MAKERS.map((m) => m.region))));
+    const regions = ['전체'].concat(domesticRegionNames());
     sel.innerHTML = regions.map((r) => '<option value="' + esc(r) + '">' + (r === '전체' ? '지역 전체' : esc(r)) + '</option>').join('');
+    populateDistrictOptions('filter-district', 'all', null);
+  }
+  function onFilterRegionChange() {
+    const sel = document.getElementById('filter-region');
+    const code = Object.keys(REGIONS).find((k) => REGIONS[k].name === sel.value) || 'all';
+    populateDistrictOptions('filter-district', code, null);
+    renderMakers();
   }
 
   function renderMakers() {
     const req = getActiveRequest();
     const q = req ? req.quote : null;
     const region = document.getElementById('filter-region').value || '전체';
+    const district = document.getElementById('filter-district').value || '전체';
     const sort = document.getElementById('filter-sort').value || 'fit';
-    let list = MAKERS.filter((m) => (filterSpecialty === '전체' || m.tags.includes(filterSpecialty)) && (region === '전체' || m.region === region));
+    let list = MAKERS.filter((m) => (filterSpecialty === '전체' || m.tags.includes(filterSpecialty)) && (region === '전체' || m.region === region) && (district === '전체' || m.district === district));
     list = list.map((m) => Object.assign({}, m, { fit: fitScore(m, q) }));
     list.sort((a, b) => {
       if (sort === 'rating') return b.rating - a.rating;
@@ -394,7 +479,8 @@
     empty.hidden = true; box.hidden = false;
     const q = req.quote;
     const inTypes = Object.keys(PROJECT_TYPES).find((k) => PROJECT_TYPES[k].name === q.typeName);
-    const meta = (REGIONS[q.input.region] ? REGIONS[q.input.region].name : '') + ' · ' +
+    const districtLabel = (q.input.district && q.input.district !== '전체') ? ' ' + q.input.district : '';
+    const meta = regionLabel(q.input.region) + districtLabel + ' · ' +
       (METHODS[q.input.method] ? METHODS[q.input.method].name : '') + ' · ' +
       (INTERACTIONS[q.input.interaction] ? INTERACTIONS[q.input.interaction].name : '') + ' · ' +
       (DURATIONS[q.input.duration] ? DURATIONS[q.input.duration].name : '') +
@@ -460,23 +546,31 @@
      3) 입찰 레이더 (실제 공개 공고·낙찰 요약 — demo)
      ========================================================= */
   const RADAR = [
-    { id: 'b1', title: '옛 전남도청 미디어파사드 제작 및 설치', org: '문화체육관광부', type: '미디어파사드', region: '전남', budget: 199000, award: 195000, participants: 9, date: '2026-12-16 계약', state: '낙찰', note: '배정예산 1,990,000,000원 · 낙찰 1,950,000,000원 (프리다츠 70% · 모노플로 30%) · 제한경쟁·협상에 의한 계약', url: 'https://work.00data.kr/projects/R26BK01828472' },
-    { id: 'b2', title: '빛섬 파크 미디어아트 콘텐츠 개발 용역', org: '여수시', type: '미디어아트', region: '전남', budget: 143500, award: null, participants: null, date: '2026-12-14 제안서 마감', state: '공고', note: '기초금액 1,435,000,000원(부가세 포함) · 24개월 · 연차별 2.2억 / 3.65억 / 8.5억 · 협상에 의한 계약', url: 'https://www.g2b.go.kr/' },
-    { id: 'b3', title: '애기봉평화생태공원 미디어아트 전시콘텐츠 조성', org: '김포시', type: '미디어아트', region: '경기', budget: 25000, award: null, participants: null, date: '2026-08-10 마감', state: '공고', note: '기초금액 250,000,000원 · 추정가격 227,272,727원 · 제한경쟁·총액입찰·협상에 의한 계약', url: 'https://www.g2b.go.kr/' },
-    { id: 'b4', title: '금강권 역사문화관광 플랫폼 구축사업 영상 제작 용역', org: '충청남도 부여군', type: '미디어아트', region: '충남', budget: 22000, award: 19140, participants: 4, date: '2026-12-14 계약', state: '낙찰', note: '배정예산 220,000,000원 · 낙찰 191,400,000원 (엔토닉크리에이티브) · 참가 4곳', url: 'https://work.00data.kr/projects/R26BK01815755' },
-    { id: 'b5', title: '국립부산과학관 4D 체험관 신규 영상 제작·설치 사업', org: '국립부산과학관', type: '4D·특수영상', region: '부산', budget: 19758.5, award: 18000, participants: 2, date: '2026-12-08 계약', state: '낙찰', note: '배정예산 197,585,000원 · 낙찰 180,000,000원 (빅파인애니메이션스튜디오) · 참가 2곳', url: 'https://work.00data.kr/projects/R26BK01780275' },
-    { id: 'b6', title: '2026 광주비엔날레 미디어파사드 자체 콘텐츠 제작·운영 용역', org: '전남광주통합특별시북구시설관리공단', type: '미디어파사드', region: '광주', budget: 8000, award: 7975, participants: 2, date: '2026-12-04 계약', state: '낙찰', note: '배정예산 80,000,000원 · 낙찰 79,750,000원 (로커스) · 참가 2곳', url: 'https://work.00data.kr/projects/R26BK01812973' },
-    { id: 'b7', title: '시청 들락날락 미디어아트전시관 실감형 영상 콘텐츠 제작', org: '부산광역시', type: '미디어아트', region: '부산', budget: 10909, award: 9600, participants: 5, date: '2026-05-15 개찰', state: '낙찰', note: '추정가격 109,090,909원 · 낙찰 96,000,000원 (공감) · 참가 5곳', url: 'https://www.gonggoitda.com/bids/R26BK01484053' }
+    { id: 'b1', title: '옛 전남도청 미디어파사드 제작 및 설치', org: '문화체육관광부', type: '미디어파사드', region: '전남', district: '목포시', budget: 199000, award: 195000, participants: 9, date: '2026-12-16 계약', state: '낙찰', note: '배정예산 1,990,000,000원 · 낙찰 1,950,000,000원 (프리다츠 70% · 모노플로 30%) · 제한경쟁·협상에 의한 계약', url: 'https://work.00data.kr/projects/R26BK01828472' },
+    { id: 'b2', title: '빛섬 파크 미디어아트 콘텐츠 개발 용역', org: '여수시', type: '미디어아트', region: '전남', district: '여수시', budget: 143500, award: null, participants: null, date: '2026-12-14 제안서 마감', state: '공고', note: '기초금액 1,435,000,000원(부가세 포함) · 24개월 · 연차별 2.2억 / 3.65억 / 8.5억 · 협상에 의한 계약', url: 'https://www.g2b.go.kr/' },
+    { id: 'b3', title: '애기봉평화생태공원 미디어아트 전시콘텐츠 조성', org: '김포시', type: '미디어아트', region: '경기', district: '김포시', budget: 25000, award: null, participants: null, date: '2026-08-10 마감', state: '공고', note: '기초금액 250,000,000원 · 추정가격 227,272,727원 · 제한경쟁·총액입찰·협상에 의한 계약', url: 'https://www.g2b.go.kr/' },
+    { id: 'b4', title: '금강권 역사문화관광 플랫폼 구축사업 영상 제작 용역', org: '충청남도 부여군', type: '미디어아트', region: '충남', district: '부여군', budget: 22000, award: 19140, participants: 4, date: '2026-12-14 계약', state: '낙찰', note: '배정예산 220,000,000원 · 낙찰 191,400,000원 (엔토닉크리에이티브) · 참가 4곳', url: 'https://work.00data.kr/projects/R26BK01815755' },
+    { id: 'b5', title: '국립부산과학관 4D 체험관 신규 영상 제작·설치 사업', org: '국립부산과학관', type: '4D·특수영상', region: '부산', district: '기장군', budget: 19758.5, award: 18000, participants: 2, date: '2026-12-08 계약', state: '낙찰', note: '배정예산 197,585,000원 · 낙찰 180,000,000원 (빅파인애니메이션스튜디오) · 참가 2곳', url: 'https://work.00data.kr/projects/R26BK01780275' },
+    { id: 'b6', title: '2026 광주비엔날레 미디어파사드 자체 콘텐츠 제작·운영 용역', org: '전남광주통합특별시북구시설관리공단', type: '미디어파사드', region: '광주', district: '북구', budget: 8000, award: 7975, participants: 2, date: '2026-12-04 계약', state: '낙찰', note: '배정예산 80,000,000원 · 낙찰 79,750,000원 (로커스) · 참가 2곳', url: 'https://work.00data.kr/projects/R26BK01812973' },
+    { id: 'b7', title: '시청 들락날락 미디어아트전시관 실감형 영상 콘텐츠 제작', org: '부산광역시', type: '미디어아트', region: '부산', district: '연제구', budget: 10909, award: 9600, participants: 5, date: '2026-05-15 개찰', state: '낙찰', note: '추정가격 109,090,909원 · 낙찰 96,000,000원 (공감) · 참가 5곳', url: 'https://www.gonggoitda.com/bids/R26BK01484053' }
   ];
-  let radarType = 'all', radarRegion = 'all', radarOnlyBookmarked = false;
+  let radarType = 'all', radarRegion = 'all', radarDistrict = '전체', radarOnlyBookmarked = false;
 
   function initRadarFilters() {
     const types = Array.from(new Set(RADAR.map((r) => r.type)));
-    const regions = Array.from(new Set(RADAR.map((r) => r.region)));
+    const regions = domesticRegionNames();
     document.getElementById('radar-type').innerHTML = '<option value="all">유형 전체</option>' + types.map((t) => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
     document.getElementById('radar-region').innerHTML = '<option value="all">지역 전체</option>' + regions.map((r) => '<option value="' + esc(r) + '">' + esc(r) + '</option>').join('');
+    populateDistrictOptions('radar-district', 'all', null);
     document.getElementById('radar-type').addEventListener('change', (e) => { radarType = e.target.value; renderRadar(); });
-    document.getElementById('radar-region').addEventListener('change', (e) => { radarRegion = e.target.value; renderRadar(); });
+    document.getElementById('radar-region').addEventListener('change', (e) => {
+      radarRegion = e.target.value;
+      const code = Object.keys(REGIONS).find((k) => REGIONS[k].name === radarRegion) || 'all';
+      populateDistrictOptions('radar-district', code, null);
+      radarDistrict = '전체';
+      renderRadar();
+    });
+    document.getElementById('radar-district').addEventListener('change', (e) => { radarDistrict = e.target.value; renderRadar(); });
     document.getElementById('radar-only-bookmarked').addEventListener('change', (e) => { radarOnlyBookmarked = e.target.checked; renderRadar(); });
   }
 
@@ -492,6 +586,7 @@
     let list = RADAR.filter((r) =>
       (radarType === 'all' || r.type === radarType) &&
       (radarRegion === 'all' || r.region === radarRegion) &&
+      (radarDistrict === '전체' || r.district === radarDistrict) &&
       (!radarOnlyBookmarked || store.bookmarks.includes(r.id))
     );
     const box = document.getElementById('radar-list');
@@ -618,6 +713,8 @@
      5) 홈 통계 · 탭 전환
      ========================================================= */
   function updateHomeStats() {
+    const makersEl = document.getElementById('stat-makers');
+    if (makersEl) makersEl.textContent = MAKERS.length;
     document.getElementById('stat-my-quotes').textContent = store.quotes.length;
     document.getElementById('stat-my-requests').textContent = store.requests.length;
     document.getElementById('stat-my-bookmarks').textContent = store.bookmarks.length;
@@ -665,15 +762,20 @@
     document.getElementById('q-interaction').value = 'sensor';
     document.getElementById('q-duration').value = 'd3';
     document.getElementById('q-region').value = 'seoul';
+    populateDistrictOptions('q-district', 'seoul', null);
     document.getElementById('q-urgency').value = 'standard';
     document.getElementById('q-hardware').checked = false;
 
-    ['q-type', 'q-area', 'q-screens', 'q-method', 'q-interaction', 'q-duration', 'q-region', 'q-urgency', 'q-hardware']
+    ['q-type', 'q-area', 'q-screens', 'q-method', 'q-interaction', 'q-duration', 'q-urgency', 'q-hardware', 'q-district']
       .forEach((id) => {
         const el = document.getElementById(id);
         el.addEventListener('input', () => renderQuote());
         el.addEventListener('change', () => renderQuote());
       });
+    document.getElementById('q-region').addEventListener('change', (e) => {
+      populateDistrictOptions('q-district', e.target.value, null);
+      renderQuote();
+    });
 
     document.getElementById('btn-quote-calc').addEventListener('click', () => {
       const q = renderQuote();
@@ -688,6 +790,7 @@
       document.getElementById('q-interaction').value = 'sensor';
       document.getElementById('q-duration').value = 'd3';
       document.getElementById('q-region').value = 'seoul';
+      populateDistrictOptions('q-district', 'seoul', null);
       document.getElementById('q-urgency').value = 'standard';
       document.getElementById('q-hardware').checked = false;
       renderQuote();
@@ -696,7 +799,8 @@
     document.getElementById('btn-create-request').addEventListener('click', createRequest);
     document.getElementById('btn-quote-print').addEventListener('click', () => window.print());
 
-    document.getElementById('filter-region').addEventListener('change', renderMakers);
+    document.getElementById('filter-region').addEventListener('change', onFilterRegionChange);
+    document.getElementById('filter-district').addEventListener('change', renderMakers);
     document.getElementById('filter-sort').addEventListener('change', renderMakers);
 
     document.querySelectorAll('[data-preset]').forEach((btn) => btn.addEventListener('click', () => applyScenario(btn.dataset.preset)));
@@ -799,7 +903,7 @@
       '<div class="sheet-section-title">앱</div>' +
       '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-sm" id="sheet-install-btn">앱 설치 (홈 화면에 추가)</button></div>' +
       '<button type="button" class="btn btn-ghost btn-sm sheet-danger" id="sheet-clear-btn" style="width:100%;margin-top:8px">저장 데이터 초기화</button>' +
-      '<p class="sheet-note">루멘매치 PWA v0.2 · 오프라인 캐시(Service Worker)로 한 번 연 뒤에는 인터넷 없이도 열립니다. 견적·의뢰·관심공고는 이 브라우저의 localStorage에만 저장됩니다.</p>';
+      '<p class="sheet-note">루멘매치 PWA v0.3 · 오프라인 캐시(Service Worker)로 한 번 연 뒤에는 인터넷 없이도 열립니다. 견적·의뢰·관심공고는 이 브라우저의 localStorage에만 저장됩니다.</p>';
     openSheet('앱 메뉴', html);
     const body = document.getElementById('sheet-body');
     body.querySelectorAll('[data-sheet-tab]').forEach((btn) => btn.addEventListener('click', () => {

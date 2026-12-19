@@ -38,7 +38,7 @@
     </nav>
     <div class="header-actions">
       <button type="button" class="install-pill" id="btn-install" hidden>앱 설치</button>
-      <span class="proto-badge" title="Prototype v0.2 · PWA">PWA v0.2</span>
+      <span class="proto-badge" title="Prototype v0.3 · PWA">PWA v0.3</span>
       <button type="button" class="menu-btn" id="btn-menu" aria-label="앱 메뉴 열기" aria-haspopup="dialog" aria-controls="sheet">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -78,7 +78,7 @@
     </div>
 
     <div class="stat-row">
-      <div class="stat-card"><span class="stat-label">등록 제작사 (데모)</span><strong class="stat-num" id="stat-makers">12</strong><span class="stat-foot">프로필·포트폴리오 검증 절차 예시</span></div>
+      <div class="stat-card"><span class="stat-label">등록 제작사 (데모)</span><strong class="stat-num" id="stat-makers">14</strong><span class="stat-foot">프로필·포트폴리오 검증 절차 예시</span></div>
       <div class="stat-card"><span class="stat-label">내 견적 기록</span><strong class="stat-num" id="stat-my-quotes">0</strong><span class="stat-foot">이 브라우저에서 만든 견적 수</span></div>
       <div class="stat-card"><span class="stat-label">내 매칭 의뢰</span><strong class="stat-num" id="stat-my-requests">0</strong><span class="stat-foot">localStorage에 저장</span></div>
       <div class="stat-card"><span class="stat-label">관심 공고</span><strong class="stat-num" id="stat-my-bookmarks">0</strong><span class="stat-foot">입찰 레이더 북마크</span></div>
@@ -184,9 +184,14 @@
             <select id="q-duration"></select>
           </div>
           <div class="field">
-            <label for="q-region">설치 지역</label>
+            <label for="q-region">설치 지역 (시·도)</label>
             <select id="q-region"></select>
           </div>
+        </div>
+        <div class="field">
+          <label for="q-district">설치 지역 (시·군·구)</label>
+          <select id="q-district"></select>
+          <p class="hint">시·도를 고르면 해당 지역의 시·군·구 목록이 채워집니다(전국 226개 기초자치단체 + 세종·제주 행정시).</p>
         </div>
         <div class="field-row">
           <div class="field">
@@ -240,7 +245,7 @@
       <div>
         <span class="eyebrow">STEP 02 · 제작사 매칭</span>
         <h2>조건에 맞는 제작사를 적합도 순으로</h2>
-        <p class="lead-sm">데모 제작사 12곳은 실제 업체가 아닌 가상 프로필입니다. 분야·지역·최소 단가로 필터링하고, 내 의뢰를 기준으로 적합도를 확인하세요.</p>
+        <p class="lead-sm">데모 제작사 14곳은 실제 업체가 아닌 가상 프로필입니다. 분야·시·도·시·군·구·최소 단가로 필터링하고, 내 의뢰를 기준으로 적합도를 확인하세요.</p>
       </div>
     </div>
 
@@ -254,8 +259,10 @@
     <div class="filter-bar">
       <div class="filter-group" id="filter-specialty" role="group" aria-label="분야 필터"></div>
       <div class="filter-row">
-        <label for="filter-region" class="sr-only">지역</label>
+        <label for="filter-region" class="sr-only">지역 (시·도)</label>
         <select id="filter-region"></select>
+        <label for="filter-district" class="sr-only">지역 (시·군·구)</label>
+        <select id="filter-district"></select>
         <label for="filter-sort" class="sr-only">정렬</label>
         <select id="filter-sort">
           <option value="fit">의뢰 적합도 순</option>
@@ -290,6 +297,7 @@
     <div class="filter-row radar-filter">
       <select id="radar-type"><option value="all">유형 전체</option></select>
       <select id="radar-region"><option value="all">지역 전체</option></select>
+      <select id="radar-district"><option value="전체">전체</option></select>
       <label class="check"><input type="checkbox" id="radar-only-bookmarked"> 관심 공고만 보기</label>
     </div>
 
@@ -411,7 +419,7 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div>
-      <strong>루멘매치 LumenMatch</strong> <span class="muted">— AX 컬처 랩 신사업 독립 플랫폼 기획·제작팀 Phase 1 MVP · PWA v0.2</span>
+      <strong>루멘매치 LumenMatch</strong> <span class="muted">— AX 컬처 랩 신사업 독립 플랫폼 기획·제작팀 Phase 1 MVP · PWA v0.3</span>
     </div>
     <div class="muted small">2026-12-20 · 설치형 웹앱(PWA, 오프라인 캐시) · 로컬 프로토타입(외부 배포·결제 없음) · 데이터: localStorage</div>
   </div>
