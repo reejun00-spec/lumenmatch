@@ -1,46 +1,109 @@
 {
   "name": "루멘매치 LumenMatch",
   "short_name": "루멘매치",
-  "description": "관공서·공공기관·유관기관·기업체·사기업 5대 발주처를 위한 실감미디어 표준 견적·RFP 3부 생성·제작사 매칭·1:1 견적 채팅·평가위원 신청서 자동화 플랫폼 — AX 컬처 랩 신사업 플랫폼 v1.0",
+  "description": "미디어·콘텐츠·실감영상·전시·미디어아트·공간연출·팝업·AI/XR 8대 전문분야 통합 매칭 플랫폼. 5대 발주처 표준 견적·RFP 3부 자동 생성·제작사 매칭·제안서평가 공고 게시판·평가위원 원클릭 신청 및 증빙서류 자동 묶음·수익/광고 모델 — AX 컬처 랩 루멘매치 v2.0",
   "lang": "ko",
   "dir": "ltr",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "portrait-primary",
-  "background_color": "#f6f8fb",
-  "theme_color": "#f6f8fb",
-  "categories": ["business", "productivity"],
+  "background_color": "#f5f3ee",
+  "theme_color": "#f5f3ee",
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
+    {
+      "name": "제안서평가 공고 게시판",
+      "short_name": "공고",
+      "description": "평가위원 모집 공고 검색·등록·원클릭 신청",
+      "url": "./index.html#board",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
     {
       "name": "60초 표준 견적",
       "short_name": "견적·RFP",
       "description": "조건만 고르면 예산 범위와 RFP 3부를 즉시 생성",
       "url": "./index.html#quote",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "제작사 매칭·채팅",
       "short_name": "매칭",
       "description": "적합도 순 제작사 카드와 1:1 견적 채팅",
       "url": "./index.html#match",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "name": "평가위원 신청서",
+      "name": "평가위원 신청·증빙",
       "short_name": "평가위원",
-      "description": "평가위원 신청서·경력요약·보안각서·동의서 자동 생성",
+      "description": "원클릭 신청·증빙서류 묶음·신청서 인쇄/PDF",
       "url": "./index.html#evaluator",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

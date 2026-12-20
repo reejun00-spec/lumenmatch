@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>루멘매치 LumenMatch — 실감미디어·전시·팝업 제작 매칭 플랫폼 v1.0</title>
-<meta name="description" content="관공서·공공기관·유관기관·기업체·사기업 5대 발주처를 위한 실감미디어 표준 견적, RFP 3부 자동 생성, 검증 제작사 매칭·1:1 견적 채팅, 제안서 평가위원 신청서 자동화 — 루멘매치 v1.0 (PWA)">
-<meta name="theme-color" content="#f6f8fb">
+<title>루멘매치 LumenMatch v2.0 — 미디어·콘텐츠·전시·실감영상 통합 매칭 &amp; 공공 평가 허브</title>
+<meta name="description" content="미디어 · 콘텐츠 · 실감영상 · 전시 · 미디어아트 · 공간연출 · 팝업 · AI/XR 8대 전문분야 통합 매칭 플랫폼. 5대 발주처 표준 견적·RFP 3부 자동 생성·제작사 매칭·제안서평가 공고 게시판·평가위원 원클릭 신청 및 증빙서류 자동 묶음·수익/광고 모델 — 루멘매치 v2.0 (PWA)">
+<meta name="theme-color" content="#f5f3ee">
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,26 +20,27 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="bg-soft" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="#home" data-tab-link="home">
-      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lmg)"/><circle cx="32" cy="32" r="16" fill="none" stroke="#ffffff" stroke-width="4.5"/><circle cx="32" cy="32" r="5.5" fill="#bfdbfe"/><path d="M32 8v8M32 48v8M8 32h8M48 32h8" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></svg>
-      <span class="brand-text"><strong>루멘매치</strong><span>LumenMatch</span></span>
+    <a class="brand" href="#home" data-tab-link="home" aria-label="루멘매치 홈">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3bff"/><stop offset="1" stop-color="#0b9a6d"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="#0e1116"/><circle cx="32" cy="32" r="15" fill="none" stroke="url(#lmg)" stroke-width="4.5"/><circle cx="32" cy="32" r="5" fill="#ffffff"/><path d="M32 9v7M32 48v7M9 32h7M48 32h7" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></svg>
+      <span class="brand-text"><strong>LUMENMATCH</strong><span>루멘매치 · 통합 매칭 허브</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
       <button class="nav-btn active" data-tab="home">홈</button>
+      <button class="nav-btn" data-tab="board">공고</button>
       <button class="nav-btn" data-tab="quote">견적·RFP</button>
       <button class="nav-btn" data-tab="match">매칭·채팅</button>
       <button class="nav-btn" data-tab="evaluator">평가위원</button>
-      <button class="nav-btn" data-tab="biz">수익·보상</button>
+      <button class="nav-btn" data-tab="biz">수익·광고</button>
       <button class="nav-btn nav-sub" data-tab="about">검증·안내</button>
     </nav>
     <div class="header-actions">
-      <button type="button" class="credit-pill" id="header-credit" data-tab-link="biz" title="내 크레딧">🪙 <b id="header-credit-num">3</b></button>
+      <button type="button" class="credit-pill" id="header-credit" data-tab-link="biz" title="내 크레딧"><span class="coin" aria-hidden="true">C</span><b id="header-credit-num">3</b></button>
       <button type="button" class="install-pill" id="btn-install" hidden>앱 설치</button>
-      <span class="proto-badge" title="LumenMatch v1.0 · PWA">v1.0</span>
+      <span class="proto-badge" title="LumenMatch v2.0 · PWA">v2.0</span>
       <button type="button" class="menu-btn" id="btn-menu" aria-label="앱 메뉴 열기" aria-haspopup="dialog" aria-controls="sheet">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -49,11 +50,11 @@
     <div class="wrap clientbar-inner">
       <span class="clientbar-label">발주처</span>
       <div class="client-chips" id="client-chips">
-        <button type="button" class="client-chip active" data-client="gov" aria-pressed="true">🏛 관공서</button>
-        <button type="button" class="client-chip" data-client="pubinst" aria-pressed="false">🏢 공공기관</button>
-        <button type="button" class="client-chip" data-client="related" aria-pressed="false">🤝 유관기관</button>
-        <button type="button" class="client-chip" data-client="corp" aria-pressed="false">🏬 기업체</button>
-        <button type="button" class="client-chip" data-client="private" aria-pressed="false">🛍 사기업</button>
+        <button type="button" class="client-chip active" data-client="gov" aria-pressed="true">관공서</button>
+        <button type="button" class="client-chip" data-client="pubinst" aria-pressed="false">공공기관</button>
+        <button type="button" class="client-chip" data-client="related" aria-pressed="false">유관기관</button>
+        <button type="button" class="client-chip" data-client="corp" aria-pressed="false">기업체</button>
+        <button type="button" class="client-chip" data-client="private" aria-pressed="false">사기업</button>
       </div>
       <span class="clientbar-current" id="clientbar-current">관공서 모드</span>
     </div>
@@ -68,24 +69,24 @@
   <section class="tab-panel active" id="tab-home">
     <div class="hero">
       <div class="hero-copy">
-        <span class="eyebrow">AX 컬처 랩 · LumenMatch v1.0</span>
-        <h1>실감미디어 발주,<br><span class="grad">견적·RFP·매칭·평가위원</span>까지<br>한 곳에서.</h1>
-        <p class="lead">관공서부터 사기업까지 5대 발주처에 맞춰 <b>계약 방식·필수 서류·RFP 양식·추천 인증 배지</b>가 자동으로 바뀝니다. 60초 표준 견적부터 제안요청서 3부 생성, 1:1 견적 채팅, 평가위원 신청서까지 — <b>루멘매치</b>가 발주의 첫 단계를 표준화합니다.</p>
+        <span class="eyebrow">AX CULTURE LAB · LumenMatch v2.0 · 통합 매칭 &amp; 공공 평가 허브</span>
+        <h1>미디어·콘텐츠·전시·실감영상의<br><em>모든 발주</em>를, 한 곳에서.</h1>
+        <p class="lead">실감영상에 갇히지 않습니다. <b>미디어 · 콘텐츠 · 실감영상 · 전시 · 미디어아트 · 공간연출 · 팝업 · AI/XR</b> 8대 전문분야의 견적·RFP·제작사 매칭·제안서평가 공고·평가위원 신청을 하나의 흐름으로. 관공서부터 사기업까지 5대 발주처 유형에 맞춰 계약 방식·서류·평가 기준이 자동으로 바뀝니다.</p>
         <div class="hero-actions">
-          <button class="btn btn-primary btn-lg" data-tab-link="quote">60초 견적 시작 <span aria-hidden="true">→</span></button>
-          <button class="btn btn-ghost btn-lg" data-tab-link="match">제작사 찾기</button>
+          <button class="btn btn-primary btn-lg" data-tab-link="quote">60초 표준 견적 시작 <span aria-hidden="true">→</span></button>
+          <button class="btn btn-ghost btn-lg" data-tab-link="board">평가위원 공고 보기</button>
         </div>
         <div class="hero-credit-chip">
-          <span class="hc-coin" aria-hidden="true">🪙</span>
+          <span class="hc-coin" aria-hidden="true">C</span>
           <span>내 크레딧 <b id="home-credits">3</b> · <span id="home-reward-badge">리워드 미션 3개 남음</span></span>
-          <button type="button" class="link-btn" data-tab-link="biz">수익·보상 보기</button>
+          <button type="button" class="link-btn" data-tab-link="biz">수익·광고 보기</button>
         </div>
-        <p class="hero-note">※ 본 화면은 프로토타입입니다. 제작사·실적·크레딧·광고 데이터는 데모용 가상 데이터이며, 실제 결제·계약 기능은 연결되어 있지 않습니다.</p>
+        <p class="hero-note">※ 프로토타입입니다. 제작사·실적·공고·크레딧·광고 데이터는 데모용 샘플이며, 실제 결제·계약·외부 발송 기능은 연결되어 있지 않습니다.</p>
       </div>
       <div class="hero-visual">
         <div class="client-profile" id="client-profile">
           <div class="cp-head">
-            <span class="cp-icon" id="cp-icon" aria-hidden="true">🏛</span>
+            <span class="cp-icon" id="cp-icon" aria-hidden="true">G</span>
             <div class="cp-title"><span class="cp-label">현재 발주처 모드</span><strong id="cp-name">관공서</strong></div>
             <span class="pill blue" id="cp-tag">지자체·부처</span>
           </div>
@@ -105,30 +106,44 @@
       </div>
     </div>
 
-    <div class="action-grid" aria-label="핵심 4대 액션">
-      <button type="button" class="action-card" id="act-quote" data-tab-link="quote">
-        <span class="ac-icon blue" aria-hidden="true">🧮</span>
+    <div class="domain-strip" id="home-domains" aria-label="8대 전문분야"></div>
+
+    <div class="action-grid" aria-label="핵심 액션">
+      <button type="button" class="action-card featured" id="act-quote" data-tab-link="quote">
+        <span class="ac-tag">01 · QUOTE</span>
         <strong>60초 표준 견적</strong>
         <span>유형·규모·지역만 고르면 예산 범위와 항목별 비중이 즉시 나옵니다.</span>
         <em>견적 시작 →</em>
       </button>
       <button type="button" class="action-card" id="act-rfp" data-goto-rfp="1">
-        <span class="ac-icon indigo" aria-hidden="true">📄</span>
-        <strong>RFP 자동 생성</strong>
-        <span>제안요청서·과업지시서·비교견적 3부를 발주처 유형에 맞춰 생성합니다.</span>
+        <span class="ac-tag">02 · RFP</span>
+        <strong>RFP 3부 자동 생성</strong>
+        <span>제안요청서·과업지시서·비교견적을 발주처 유형에 맞춰 생성합니다.</span>
         <em>RFP 만들기 →</em>
       </button>
+      <button type="button" class="action-card" id="act-board" data-tab-link="board">
+        <span class="ac-tag">03 · BOARD</span>
+        <strong>제안서평가 공고 게시판</strong>
+        <span>평가위원 모집 공고를 찾고, 게시하고, 분야·지역·마감일로 거릅니다.</span>
+        <em>공고 보기 →</em>
+      </button>
       <button type="button" class="action-card" id="act-eval" data-tab-link="evaluator">
-        <span class="ac-icon teal" aria-hidden="true">🧑‍⚖️</span>
-        <strong>평가위원 신청서</strong>
-        <span>전문가 프로필 저장 후 신청서·경력요약·보안각서·개인정보 동의서 4종 자동 생성.</span>
-        <em>신청서 만들기 →</em>
+        <span class="ac-tag">04 · EVALUATOR</span>
+        <strong>평가위원 원클릭 신청</strong>
+        <span>프로필·증빙서류 묶음·공식 신청서 미리보기와 인쇄/PDF까지.</span>
+        <em>신청 준비 →</em>
       </button>
       <button type="button" class="action-card" id="act-match" data-tab-link="match">
-        <span class="ac-icon amber" aria-hidden="true">🔎</span>
+        <span class="ac-tag">05 · MATCH</span>
         <strong>제작사 찾기</strong>
-        <span>전국 17개 시·도 제작사 카드와 1:1 견적 채팅으로 조건을 조율합니다.</span>
+        <span>전국 시·도별 제작사 카드와 1:1 견적 채팅으로 조건을 조율합니다.</span>
         <em>제작사 보기 →</em>
+      </button>
+      <button type="button" class="action-card" id="act-biz" data-tab-link="biz">
+        <span class="ac-tag">06 · BUSINESS</span>
+        <strong>수익·광고 비즈니스 모델</strong>
+        <span>유료화 3축·광고 구좌·입점 문의와 월 손익 시뮬레이터.</span>
+        <em>수익 구조 보기 →</em>
       </button>
     </div>
 
@@ -138,6 +153,8 @@
       <div class="stat-card"><span class="stat-label">내 평가위원 신청서</span><strong class="stat-num" id="stat-my-evals">0</strong><span class="stat-foot">생성한 신청서 초안</span></div>
       <div class="stat-card"><span class="stat-label">보유 크레딧</span><strong class="stat-num accent" id="stat-credits">3</strong><span class="stat-foot">RFP 2 · 평가위원 양식 1</span></div>
     </div>
+
+    <section class="sponsor-cta" id="home-sponsor" aria-label="스폰서 구좌 안내"></section>
 
     <section class="install-card" id="install-card" aria-label="앱 설치 안내">
       <img class="install-icon" src="icons/icon-192.png" alt="" width="48" height="48">
@@ -158,19 +175,20 @@
           <li>발주처 유형에 맞는 <b>계약 방식·필수 서류·평가 기준</b> 자동 안내</li>
           <li>제안요청서·과업지시서·비교견적 <b>3부 자동 생성</b></li>
           <li>조건에 맞는 제작사를 적합도·응답속도 순으로 매칭</li>
+          <li>제안서평가 <b>공고 게시판</b>에서 평가위원 모집 공고 확인·게시</li>
         </ul>
         <button class="btn btn-primary btn-sm" data-tab-link="quote">표준 견적 시작</button>
       </div>
       <div class="value-card">
-        <span class="value-tag">기업체 · 사기업 · 제작사</span>
+        <span class="value-tag">기업체 · 사기업 · 제작사 · 평가위원</span>
         <h3>품의·NDA·단납기까지,<br>발주 속도에 맞게</h3>
         <ul class="check-list">
           <li>기업체는 <b>품의서 요약·NDA</b>, 사기업은 <b>팝업 단납기 미니 RFP</b></li>
           <li>제작사와 <b>1:1 견적 채팅</b>으로 예산·납기·답사 일정을 즉시 조율</li>
-          <li>전문가라면 <b>제안서 평가위원 신청서</b>를 원클릭으로 자동 생성</li>
-          <li>루멘매치 크레딧은 리워드로도 충전됩니다</li>
+          <li>전문가라면 공고 카드에서 <b>평가위원 원클릭 신청</b> — 증빙서류 묶음·신청서 인쇄/PDF까지</li>
+          <li>제작사 <b>Pro 인증</b>·평가위원 <b>다기관 패스</b>·공고 <b>상단 노출</b>로 수익이 도는 구조</li>
         </ul>
-        <button class="btn btn-ghost btn-sm" data-tab-link="biz">수익·보상 보기</button>
+        <button class="btn btn-ghost btn-sm" data-tab-link="biz">수익·광고 구조 보기</button>
       </div>
     </div>
 
@@ -181,9 +199,76 @@
         <div id="home-requests"><p class="muted">아직 만든 의뢰가 없습니다. <button class="link-btn" data-tab-link="quote">표준 견적</button>에서 시작해 보세요.</p></div>
       </div>
       <div class="activity-card">
-        <h3>이번 주 실감미디어 공공 사례 (demo)</h3>
+        <h3>이번 주 미디어·전시 공공 사례 (demo)</h3>
         <ul class="mini-radar" id="home-radar"></ul>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ BOARD ============ -->
+  <section class="tab-panel" id="tab-board">
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">STEP 03 · 제안서평가 공고 게시판</span>
+        <h2>평가위원 모집 공고를 찾고, 게시하고, 바로 신청합니다</h2>
+        <p class="lead-sm">관공서·공공기관·유관기관·대학·기업이 <b>제안서평가위원 · 자문위원 · 컨설팅 · 전문위원 · 심사·감수 · 연구·용역 RFP</b> 공고를 직접 게시할 수 있는 고밀도 실전 게시판입니다. 유형·분야·지역·마감일로 거르고, 카드의 <b>바로 신청하기</b>를 누르면 프로필·증빙서류 묶음·공식 신청서(인쇄/PDF)까지 한 번에 진행됩니다. <span class="muted">※ 초기 샘플 공고는 기능 시연용이며 실제 기관 공고가 아닙니다.</span></p>
+      </div>
+      <div class="page-head-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-board-filter-mine">내가 쓴 공고만</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-board-new">＋ 공고 등록하기</button>
+      </div>
+    </div>
+
+    <section class="board-sponsor" id="board-sponsor" aria-label="공고판 스폰서 구좌"></section>
+
+    <div class="stat-row board-stats">
+      <div class="stat-card"><span class="stat-label">진행 중 공고</span><strong class="stat-num" id="board-stat-open">0</strong><span class="stat-foot">마감일이 지나지 않은 공고</span></div>
+      <div class="stat-card"><span class="stat-label">마감 임박 (7일 내)</span><strong class="stat-num" id="board-stat-urgent">0</strong><span class="stat-foot">D-7 이내 공고</span></div>
+      <div class="stat-card"><span class="stat-label">내 관심 공고</span><strong class="stat-num" id="board-stat-bookmarks">0</strong><span class="stat-foot">☆ 관심 등록</span></div>
+      <div class="stat-card"><span class="stat-label">내가 게시한 공고</span><strong class="stat-num" id="board-stat-mine">0</strong><span class="stat-foot">공고 등록 기능으로 게시</span></div>
+    </div>
+
+    <div class="card filter-card" id="board-filters">
+      <div class="filter-group" id="board-cat-chips" role="group" aria-label="공고 유형 필터"></div>
+      <div class="filter-group" id="board-field-chips" role="group" aria-label="8대 전문분야 필터"></div>
+      <div class="filter-row board-filter-row">
+        <div class="field inline-field">
+          <label for="board-region">지역 (시·도)</label>
+          <select id="board-region"></select>
+        </div>
+        <div class="field inline-field">
+          <label for="board-district">시·군·구</label>
+          <select id="board-district"></select>
+        </div>
+        <div class="field inline-field">
+          <label for="board-deadline">마감</label>
+          <select id="board-deadline">
+            <option value="open">진행 중 전체</option>
+            <option value="urgent">마감 임박 (7일 내)</option>
+            <option value="closed">마감됨</option>
+            <option value="all">전체</option>
+          </select>
+        </div>
+        <div class="field inline-field">
+          <label for="board-sort">정렬</label>
+          <select id="board-sort">
+            <option value="due">마감 빠른 순</option>
+            <option value="latest">최신 등록 순</option>
+            <option value="budget">사업예산 큰 순</option>
+          </select>
+        </div>
+        <div class="field inline-field grow-field">
+          <label for="board-search">검색</label>
+          <input type="search" id="board-search" placeholder="공고명 · 기관명 · 공고번호">
+        </div>
+      </div>
+      <p class="hint" id="board-count">공고를 불러오는 중…</p>
+    </div>
+
+    <div class="notice-grid" id="notice-grid"></div>
+    <div id="board-empty" class="empty-state" hidden>
+      <strong>조건에 맞는 공고가 없습니다.</strong>
+      <span>필터를 바꾸거나 <button type="button" class="link-btn" id="btn-board-reset">필터 초기화</button>를 눌러 보세요.</span>
     </div>
   </section>
 
@@ -257,7 +342,7 @@
       <aside class="card result-card" id="quote-result" aria-live="polite">
         <div class="result-head">
           <span class="eyebrow">표준 견적 범위 (데모 기준)</span>
-          <span class="pill" id="q-result-type">전시관 실감 콘텐츠</span>
+          <span class="pill" id="q-result-type">전시·박물관 실감 콘텐츠</span>
         </div>
         <div class="price-range">
           <span class="price-low" id="q-low">₩ —</span>
@@ -271,7 +356,11 @@
         <div class="result-actions">
           <button type="button" class="btn btn-primary" id="btn-create-request">이 조건으로 제작사 3곳 매칭 요청 →</button>
           <button type="button" class="btn btn-ghost" id="btn-goto-rfp">이 조건으로 RFP 초안 만들기</button>
-          <button type="button" class="btn btn-ghost" id="btn-quote-print">견적서 인쇄</button>
+          <button type="button" class="btn btn-ghost" id="btn-quote-print">견적서 인쇄 / PDF</button>
+        </div>
+        <div class="pro-inline-cta">
+          <span><b>제안서 진단 72시간 · 29만원</b> — Pro 제작사가 내 RFP 초안을 항목별로 진단합니다.</span>
+          <button type="button" class="link-btn" data-inquiry-open="1" data-inquiry-product="제작사 Pro 인증 (72시간 제안서 진단)">도입 문의</button>
         </div>
         <p class="disclaimer">이 견적은 공개된 공공 낙찰 사례(부산시청 실감형 영상 0.96억, 광주비엔날레 미디어파사드 0.80억, 국립부산과학관 4D 1.80억, 부여군 미디어아트 1.91억 등)와 공개 단가를 기준으로 한 <b>참고용 추정치</b>이며, 실제 계약 금액을 보장하지 않습니다.</p>
       </aside>
@@ -289,7 +378,7 @@
       <div class="rfp-form">
         <div class="field-row">
           <div class="field"><label for="rfp-name">사업명</label><input type="text" id="rfp-name" value="실감형 미디어아트 콘텐츠 제작·설치 용역"></div>
-          <div class="field"><label for="rfp-org">발주기관</label><input type="text" id="rfp-org" placeholder="예: ○○시청 문화관광과"></div>
+          <div class="field"><label for="rfp-org">발주기관</label><input type="text" id="rfp-org" placeholder="예: ○○특별자치시 문화관광과"></div>
         </div>
         <div class="field-row three">
           <div class="field"><label for="rfp-budget">사업예산 (만원)</label><input type="number" id="rfp-budget" min="0" step="10" value="8400"></div>
@@ -325,9 +414,9 @@
   <section class="tab-panel" id="tab-match">
     <div class="page-head">
       <div>
-        <span class="eyebrow">STEP 03 · 제작사 매칭 · 1:1 견적 채팅</span>
+        <span class="eyebrow">STEP 04 · 제작사 매칭 · 1:1 견적 채팅</span>
         <h2>조건에 맞는 제작사를 적합도 순으로</h2>
-        <p class="lead-sm">데모 제작사 14곳은 실제 업체가 아닌 가상 프로필입니다. 별점·응답속도·인증 배지로 비교하고, <b>견적 채팅</b>으로 예산·납기·답사 일정을 바로 조율하세요.</p>
+        <p class="lead-sm">데모 제작사 16곳은 실제 업체가 아닌 가상 프로필입니다. 별점·응답속도·인증 배지·Pro 등급으로 비교하고, <b>견적 채팅</b>으로 예산·납기·답사 일정을 바로 조율하세요.</p>
       </div>
     </div>
 
@@ -359,17 +448,28 @@
     </div>
 
     <div class="maker-grid" id="maker-grid"></div>
-    <p class="muted small">※ 모든 제작사 정보는 데모용 가상 데이터입니다. 상단 <b>스폰서드 추천 슬롯</b>은 제작사 네이티브 광고 수익 모델의 예시이며, 실제 서비스에서는 사업자등록·포트폴리오·수행 이력 검증을 거친 업체만 노출합니다.</p>
+    <p class="muted small">※ 모든 제작사 정보는 데모용 가상 데이터입니다. 상단 <b>스폰서드 추천 슬롯</b>은 제작사 네이티브 광고 구좌의 예시이며, 실제 서비스에서는 사업자등록·포트폴리오·수행 이력 검증을 거친 업체만 노출합니다.</p>
   </section>
 
   <!-- ============ EVALUATOR ============ -->
   <section class="tab-panel" id="tab-evaluator">
     <div class="page-head">
       <div>
-        <span class="eyebrow">STEP 04 · 제안서 평가위원 신청서 자동화</span>
-        <h2>모집 공고에 맞춰 평가위원 신청서 4종을 한 번에</h2>
-        <p class="lead-sm">전문가 프로필(성명·소속·분야·학력·경력·수행실적)을 저장하면 기관 유형(관공서·공공기관·유관기관)과 모집 공고에 맞춰 <b>평가위원 신청서 · 경력요약 · 보안각서 · 개인정보 동의서</b>를 자동 생성합니다. 기본 초안 <b>무료 1건</b>, 정식 양식 내보내기는 1크레딧입니다.</p>
+        <span class="eyebrow">STEP 05 · 제안서 평가위원 신청·증빙 자동화</span>
+        <h2>공고 카드에서 원클릭 신청, 증빙서류와 공식 신청서까지</h2>
+        <p class="lead-sm"><b>공고 게시판 → 바로 신청하기</b>로 들어오면 ① 평가위원 프로필 불러오기 ② 증빙서류 체크·자동 묶음(재직·경력·학위·자격증·개인정보 동의서·청렴서약서) ③ 공고명·모집분야가 자동으로 채워진 <b>공식 제안서평가위원 등록 신청서</b> 미리보기와 원클릭 인쇄/PDF 저장이 한 화면에서 진행됩니다. 아래 4종 신청서 생성기(기본 초안 무료 1건, 정식 양식 1크레딧)도 그대로 쓸 수 있습니다.</p>
       </div>
+      <div class="page-head-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-tab-link="board">공고 게시판 열기</button>
+      </div>
+    </div>
+
+    <div class="card quick-apply-card" id="quick-apply-card">
+      <div class="card-head-row">
+        <div><span class="eyebrow">ONE-CLICK APPLY</span><h3>원클릭 신청 기록</h3></div>
+        <span class="pill soft" id="apply-history-count">0건</span>
+      </div>
+      <div id="apply-history"><p class="muted">아직 공고에서 신청한 기록이 없습니다. <button class="link-btn" data-tab-link="board">공고 게시판</button>에서 공고 카드의 <b>바로 신청하기</b>를 눌러 보세요.</p></div>
     </div>
 
     <div class="two-col">
@@ -385,13 +485,16 @@
             <label for="ep-field">전문분야</label>
             <select id="ep-field">
               <option value="">선택하세요</option>
+              <option value="미디어·영상콘텐츠">미디어·영상콘텐츠</option>
+              <option value="콘텐츠 기획·IP">콘텐츠 기획·IP</option>
               <option value="실감미디어·몰입형 콘텐츠">실감미디어·몰입형 콘텐츠</option>
-              <option value="미디어아트·미디어파사드">미디어아트·미디어파사드</option>
               <option value="전시기획·연출">전시기획·연출</option>
-              <option value="영상·모션그래픽">영상·모션그래픽</option>
+              <option value="미디어아트·미디어파사드">미디어아트·미디어파사드</option>
+              <option value="공간연출·조명·무대">공간연출·조명·무대</option>
+              <option value="팝업·브랜드 체험">팝업·브랜드 체험</option>
+              <option value="AI·XR·인터랙티브">AI·XR·인터랙티브</option>
               <option value="시스템·AV·설치">시스템·AV·설치</option>
               <option value="문화예술행정·계약">문화예술행정·계약</option>
-              <option value="소프트웨어·인터랙티브">소프트웨어·인터랙티브</option>
             </select>
           </div>
         </div>
@@ -418,6 +521,8 @@
               <option value="gov">관공서 (지자체·부처)</option>
               <option value="pubinst">공공기관 (공기업·준정부·출연연)</option>
               <option value="related">유관기관 (문화재단·진흥원·협회)</option>
+              <option value="corp">기업체</option>
+              <option value="private">사기업</option>
             </select>
           </div>
           <div class="field">
@@ -447,6 +552,10 @@
           <button type="button" class="btn btn-ghost" id="btn-eval-print" hidden>정식 양식 인쇄 / PDF</button>
         </div>
         <p class="hint" id="eval-export-status">첫 신청서 초안은 무료 1건입니다. 정식 양식(워터마크 제거 · 서명란 포함) 내보내기는 1크레딧이 차감됩니다.</p>
+        <div class="pro-inline-cta">
+          <span><b>연간 시즌 패스 49,000원 · Pro 패스 79,000원</b> — 전국 공고 원클릭 무제한 신청 + 증빙 만료 알림.</span>
+          <button type="button" class="link-btn" data-inquiry-open="1" data-inquiry-product="평가위원 다기관 양식 자동화 패스">도입 문의</button>
+        </div>
       </form>
     </div>
 
@@ -459,25 +568,70 @@
     <div class="doc-preview" id="eval-output" aria-live="polite"><p class="muted">① 프로필을 저장하고 ② 모집 공고 정보를 입력한 뒤 <b>신청서 4종 생성</b>을 누르세요.</p></div>
 
     <div class="card" id="eval-history-card">
-      <div class="card-head-row"><h3>내 신청서 기록</h3><span class="muted" id="eval-history-count">0건</span></div>
+      <div class="card-head-row"><h3>내 신청서 기록 (4종 생성기)</h3><span class="muted" id="eval-history-count">0건</span></div>
       <div id="eval-history"><p class="muted">아직 생성한 신청서가 없습니다.</p></div>
     </div>
   </section>
 
-  <!-- ============ BIZ / REWARD ============ -->
+  <!-- ============ BIZ ============ -->
   <section class="tab-panel" id="tab-biz">
     <div class="page-head">
       <div>
-        <span class="eyebrow">STEP 05 · 수익·보상</span>
-        <h2>3중 하이브리드 수익 모델과 내 크레딧</h2>
-        <p class="lead-sm">① RFP·평가위원 정식 내보내기 건당 과금 ② 제작사 네이티브 스폰서 광고 ③ 양방향 리워드·크레딧 순환. 숫자를 바꾸면 월 매출·손익이 즉시 다시 계산됩니다(모두 데모 가정).</p>
+        <span class="eyebrow">STEP 06 · 수익·광고 (비즈니스 모델)</span>
+        <h2>유료화 3축, 광고 수주 구좌, 그리고 월 손익 시뮬레이터</h2>
+        <p class="lead-sm">① 발주기관 공고 상단·긴급 노출(3단계 순차 유료화 로드맵) ② 제작사 Pro 인증·우선 매칭·72시간 제안서 진단 ③ 평가위원 신청서·증빙 자동화 3트랙(건당 3,900원 · 시즌 패스 49,000원 · Pro 패스 79,000원). 여기에 장비·렌탈·AI 툴 광고주를 위한 네이티브 구좌까지. 모든 금액은 설계 가정이며 실제 결제는 이 프로토타입에 연결되어 있지 않습니다.</p>
       </div>
+      <div class="page-head-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-inquiry-open="1">광고·제휴 입점 문의</button>
+      </div>
+    </div>
+
+    <section class="card" id="revenue-axes-card" aria-labelledby="revenue-axes-title">
+      <div class="card-head-row">
+        <div><span class="eyebrow">PAID AXES · 유료화 3축</span><h3 id="revenue-axes-title">발주기관 · 제작사 · 평가위원, 세 주체가 각자 지갑을 엽니다</h3></div>
+      </div>
+      <div class="axes-grid" id="revenue-axes"></div>
+    </section>
+
+    <div class="two-col biz-model-cols">
+      <section class="card" id="notice-roadmap-card" aria-labelledby="notice-roadmap-title">
+        <div class="card-head-row">
+          <div><span class="eyebrow">NOTICE PRICING ROADMAP · 3단계</span><h3 id="notice-roadmap-title">공공기관·발주처 공고 등록, 순차 유료화 전환 전략</h3></div>
+          <span class="pill ok">현재 1단계</span>
+        </div>
+        <div class="roadmap-grid" id="notice-roadmap"></div>
+        <p class="muted small">초기에는 무료로 기관 유입을 극대화하고, 트래픽이 쌓이면 건당 과금 → 연간 통합 라이선스로 전환하는 3단계 로드맵입니다. 모든 금액은 설계 가정(데모)입니다.</p>
+      </section>
+      <section class="card" id="eval-pricing-card" aria-labelledby="eval-pricing-title">
+        <div class="card-head-row">
+          <div><span class="eyebrow">EVALUATOR PRICING · 3트랙</span><h3 id="eval-pricing-title">제안서평가후보 신청서·증빙 자동화 유료화 3트랙</h3></div>
+          <span class="pill blue">프로필 입력 무료</span>
+        </div>
+        <div class="pricing-grid" id="eval-pricing"></div>
+        <p class="muted small">프로필 입력은 무료이며, 공고별 맞춤 신청서+증빙 일괄 PDF 생성 시점에 과금됩니다. 실제 결제는 연결되어 있지 않습니다.</p>
+      </section>
+    </div>
+
+    <section class="card" id="ad-inventory-card" aria-labelledby="ad-inventory-title">
+      <div class="card-head-row">
+        <div><span class="eyebrow">AD INVENTORY · 광고 수주 구좌</span><h3 id="ad-inventory-title">장비·렌탈·AI 툴 광고주를 위한 3개 구좌 × 3개 지면</h3></div>
+        <span class="pill amber">월 50만 ~ 200만원</span>
+      </div>
+      <div class="advertiser-row" id="ad-inventory"></div>
+      <div id="ad-slot-list" class="ad-slot-list"></div>
+      <p class="muted small">모든 구좌는 ‘스폰서드 · AD’ 표기를 항상 노출합니다. 실제 서비스에서는 광고 표시·심의 정책과 매출 인식 기준을 별도 검토해야 합니다.</p>
+    </section>
+
+    <div class="card" id="inquiry-card">
+      <div class="card-head-row"><h3>내 광고·제휴 문의 내역</h3><span class="muted small" id="inquiry-count">0건</span></div>
+      <div id="inquiry-list"><p class="muted">아직 접수한 문의가 없습니다. <button type="button" class="link-btn" data-inquiry-open="1">광고·제휴 입점 문의</button>로 구좌를 남겨 보세요.</p></div>
+      <p class="hint">문의는 이 브라우저(localStorage)에만 저장되는 데모입니다. 실제 접수는 운영자 메일/CRM 연동 후 발송됩니다.</p>
     </div>
 
     <div class="credit-hero card" id="credit-hero">
       <div class="ch-left">
         <span class="eyebrow">내 보유 크레딧</span>
-        <div class="ch-num"><span aria-hidden="true">🪙</span> <b id="biz-credits">3</b> <small>크레딧</small></div>
+        <div class="ch-num"><span class="coin big" aria-hidden="true">C</span> <b id="biz-credits">3</b> <small>크레딧</small></div>
         <p class="muted small">RFP 정식 결재 패키지 <b>2크레딧</b> · 평가위원 정식 양식 <b>1크레딧</b> · 기본 초안은 무료</p>
       </div>
       <div class="ch-right">
@@ -544,11 +698,6 @@
       <p class="muted small">보수: RFP 10·평가위원 8·광고 2슬롯·충전 4건·고정비 300만 / 기본: 30·20·4·15·450만 / 도전: 80·50·8·45·900만. ※ 이 표는 산수일 뿐이며, 실제 병목은 ‘월 RFP 30건’을 만드는 일입니다.</p>
     </div>
 
-    <div class="card" id="ad-slot-card">
-      <h3>스폰서드 추천 슬롯 (네이티브 광고 수익)</h3>
-      <div id="ad-slot-list" class="ad-slot-list"></div>
-    </div>
-
     <div class="card" id="ledger-card">
       <div class="card-head-row"><h3>내 크레딧·리워드 내역</h3><span class="muted small" id="ledger-count">0건</span></div>
       <div id="biz-ledger"><p class="muted">아직 내역이 없습니다.</p></div>
@@ -566,19 +715,20 @@
 
     <div class="two-col">
       <div class="card">
-        <h3>✅ 1차·2차 검증을 통과한 것</h3>
+        <h3>검증을 통과한 것</h3>
         <ul class="check-list">
           <li><b>수요 신호</b> — 2026년 상반기 국내 팝업스토어 2,130건(전년 동기 +44.9%), 2025년 3,371건(+96%)</li>
           <li><b>시장 성장</b> — 국내 실감미디어 시장 2021년 5.1조 → 2026년 8.8조 전망(KOCCA 2023, CAGR 11.5%); 한국 몰입형 라이브 엔터테인먼트 2025년 6.02억 달러 → 2033년 46.75억 달러(CAGR 29%)</li>
-          <li><b>공공 예산 집행</b> — 지자체 미디어아트·미디어파사드 사업이 수십억~수백억원 규모로 나라장터 입찰 진행</li>
-          <li><b>경쟁 공백</b> — 매치고(영상 전반, 2026-11 약관), 공간검색(공간 중심), 이벤트플러스(행사), 팝플리/스위트스팟(대행) 등이 있으나 ‘실감미디어·미디어아트 전문 견적+매칭’은 비어 있음</li>
+          <li><b>공공 예산 집행</b> — 지자체 미디어아트·미디어파사드·전시·공간연출 사업이 수십억~수백억원 규모로 나라장터 입찰 진행</li>
+          <li><b>경쟁 공백</b> — 매치고(영상 전반, 2026-11 약관), 공간검색(공간 중심), 이벤트플러스(행사), 팝플리/스위트스팟(대행) 등이 있으나 ‘미디어·콘텐츠·전시·실감영상 전문 견적+매칭+평가위원 허브’는 비어 있음</li>
         </ul>
       </div>
       <div class="card">
-        <h3>⚠️ 아직 해결되지 않은 것 (냉정하게)</h3>
+        <h3>아직 해결되지 않은 것 (냉정하게)</h3>
         <ul class="warn-list">
-          <li><b>양면 콜드스타트</b> — 발주처와 검증 제작사가 동시에 있어야 합니다. 공급 우선 확보가 첫 과제.</li>
-          <li><b>v1.0 신규 기능은 프로토타입</b> — RFP 3부 자동 생성, 평가위원 신청서 4종, 크레딧 과금, 스폰서드 광고 슬롯은 모두 데모이며 실제 결제·청구·법적 효력이 없습니다.</li>
+          <li><b>양면 콜드스타트</b> — 발주처와 검증 제작사, 그리고 공고를 올릴 기관이 동시에 있어야 합니다. 공급 우선 확보가 첫 과제.</li>
+          <li><b>v2.0 신규 기능은 프로토타입</b> — 공고 게시판·평가위원 원클릭 신청·증빙서류 묶음·광고 수주 문의는 모두 데모입니다. 실제 접수·결제·청구·법적 효력이 없으며, 공고 8건은 시연용 샘플입니다.</li>
+          <li><b>파일 첨부는 이름만 저장</b> — 증빙서류 파일은 브라우저 보안상 localStorage에 저장되지 않아 파일명·메모만 기록됩니다. 실제 제출은 기관 접수처로 직접 하셔야 합니다.</li>
           <li><b>직접 거래 이탈(leakage)</b> — 신뢰가 쌓이면 2차 거래가 플랫폼 밖으로 나갈 수 있습니다.</li>
           <li><b>기존 대형 플레이어</b> — 스위트스팟(2025 매출 280.8억)·닷밀(B2G 138.8억)·팝플리·매치고 등이 자본·레퍼런스로 진입할 수 있습니다.</li>
           <li><b>규제</b> — 통신판매중개자 표시·분쟁기준 고지 의무, PG 등록(전자금융거래법), 에스크로·구매안전서비스, 공공입찰 관련 자격·실적 요건. 평가위원 신청서 양식은 기관 공고문을 최종 확인해야 합니다.</li>
@@ -588,7 +738,7 @@
     </div>
 
     <div class="card" id="radar-card">
-      <div class="card-head-row"><div><span class="eyebrow">인사이트 · 입찰 레이더</span><h3>실감미디어 공공입찰·낙찰 사례</h3></div></div>
+      <div class="card-head-row"><div><span class="eyebrow">인사이트 · 입찰 레이더</span><h3>미디어·콘텐츠·전시 공공입찰·낙찰 사례</h3></div></div>
       <p class="lead-sm">2026년 공개된 실제 공고·낙찰 결과를 데모용으로 요약했습니다. 실제 입찰은 나라장터(g2b.go.kr)·공공데이터포털에서 확인해야 합니다.</p>
       <div class="stat-row four">
         <div class="stat-card"><span class="stat-label">데모 목록 공고 수</span><strong class="stat-num" id="radar-count">7</strong></div>
@@ -597,9 +747,9 @@
         <div class="stat-card"><span class="stat-label">내 관심 공고</span><strong class="stat-num" id="radar-my">0</strong></div>
       </div>
       <div class="filter-row radar-filter">
-        <select id="radar-type"><option value="all">유형 전체</option></select>
-        <select id="radar-region"><option value="all">지역 전체</option></select>
-        <select id="radar-district"><option value="전체">전체</option></select>
+        <select id="radar-type" aria-label="유형"><option value="all">유형 전체</option></select>
+        <select id="radar-region" aria-label="지역"><option value="all">지역 전체</option></select>
+        <select id="radar-district" aria-label="시·군·구"><option value="전체">전체</option></select>
         <label class="check"><input type="checkbox" id="radar-only-bookmarked"> 관심 공고만 보기</label>
       </div>
       <div id="radar-list" class="radar-list"></div>
@@ -618,7 +768,7 @@
         <li><a href="https://www.yna.co.kr/view/AKR20260430195500017" target="_blank" rel="noopener">연합뉴스 2026-05-03 크몽 AI 서비스 의뢰 1.2만건</a> · <a href="https://www.mss.go.kr/site/smba/ex/bbs/View.do?bcIdx=1066231&cbIdx=86" target="_blank" rel="noopener">중기부 2024년 기준 소상공인실태조사</a> · <a href="https://www.gangnam.go.kr/board/B_000031/1075684/view.do?mid=ID01_031" target="_blank" rel="noopener">강남구 2026 중장년 AI 컨설턴트</a> · <a href="https://contentlauncher.kr/" target="_blank" rel="noopener">콘텐츠런처</a> · <a href="https://neoble.io/" target="_blank" rel="noopener">네오블</a> · <a href="https://wecut.kr/" target="_blank" rel="noopener">WeCut</a></li>
         <li><a href="https://partners.dagotools.com/guide/threads/" target="_blank" rel="noopener">쿠팡 파트너스 스레드 가이드(2026-10 기준)</a> · <a href="https://buuplab.blogspot.com/2026/12/coupang-ai-policy-side-hustle-automation.html" target="_blank" rel="noopener">쿠팡 AI 이용정책 2026-12-04 시행</a> · <a href="https://m.blog.naver.com/naver_search/223777208497" target="_blank" rel="noopener">네이버 검색 UGC 노출 시스템 개선(2025-02-28)</a></li>
       </ul>
-      <p class="muted small">본 문서·화면의 모든 시장 수치는 위 공개 출처를 인용한 것이며, 일부 전망치는 예측 기관의 추정입니다. MVP 데이터(제작사·견적 공식·BEP 가정·크레딧·광고 단가)는 데모용으로 만든 가상 데이터입니다.</p>
+      <p class="muted small">본 문서·화면의 모든 시장 수치는 위 공개 출처를 인용한 것이며, 일부 전망치는 예측 기관의 추정입니다. MVP 데이터(제작사·견적 공식·공고 샘플·BEP 가정·크레딧·광고 단가)는 데모용으로 만든 가상 데이터입니다.</p>
     </div>
   </section>
 
@@ -627,33 +777,41 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div>
-      <strong>루멘매치 LumenMatch</strong> <span class="muted">— AX 컬처 랩 신사업 독립 플랫폼 Phase 1 · PWA v1.0</span>
+      <strong>루멘매치 LumenMatch v2.0</strong> <span class="muted">— 미디어 · 콘텐츠 · 실감영상 · 전시 · 미디어아트 · 공간연출 · 팝업 · AI/XR 통합 매칭 &amp; 공공 평가 허브 · AX 컬처 랩 신사업 플랫폼</span>
     </div>
-    <div class="muted small">2026-12-20 · 설치형 웹앱(PWA, 오프라인 캐시) · 로컬 프로토타입(결제·외부 청구 없음) · 데이터: localStorage</div>
+    <div class="footer-links">
+      <button type="button" class="link-btn" data-tab-link="about">검증·안내</button>
+      <button type="button" class="link-btn" data-inquiry-open="1">광고·제휴 문의</button>
+      <span class="muted small">2026-12-21 · 설치형 웹앱(PWA, 오프라인 캐시) · 로컬 프로토타입(결제·외부 청구 없음) · 데이터: localStorage</span>
+    </div>
   </div>
 </footer>
 
-<!-- 모바일 하단 고정 앱 탭바 (5탭) -->
+<!-- 모바일 하단 고정 앱 탭바 (6탭) -->
 <nav class="tabbar" id="tabbar" aria-label="하단 앱 메뉴">
   <button type="button" class="tab-btn active" data-tabbar="home" aria-label="홈">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3.2l9 7.6"/><path d="M5.4 9.6V20.5h13.2V9.6"/><path d="M9.6 20.5v-6.2h4.8v6.2"/></svg>
     <span>홈</span>
   </button>
+  <button type="button" class="tab-btn" data-tabbar="board" aria-label="공고 게시판">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14.5" rx="2.5"/><path d="M7.5 9h9M7.5 12.2h5.5M7.5 15.4h3.5"/></svg>
+    <span>공고</span>
+  </button>
   <button type="button" class="tab-btn" data-tabbar="quote" aria-label="견적·RFP">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.8" width="14" height="18.4" rx="3"/><path d="M8.5 7h7M8.5 11h2M8.5 15h2M13 11h2.5M13 15h2.5"/></svg>
-    <span>견적·RFP</span>
+    <span>견적</span>
   </button>
   <button type="button" class="tab-btn" data-tabbar="match" aria-label="매칭·채팅">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.2H9.5L5 19.4v-3.7H4z"/><path d="M8 9.2h8M8 12.2h5"/></svg>
-    <span>매칭·채팅</span>
+    <span>매칭</span>
   </button>
   <button type="button" class="tab-btn" data-tabbar="evaluator" aria-label="평가위원">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c.6-3.8 3.5-6 7.5-6s6.9 2.2 7.5 6"/><path d="M17.6 4.2l1.4 1.4 2.4-2.4"/></svg>
-    <span>평가위원</span>
+    <span>위원</span>
   </button>
-  <button type="button" class="tab-btn" data-tabbar="biz" aria-label="수익·보상">
+  <button type="button" class="tab-btn" data-tabbar="biz" aria-label="수익·광고">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 7.2v9.6M14.6 9.3c-.5-.9-1.4-1.4-2.6-1.4-1.6 0-2.7.8-2.7 2 0 1.4 1.3 1.8 2.7 2.1 1.4.3 2.7.7 2.7 2.1 0 1.2-1.1 2-2.7 2-1.2 0-2.2-.5-2.7-1.5"/></svg>
-    <span>수익·보상</span>
+    <span>수익</span>
   </button>
 </nav>
 
@@ -676,7 +834,72 @@
   </div>
 </section>
 
-<!-- 바텀시트 모달 (메뉴 · 제작사 상세 · 설치 안내 · 내보내기) -->
+<!-- 평가위원 원클릭 신청 드로어 -->
+<section class="apply-drawer" id="apply-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="apply-notice-title">
+  <div class="apply-backdrop" id="apply-backdrop"></div>
+  <div class="apply-panel">
+    <header class="apply-head">
+      <div class="apply-head-text">
+        <span class="eyebrow">ONE-CLICK APPLY · 공고별 전문가 신청서 자동 생성</span>
+        <h3 id="apply-notice-title">공고를 불러오는 중…</h3>
+        <div class="apply-notice-meta" id="apply-notice-meta"></div>
+      </div>
+      <button type="button" class="apply-close" id="apply-close" aria-label="신청 창 닫기">✕</button>
+    </header>
+    <div class="apply-body">
+      <section class="apply-step" aria-labelledby="apply-step-1">
+        <div class="apply-step-head"><span class="step-no">1</span><div><h4 id="apply-step-1">평가위원 프로필</h4><p class="hint">한 번 저장하면 다음 공고에서 <b>저장된 프로필 불러오기</b>로 바로 채워집니다. (localStorage)</p></div></div>
+        <div class="field-row">
+          <div class="field"><label for="ap-name">성명</label><input type="text" id="ap-name" placeholder="예: 홍길동" autocomplete="name"></div>
+          <div class="field"><label for="ap-title">직위</label><input type="text" id="ap-title" placeholder="예: 대표이사 / 교수 / 책임연구원"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="ap-affil">소속</label><input type="text" id="ap-affil" placeholder="예: ○○스튜디오"></div>
+          <div class="field"><label for="ap-field">전문분야</label><input type="text" id="ap-field" placeholder="예: 실감미디어·전시연출"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="ap-email">이메일</label><input type="email" id="ap-email" placeholder="name@example.com"></div>
+          <div class="field"><label for="ap-phone">연락처</label><input type="tel" id="ap-phone" placeholder="010-0000-0000"></div>
+        </div>
+        <div class="field"><label for="ap-edu">학력</label><textarea id="ap-edu" rows="2" placeholder="예: ○○대학교 영상디자인학과 석사 (2012)"></textarea></div>
+        <div class="field"><label for="ap-career">주요 경력</label><textarea id="ap-career" rows="3" placeholder="예: 2015~현재 ○○스튜디오 대표 / 2012~2015 ○○미디어 실감콘텐츠팀장"></textarea></div>
+        <div class="field"><label for="ap-cert">자격·인증</label><input type="text" id="ap-cert" placeholder="예: 기술사, 박사, 관련 자격"></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-apply-load">저장된 프로필 불러오기</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-apply-save">프로필 저장</button>
+          <span class="pill soft" id="apply-profile-status">미저장</span>
+        </div>
+      </section>
+
+      <section class="apply-step" aria-labelledby="apply-step-2">
+        <div class="apply-step-head"><span class="step-no">2</span><div><h4 id="apply-step-2">증빙서류 체크 · 자동 묶음</h4><p class="hint">항목을 체크하고 파일을 첨부(파일명·메모 기록)하면 신청서 뒤에 <b>증빙서류 묶음 목록</b>이 자동으로 붙습니다.</p></div></div>
+        <div class="evidence-progress"><span id="evidence-progress-text">준비 0 / 6</span><div class="evidence-track"><div class="evidence-fill" id="evidence-fill"></div></div></div>
+        <div id="evidence-list" class="evidence-list"></div>
+        <p class="hint">※ 프로토타입에서는 첨부 파일의 내용을 업로드·보관하지 않고 파일명·크기·메모만 이 브라우저에 기록합니다.</p>
+      </section>
+
+      <section class="apply-step" aria-labelledby="apply-step-pricing">
+        <div class="apply-step-head"><span class="step-no">3</span><div><h4 id="apply-step-pricing">요금제 · 패스 선택</h4><p class="hint">프로필 입력은 무료입니다. 공고별 맞춤 신청서+증빙 일괄 PDF 생성 시 아래 요금제가 적용됩니다. <span class="muted">(데모 — 실제 결제 없음)</span></p></div></div>
+        <div class="pricing-grid" id="apply-pricing"></div>
+        <p class="hint" id="apply-plan-status"></p>
+      </section>
+
+      <section class="apply-step" aria-labelledby="apply-step-4">
+        <div class="apply-step-head"><span class="step-no">4</span><div><h4 id="apply-step-4">공식 신청서 미리보기 (제안서평가위원 · 자문위원 · 컨설팅 · 전문위원 · 심사·감수 · 연구·용역 RFP)</h4><p class="hint">공고명·모집분야·마감일·평가일이 자동으로 채워집니다. <b>인쇄 / PDF 저장</b>은 전용 인쇄 레이아웃으로 출력됩니다.</p></div></div>
+        <div class="doc-preview apply-preview" id="apply-preview" aria-live="polite"><p class="muted">① 프로필을 입력하고 ② 증빙서류를 체크한 뒤 <b>신청서 생성</b>을 누르세요.</p></div>
+        <div class="form-actions apply-actions">
+          <button type="button" class="btn btn-primary" id="btn-apply-generate">신청서 생성 / 새로고침</button>
+          <button type="button" class="btn btn-ghost" id="btn-apply-print">인쇄 / PDF 저장</button>
+          <button type="button" class="btn btn-ghost" id="btn-apply-copy">복사</button>
+          <button type="button" class="btn btn-ghost" id="btn-apply-save-app">신청 기록 저장</button>
+        </div>
+        <p class="hint" id="apply-status"></p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- 바텀시트 모달 (메뉴 · 제작사 상세 · 설치 안내 · 내보내기 · 공고등록 · 문의) -->
 <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
 <section class="bottom-sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
   <div class="sheet-handle" aria-hidden="true"></div>
@@ -688,6 +911,9 @@
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 인쇄 전용 영역 (window.print) -->
+<div id="print-area" class="print-area" aria-hidden="true"></div>
 
 <script src="app.js"></script>
 </body>
