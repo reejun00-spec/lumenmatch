@@ -1,9 +1,9 @@
 /* =========================================================
-   LumenMatch 루멘매치 v2.0 — 프론트 인터랙션 (Editorial Light UX)
-   미디어·콘텐츠·실감영상·전시·미디어아트·공간연출·팝업·AI/XR 통합 매칭 & 공공 평가 허브
+   LumenMatch 루멘매치 v2.1 — 프론트 인터랙션 (Editorial Light UX)
+   미디어·콘텐츠·실감영상·XR·전시·미디어아트·공간연출·팝업·AI·AX·생성형AI 통합 매칭 & 공공 평가 허브
    5대 발주처 · 60초 견적 · RFP 3부 · 제작사 매칭/채팅 · 공고 게시판 ·
    평가위원 원클릭 신청·증빙 묶음·인쇄/PDF · 수익·광고 모델 & 입점 문의
-   외부 라이브러리 0 · localStorage 저장 · 2026-12-21
+   외부 라이브러리 0 · localStorage 저장 · 2026-12-21 (v2.1 AI 전문분야 전면 통합 2027-01-01)
    ========================================================= */
 (function () {
   'use strict';
@@ -17,7 +17,7 @@
     quotes: [], requests: [], bookmarks: [], activeRequestId: null,
     credits: 3, ledger: [], rewards: { referral: false, review: false, profile: false },
     rfpDraft: null,
-    profile: { name: '', affil: '', title: '', field: '', email: '', phone: '', edu: '', career: '', perf: '', cert: '' },
+    profile: { name: '', affil: '', title: '', field: '', aiSubs: [], email: '', phone: '', edu: '', career: '', perf: '', cert: '' },
     profileSavedTs: null,
     evaluatorFreeUsed: 0,
     evalApps: [], currentEvalId: null,
@@ -40,6 +40,7 @@
       const s = Object.assign(base, parsed);
       s.rewards = Object.assign({}, defaults.rewards, parsed.rewards || {});
       s.profile = Object.assign({}, defaults.profile, parsed.profile || {});
+      if (!Array.isArray(s.profile.aiSubs)) s.profile.aiSubs = [];
       if (!Array.isArray(s.ledger)) s.ledger = [];
       if (!Array.isArray(s.evalApps)) s.evalApps = [];
       if (!Array.isArray(s.boardNotices)) s.boardNotices = [];
@@ -235,7 +236,7 @@
   /* =========================================================
      2) 견적 시뮬레이터 설정 (v0.3 계승)
      ========================================================= */
-  const TYPE_ICONS = { exhibition: '01', mediafacade: '02', popup: '03', kiosk: '04', event: '05', '4d': '06', signage: '07', media: '08', content: '09', spatial: '10', ai_xr: '11' };
+  const TYPE_ICONS = { exhibition: '01', mediafacade: '02', popup: '03', kiosk: '04', event: '05', '4d': '06', signage: '07', media: '08', content: '09', spatial: '10', ai_xr: '11', ai_gen: '12', ai_agent: '13', ax_consult: '14', ai_edu: '15' };
   const PROJECT_TYPES = {
     exhibition: {
       name: '전시관·박물관 실감 콘텐츠', short: '전시관 실감 콘텐츠', base: 4200, weeks: 10,
@@ -289,23 +290,46 @@
     },
     ai_xr: {
       name: 'AI·XR 인터랙티브 체험 콘텐츠', short: 'AI·XR 체험 콘텐츠', base: 5200, weeks: 12,
-      tags: ['AI/XR', '인터랙티브', '3D'],
+      tags: ['AI', 'XR', '인터랙티브', '3D'],
       note: '기본 5,200만 · 표준 12주 · AI 생성·XR 체험·실시간 인터랙티브 개발 기준'
+    },
+    ai_gen: {
+      name: '생성형 AI 콘텐츠·영상 제작', short: '생성형 AI 콘텐츠', base: 2800, weeks: 7,
+      tags: ['AI', '생성형AI', '영상'],
+      note: '기본 2,800만 · 표준 7주 · 생성형 AI 기반 영상·이미지·카피·시리즈 콘텐츠 제작 기준'
+    },
+    ai_agent: {
+      name: 'AI 에이전트·챗봇 구축', short: 'AI 에이전트 구축', base: 4500, weeks: 10,
+      tags: ['AI', 'AI에이전트', '업무자동화'],
+      note: '기본 4,500만 · 표준 10주 · LLM·RAG 기반 상담·민원·내부 업무 AI 에이전트 구축 기준'
+    },
+    ax_consult: {
+      name: 'AX 전략·업무자동화 컨설팅', short: 'AX 전략·업무자동화', base: 2200, weeks: 6,
+      tags: ['AI', 'AX', '업무자동화'],
+      note: '기본 2,200만 · 표준 6주 · 조직 AX 로드맵·업무 진단·자동화 과제 발굴 컨설팅 기준'
+    },
+    ai_edu: {
+      name: 'AI 교육·리터러시 프로그램', short: 'AI 교육·리터러시', base: 900, weeks: 4,
+      tags: ['AI', 'AI교육'],
+      note: '기본 900만 · 표준 4주 · 공무원·교원·직원 대상 생성형 AI 활용 교육·워크숍 기준'
     }
   };
 
-  /* 8대 전문분야 (v2.0 포지셔닝) */
+  /* AI 전문분야 세부 태그 (v2.1) */
+  const AI_SUBFIELDS = ['생성형 AI', 'AI 영상·VFX', 'AI 에이전트·업무자동화', 'AX 전략·컨설팅', 'AI 교육·리터러시', 'AI 모델·데이터·SW 평가', 'AI 전시·인터랙티브'];
+  /* 8대 전문분야 (v2.1 — 기존 AI/XR을 AI·AX·생성형AI 독립 분야 + 실감영상·XR로 분리) */
   const FIELDS8 = [
     { id: 'media', name: '미디어', en: 'Media', desc: '영상·방송·디지털 미디어 콘텐츠 제작' },
     { id: 'content', name: '콘텐츠', en: 'Content', desc: '기획·IP·시리즈 콘텐츠·브랜드 스토리' },
-    { id: 'immersive', name: '실감영상', en: 'Immersive', desc: '실감미디어·몰입형 영상·4D·특수영상' },
+    { id: 'immersive', name: '실감영상·XR', en: 'Immersive · XR', desc: '실감미디어·XR·몰입형 영상·4D·특수영상' },
     { id: 'exhibition', name: '전시', en: 'Exhibition', desc: '전시기획·박물관·미술관·체험관 조성' },
     { id: 'mediaart', name: '미디어아트', en: 'Media Art', desc: '미디어파사드·프로젝션 맵핑·야간 미디어아트' },
     { id: 'spatial', name: '공간연출', en: 'Spatial Design', desc: '공간 디자인·조명·무대·사이니지 연출' },
     { id: 'popup', name: '팝업', en: 'Pop-up', desc: '팝업스토어·브랜드 체험·행사·런칭쇼' },
-    { id: 'aixr', name: 'AI/XR', en: 'AI · XR', desc: 'AI 생성 콘텐츠·XR·인터랙티브·키오스크' }
+    { id: 'ai', name: 'AI·AX·생성형AI', chip: 'AI', en: 'AI · AX · GenAI', desc: '생성형 AI·AI 영상·AI 에이전트·AX 전략·AI 교육·AI 평가', tags: AI_SUBFIELDS }
   ];
   const FIELD8_NAMES = FIELDS8.map((f) => f.name);
+  function fieldChipLabel(f) { return f.chip || f.name; }
   const METHODS = {
     '2d': { name: '2D 모션그래픽', f: 1.0 },
     ai: { name: 'AI 생성·합성', f: 1.12 },
@@ -899,21 +923,24 @@
     { id: 'm1', name: '스튜디오 루멘', region: '서울', district: '마포구', min: 5000, since: 2019, projects: 48, response: 96, responseMin: 10, reviews: 31, rating: 4.9, sponsored: true, pro: true, tags: ['미디어파사드', '전시관', '3D', '프로젝션', '영상', '콘텐츠'], badges: ['사업자 검증', '포트폴리오 검증', '표준계약 사용'], certs: ['공공입찰 인증', '공공기관 납품 인증', '기업 NDA 인증'] },
     { id: 'm2', name: '프로젝션랩', region: '서울', district: '성동구', min: 3000, since: 2018, projects: 34, response: 94, responseMin: 15, reviews: 24, rating: 4.8, sponsored: false, pro: false, tags: ['미디어파사드', '인터랙티브', '프로젝션'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공입찰 인증', '유관기관 실적 인증', '신속응답 인증'] },
     { id: 'm3', name: '모먼트 스튜디오', region: '서울', district: '강남구', min: 1500, since: 2020, projects: 62, response: 97, responseMin: 8, reviews: 38, rating: 4.8, sponsored: true, pro: true, tags: ['팝업', '행사', '브랜드체험', '콘텐츠', '공간연출'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['유관기관 실적 인증', '기업 NDA 인증', '신속응답 인증'] },
-    { id: 'm4', name: '비주얼웍스', region: '경기', district: '성남시', min: 4000, since: 2017, projects: 41, response: 92, responseMin: 20, reviews: 19, rating: 4.7, sponsored: false, pro: false, tags: ['전시관', '4D', '특수영상', '3D', 'AI/XR', '영상'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공입찰 인증', '공공기관 납품 인증', '기업 NDA 인증'] },
-    { id: 'm5', name: '인터랙트랩', region: '대전', district: '유성구', min: 1200, since: 2021, projects: 29, response: 98, responseMin: 5, reviews: 16, rating: 4.9, sponsored: false, pro: false, tags: ['인터랙티브', '키오스크', '전시관', 'AI/XR'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '유관기관 실적 인증', '신속응답 인증'] },
+    { id: 'm4', name: '비주얼웍스', region: '경기', district: '성남시', min: 4000, since: 2017, projects: 41, response: 92, responseMin: 20, reviews: 19, rating: 4.7, sponsored: false, pro: false, tags: ['전시관', '4D', '특수영상', '3D', 'AI', '영상'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공입찰 인증', '공공기관 납품 인증', '기업 NDA 인증'] },
+    { id: 'm5', name: '인터랙트랩', region: '대전', district: '유성구', min: 1200, since: 2021, projects: 29, response: 98, responseMin: 5, reviews: 16, rating: 4.9, sponsored: false, pro: false, tags: ['인터랙티브', '키오스크', '전시관', 'XR'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '유관기관 실적 인증', '신속응답 인증'] },
     { id: 'm6', name: '딥스테이지', region: '부산', district: '해운대구', min: 6000, since: 2018, projects: 22, response: 90, responseMin: 25, reviews: 12, rating: 4.8, sponsored: false, pro: false, tags: ['미디어파사드', '3D', '프로젝션'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공입찰 인증', '공공기관 납품 인증'] },
     { id: 'm7', name: '파노라마랩', region: '서울', district: '송파구', min: 800, since: 2022, projects: 57, response: 95, responseMin: 10, reviews: 27, rating: 4.6, sponsored: true, pro: true, tags: ['사이니지', '행사', '영상', '팝업', '콘텐츠'], badges: ['사업자 검증'], certs: ['유관기관 실적 인증', '신속응답 인증', '기업 NDA 인증'] },
     { id: 'm8', name: '빛결 스튜디오', region: '광주', district: '동구', min: 2500, since: 2020, projects: 18, response: 93, responseMin: 18, reviews: 9, rating: 4.7, sponsored: false, pro: false, tags: ['전시관', '미디어파사드', '3D'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공입찰 인증', '유관기관 실적 인증'] },
-    { id: 'm9', name: '펄스 인터랙티브', region: '서울', district: '영등포구', min: 3500, since: 2019, projects: 25, response: 95, responseMin: 12, reviews: 15, rating: 4.8, sponsored: false, pro: false, tags: ['인터랙티브', '4D', '키오스크', 'AI/XR'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공기관 납품 인증', '기업 NDA 인증', '신속응답 인증'] },
+    { id: 'm9', name: '펄스 인터랙티브', region: '서울', district: '영등포구', min: 3500, since: 2019, projects: 25, response: 95, responseMin: 12, reviews: 15, rating: 4.8, sponsored: false, pro: false, tags: ['인터랙티브', '4D', '키오스크', 'XR'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공기관 납품 인증', '기업 NDA 인증', '신속응답 인증'] },
     { id: 'm10', name: '스페이스모먼트', region: '경기', district: '수원시', min: 1000, since: 2021, projects: 39, response: 96, responseMin: 12, reviews: 22, rating: 4.6, sponsored: false, pro: false, tags: ['팝업', '행사', '키오스크', '공간연출', '콘텐츠'], badges: ['사업자 검증'], certs: ['유관기관 실적 인증', '신속응답 인증'] },
     { id: 'm11', name: '노바픽처스', region: '대구', district: '수성구', min: 3000, since: 2016, projects: 20, response: 89, responseMin: 30, reviews: 8, rating: 4.5, sponsored: false, pro: false, tags: ['4D', '특수영상', '사이니지'], badges: ['사업자 검증'], certs: ['공공입찰 인증', '기업 NDA 인증'] },
     { id: 'm12', name: '오션미디어', region: '제주', district: '제주시', min: 2000, since: 2020, projects: 15, response: 91, responseMin: 22, reviews: 7, rating: 4.7, sponsored: false, pro: false, tags: ['미디어파사드', '행사', '사이니지'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '유관기관 실적 인증', '신속응답 인증'] },
     { id: 'm13', name: '설악 비주얼랩', region: '강원', district: '춘천시', min: 2200, since: 2019, projects: 27, response: 94, responseMin: 16, reviews: 14, rating: 4.8, sponsored: false, pro: false, tags: ['미디어파사드', '전시관', '3D', '프로젝션', '공간연출', '조명'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공입찰 인증', '유관기관 실적 인증', '공공기관 납품 인증'] },
     { id: 'm14', name: '빛바다 스튜디오', region: '전남', district: '여수시', min: 2000, since: 2020, projects: 21, response: 93, responseMin: 15, reviews: 11, rating: 4.7, sponsored: false, pro: false, tags: ['미디어파사드', '전시관', '사이니지', '3D'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공입찰 인증', '유관기관 실적 인증', '신속응답 인증'] },
-    { id: 'm15', name: '아우라 XR 스튜디오', region: '서울', district: '강남구', min: 3800, since: 2022, projects: 17, response: 97, responseMin: 9, reviews: 12, rating: 4.9, sponsored: false, pro: false, tags: ['AI/XR', '인터랙티브', '3D', '콘텐츠', '영상'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공기관 납품 인증', '기업 NDA 인증', '신속응답 인증'] },
-    { id: 'm16', name: '레이어 공간연출', region: '서울', district: '용산구', min: 2800, since: 2019, projects: 33, response: 95, responseMin: 11, reviews: 20, rating: 4.8, sponsored: false, pro: false, tags: ['공간연출', '조명', '전시관', '행사', '콘텐츠'], badges: ['사업자 검증', '표준계약 사용'], certs: ['유관기관 실적 인증', '기업 NDA 인증', '신속응답 인증'] }
+    { id: 'm15', name: '아우라 XR 스튜디오', region: '서울', district: '강남구', min: 3800, since: 2022, projects: 17, response: 97, responseMin: 9, reviews: 12, rating: 4.9, sponsored: false, pro: false, tags: ['XR', 'AI', '인터랙티브', '3D', '콘텐츠', '영상'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공기관 납품 인증', '기업 NDA 인증', '신속응답 인증'] },
+    { id: 'm16', name: '레이어 공간연출', region: '서울', district: '용산구', min: 2800, since: 2019, projects: 33, response: 95, responseMin: 11, reviews: 20, rating: 4.8, sponsored: false, pro: false, tags: ['공간연출', '조명', '전시관', '행사', '콘텐츠'], badges: ['사업자 검증', '표준계약 사용'], certs: ['유관기관 실적 인증', '기업 NDA 인증', '신속응답 인증'] },
+    { id: 'm17', name: '프롬프트웍스', region: '서울', district: '마포구', min: 2400, since: 2023, projects: 18, response: 97, responseMin: 7, reviews: 14, rating: 4.8, sponsored: false, pro: false, tags: ['AI', '생성형AI', 'AI교육', '콘텐츠', '영상'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공기관 납품 인증', '기업 NDA 인증', '신속응답 인증'] },
+    { id: 'm18', name: '액셀러레이트 AX', region: '서울', district: '강남구', min: 2000, since: 2021, projects: 27, response: 96, responseMin: 9, reviews: 19, rating: 4.9, sponsored: false, pro: false, tags: ['AI', 'AX', '업무자동화', 'AI에이전트', '컨설팅'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공기관 납품 인증', '유관기관 실적 인증', '기업 NDA 인증'] },
+    { id: 'm19', name: '에이전틱 스튜디오', region: '경기', district: '성남시', min: 3200, since: 2022, projects: 21, response: 95, responseMin: 10, reviews: 13, rating: 4.8, sponsored: false, pro: false, tags: ['AI', 'AI에이전트', '생성형AI', 'XR', '인터랙티브'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '기업 NDA 인증', '신속응답 인증'] }
   ];
-  const SPECIALTIES = ['전체', '미디어파사드', '전시관', '팝업', '인터랙티브', '4D', '키오스크', '행사', '사이니지', '영상', '콘텐츠', 'AI/XR', '공간연출'];
+  const SPECIALTIES = ['전체', '미디어파사드', '전시관', '팝업', '인터랙티브', '4D', '키오스크', '행사', '사이니지', '영상', '콘텐츠', 'AI', '생성형AI', 'AI에이전트', 'AX', 'AI교육', 'XR', '공간연출'];
 
   let filterSpecialty = '전체';
   function getActiveRequest() {
@@ -1377,11 +1404,32 @@
   const EVAL_PRESETS = {
     gov1: { orgType: 'gov', org: '○○시청', noticeNo: '2027-001', notice: '2027년 실감형 콘텐츠 제작·설치 용역 제안서 평가위원 모집', field: '실감미디어·전시연출', due: '2026-12-30', date: '2027-01-08' },
     pub1: { orgType: 'pubinst', org: '○○공사', noticeNo: '2026-PW-114', notice: '미디어파사드 콘텐츠 제작 용역 제안서 평가위원 모집', field: '미디어아트·미디어파사드', due: '2026-12-28', date: '2027-01-05' },
-    rel1: { orgType: 'related', org: '○○문화재단', noticeNo: '2026-CF-072', notice: '지역 문화콘텐츠 지원사업 평가위원 모집', field: '전시기획·연출', due: '2026-12-27', date: '2027-01-04' }
+    rel1: { orgType: 'related', org: '○○문화재단', noticeNo: '2026-CF-072', notice: '지역 문화콘텐츠 지원사업 평가위원 모집', field: '전시기획·연출', due: '2026-12-27', date: '2027-01-04' },
+    ai1: { orgType: 'pubinst', org: '○○지역정보개발원', noticeNo: '2027-AI-104', notice: '2027년 공공데이터 AI·SW 통합 구축 용역 제안서 평가위원 모집', field: 'AI 모델·데이터·SW 평가', due: '2027-01-11', date: '2027-01-22' }
   };
+  /* ---------- AI 세부 역량 체크 (v2.1) ---------- */
+  function aiSubChecksHtml(prefix) {
+    return AI_SUBFIELDS.map((s) =>
+      '<label class="sub-check"><input type="checkbox" data-' + prefix + '-ai-sub value="' + esc(s) + '"><span>' + esc(s) + '</span></label>'
+    ).join('');
+  }
+  function readAiSubs(prefix) {
+    return Array.from(document.querySelectorAll('input[data-' + prefix + '-ai-sub]:checked')).map((el) => el.value);
+  }
+  function setAiSubs(prefix, arr) {
+    const list = Array.isArray(arr) ? arr : [];
+    document.querySelectorAll('input[data-' + prefix + '-ai-sub]').forEach((el) => { el.checked = list.indexOf(el.value) >= 0; });
+  }
+  function mountAiSubChecks() {
+    const ep = $('ep-ai-subs');
+    if (ep && !ep.querySelector('input')) ep.innerHTML = aiSubChecksHtml('ep');
+    const ap = $('ap-ai-subs');
+    if (ap && !ap.querySelector('input')) ap.innerHTML = aiSubChecksHtml('ap');
+  }
   function readProfileForm() {
     return {
       name: val('ep-name').trim(), affil: val('ep-affil').trim(), title: val('ep-title').trim(), field: val('ep-field'),
+      aiSubs: readAiSubs('ep'),
       email: val('ep-email').trim(), phone: val('ep-phone').trim(), edu: val('ep-edu').trim(), career: val('ep-career').trim(),
       perf: val('ep-perf').trim(), cert: val('ep-cert').trim()
     };
@@ -1392,6 +1440,7 @@
     set('ep-name', p.name); set('ep-affil', p.affil); set('ep-title', p.title); set('ep-field', p.field);
     set('ep-email', p.email); set('ep-phone', p.phone); set('ep-edu', p.edu); set('ep-career', p.career);
     set('ep-perf', p.perf); set('ep-cert', p.cert);
+    setAiSubs('ep', p.aiSubs);
     const st = $('profile-save-status');
     if (st) {
       st.textContent = (p.name ? '저장됨' : '미저장') + (store.profileSavedTs && p.name ? ' · ' + store.profileSavedTs : '');
@@ -1424,6 +1473,8 @@
     const n = notice;
     const or = (v) => v || '—';
     const affiliated = (p.affil || '') + ((p.affil && p.title) ? ' · ' : '') + (p.title || '');
+    const aiSubLine = (p.aiSubs || []).filter(Boolean).join(', ');
+    const orSub = aiSubLine || '—';
     const apply = [
       '제안서 평가위원 신청서',
       '기관 유형: ' + n.orgTypeName + ' · ' + n.org,
@@ -1436,6 +1487,7 @@
       '  - 성명: ' + or(p.name),
       '  - 소속·직위: ' + or(affiliated),
       '  - 전문분야: ' + or(p.field) + ' (희망 평가분야: ' + or(n.field) + ')',
+      '  - AI 세부 역량: ' + orSub,
       '  - 이메일: ' + or(p.email) + ' / 연락처: ' + or(p.phone),
       '  - 자격·인증: ' + or(p.cert),
       '',
@@ -1450,6 +1502,7 @@
       '',
       '6. 지원 사유 및 활동 가능 기간',
       '  - 위 분야의 전문성과 수행 경험을 바탕으로 본 용역의 공정하고 전문적인 제안서 평가에 기여하고자 합니다.',
+      ((p.aiSubs || []).length ? '  - AI 세부 역량(' + aiSubLine + ')을 바탕으로 ' + or(n.field) + ' 분야의 기술·제안 평가에 기여할 수 있습니다.' : '  - AI·AX 등 신기술 분야 평가 시 윤리·저작권·데이터 보안 기준을 함께 검토할 수 있습니다.'),
       '  - 위촉 기간 중 평가회의·서면평가·현장 확인 등에 성실히 참여할 수 있습니다.',
       '',
       '7. 확인 사항',
@@ -1466,9 +1519,11 @@
       '■ 기본 정보',
       '  성명: ' + or(p.name) + ' · 소속/직위: ' + or(affiliated),
       '  전문분야: ' + or(p.field) + ' · 자격·인증: ' + or(p.cert),
+      '  AI 세부 역량: ' + orSub,
       '',
       '■ 핵심 역량',
       '  - ' + or(p.field) + ' 분야 실무·기획·연출 경험',
+      ((p.aiSubs || []).length ? '  - AI 세부 역량: ' + aiSubLine + ' 실무·평가 역량' : '  - AI·AX 기반 콘텐츠·업무혁신에 대한 이해'),
       '  - 공공·민간 실감미디어 사업 수행 및 평가 참여 역량',
       '  - ' + ((n.orgTypeName === '기업체' || n.orgTypeName === '사기업') ? '민간 제안·계약 절차 및 품의·NDA 프로세스 이해' : (n.orgTypeName === '관공서' ? '지방계약법·국가계약법 제안서 평가 절차 이해' : (n.orgTypeName === '공공기관' ? '공공기관 계약세칙·적격심사 이해' : '유관기관 비교견적·소액계약 이해'))),
       '',
@@ -1865,7 +1920,7 @@
       '<div class="sheet-section-title">앱</div>' +
       '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-sm" id="sheet-install-btn">앱 설치 (홈 화면에 추가)</button></div>' +
       '<button type="button" class="btn btn-ghost btn-sm sheet-danger" id="sheet-clear-btn" style="width:100%;margin-top:8px">저장 데이터 초기화</button>' +
-      '<p class="sheet-note">루멘매치 PWA v2.0 · 오프라인 캐시(Service Worker)로 한 번 연 뒤에는 인터넷 없이도 열립니다. 견적·의뢰·채팅·프로필·크레딧·공고·신청서·문의는 이 브라우저의 localStorage에만 저장됩니다.</p>';
+      '<p class="sheet-note">루멘매치 PWA v2.1 · 오프라인 캐시(Service Worker)로 한 번 연 뒤에는 인터넷 없이도 열립니다. 견적·의뢰·채팅·프로필·크레딧·공고·신청서·문의는 이 브라우저의 localStorage에만 저장됩니다.</p>';
     openSheet('앱 메뉴', html);
     const body = $('sheet-body');
     body.querySelectorAll('[data-sheet-tab]').forEach((btn) => btn.addEventListener('click', () => {
@@ -2027,7 +2082,7 @@
   }
 
   /* =========================================================
-     10-B) v2.0 — 8대 전문분야 · 공고 게시판 · 원클릭 신청 · 문의 · 수익 모델
+     10-B) v2.0~v2.1 — 8대 전문분야(AI·AX·생성형AI 독립) · 공고 게시판 · 원클릭 신청 · 문의 · 수익 모델
      ========================================================= */
   function dateDiffDays(iso) {
     const a = new Date(iso + 'T00:00:00');
@@ -2045,11 +2100,13 @@
     const box = $('home-domains');
     if (!box) return;
     box.innerHTML = FIELDS8.map((f, i) =>
-      '<button type="button" class="domain-tile" data-field-link="' + esc(f.name) + '">' +
+      '<button type="button" class="domain-tile' + (f.id === 'ai' ? ' domain-ai' : '') + '" data-field-link="' + esc(f.name) + '" data-field-id="' + esc(f.id) + '">' +
       '<span class="dt-no">0' + (i + 1) + '</span>' +
       '<strong>' + esc(f.name) + '</strong>' +
       '<span class="dt-en">' + esc(f.en) + '</span>' +
-      '<span class="dt-desc">' + esc(f.desc) + '</span></button>'
+      '<span class="dt-desc">' + esc(f.desc) + '</span>' +
+      (f.tags ? '<span class="dt-tags">' + f.tags.map(esc).join(' · ') + '</span>' : '') +
+      '</button>'
     ).join('');
   }
 
@@ -2059,7 +2116,7 @@
     const y = new Date().getFullYear() + 1;
     const mk = (o) => Object.assign({ sample: true, pinned: false, urgent: false, mine: false, createdAt: isoToday(-3) }, o);
     return [
-      mk({ id: 'bn1', cat: '제안서평가위원', org: '○○특별시 문화본부', orgType: 'gov', field: '실감영상', regionCode: 'seoul', district: '마포구',
+      mk({ id: 'bn1', cat: '제안서평가위원', org: '○○특별시 문화본부', orgType: 'gov', field: '실감영상·XR', regionCode: 'seoul', district: '마포구',
         title: y + '년 문화비축기지 실감영상 상설 콘텐츠 제작·설치 용역 제안서 평가위원 모집', noticeNo: y + '-실감-011',
         due: isoToday(3), evalDate: isoToday(16), count: 6, fee: 30, budget: 42000, pinned: true, urgent: true,
         desc: '몰입형 실감영상 상설관 조성 사업의 제안서 평가위원(기술·가격 평가)을 모집합니다. 실감미디어·영상 제작 5년 이상 경력자 우대.' }),
@@ -2071,7 +2128,7 @@
         title: y + ' 상반기 기획전시 〈도시의 빛〉 전시기획·연출 용역 제안서 평가위원 모집', noticeNo: '2026-CF-072',
         due: isoToday(7), evalDate: isoToday(19), count: 5, fee: 20, budget: 12000,
         desc: '도시와 빛을 주제로 한 기획전시의 전시기획·공간연출·운영 용역 평가위원을 모집합니다. 전시기획·큐레이션 경력자 우대.' }),
-      mk({ id: 'bn4', cat: '연구·용역 RFP', org: '○○콘텐츠진흥원', orgType: 'related', field: 'AI/XR', regionCode: 'daejeon', district: '유성구',
+      mk({ id: 'bn4', cat: '연구·용역 RFP', org: '○○콘텐츠진흥원', orgType: 'related', field: 'AI·AX·생성형AI', sub: 'AI 전시·인터랙티브', regionCode: 'daejeon', district: '유성구',
         title: 'AI·XR 체험형 공공문화 콘텐츠 개발 사업 연구·용역 RFP 공고', noticeNo: '2026-AX-318',
         due: isoToday(9), evalDate: isoToday(21), count: 7, fee: 30, budget: 38000, pinned: true,
         desc: 'AI 생성·XR·인터랙티브 체험 콘텐츠 개발 연구·용역의 수행기관을 공모합니다. 참여 연구진·기술 적합성 검토를 함께 진행합니다.' }),
@@ -2099,7 +2156,7 @@
         title: '2027 기업 전시 참가·부스 연출 컨설팅 자문단 모집', noticeNo: 'EX-' + y + '-31',
         due: isoToday(12), evalDate: isoToday(23), count: 4, fee: 30, budget: 4000,
         desc: '기업 전시 참가·부스 연출·운영을 자문할 컨설팅 자문단을 모집합니다. 전시 디자인·부스 기획·해외 전시 경력 우대.' }),
-      mk({ id: 'bn11', cat: '자문위원', org: '○○테크노파크', orgType: 'pubinst', field: 'AI/XR', regionCode: 'incheon', district: '연수구',
+      mk({ id: 'bn11', cat: '자문위원', org: '○○테크노파크', orgType: 'pubinst', field: '실감영상·XR', regionCode: 'incheon', district: '연수구',
         title: 'AI·XR 콘텐츠 기업 기술 자문위원 위촉 공고', noticeNo: '2026-TP-207',
         due: isoToday(20), evalDate: isoToday(31), count: 4, fee: 25, budget: 5000,
         desc: 'AI·XR 콘텐츠 기업의 기술 사업화를 자문할 자문위원을 위촉합니다. AI·XR 개발·사업화 경력 5년 이상 우대.' }),
@@ -2110,7 +2167,27 @@
       mk({ id: 'bn13', cat: '전문위원', org: '○○테크노파크', orgType: 'pubinst', field: '콘텐츠', regionCode: 'incheon', district: '연수구',
         title: '2027 콘텐츠 산업 육성 멘토링 전문위원 모집', noticeNo: '2026-TP-210',
         due: isoToday(11), evalDate: isoToday(24), count: 8, fee: 20, budget: 6000,
-        desc: '콘텐츠 스타트업 멘토링을 담당할 전문위원을 모집합니다. 콘텐츠 기획·제작·투자 분야 경력자 우대.' })
+        desc: '콘텐츠 스타트업 멘토링을 담당할 전문위원을 모집합니다. 콘텐츠 기획·제작·투자 분야 경력자 우대.' }),
+      mk({ id: 'bn14', cat: '제안서평가위원', org: '○○지역정보개발원', orgType: 'pubinst', field: 'AI·AX·생성형AI', sub: 'AI 모델·데이터·SW 평가', regionCode: 'seoul', district: '송파구',
+        title: y + '년 공공데이터 AI·SW 통합 구축 용역 제안서 평가위원 모집', noticeNo: '2027-AI-104',
+        due: isoToday(10), evalDate: isoToday(22), count: 5, fee: 30, budget: 28000,
+        desc: '공공데이터 기반 AI 모델·데이터 파이프라인·SW 통합 구축 용역의 제안서 평가위원을 모집합니다. AI 모델 평가·데이터 품질·SW 아키텍처 경력 5년 이상 우대.' }),
+      mk({ id: 'bn15', cat: '자문위원', org: '○○특별시 디지털정책과', orgType: 'gov', field: 'AI·AX·생성형AI', sub: '생성형 AI', regionCode: 'seoul', district: '중구',
+        title: y + '년 생성형 AI 행정 도입·AI 윤리 거버넌스 자문위원 위촉 공고', noticeNo: '2026-AI-058',
+        due: isoToday(13), evalDate: isoToday(25), count: 4, fee: 25, budget: 6000,
+        desc: '생성형 AI의 공공 행정 도입 전략과 AI 윤리·개인정보·환각(hallucination) 대응 거버넌스를 자문할 위원을 위촉합니다. 생성형 AI 도입·AI 윤리 정책 경력자 우대.' }),
+      mk({ id: 'bn16', cat: '컨설팅', org: '○○도시공사', orgType: 'pubinst', field: 'AI·AX·생성형AI', sub: 'AX 전략·컨설팅', regionCode: 'gyeonggi', district: '성남시',
+        title: y + '년 공공기관 AX 업무자동화 로드맵 수립 컨설팅 자문단 모집', noticeNo: '2027-AX-021',
+        due: isoToday(17), evalDate: isoToday(29), count: 4, fee: 30, budget: 9000,
+        desc: '공공기관 내부 행정·민원 업무의 AX(인공지능 전환) 로드맵과 업무자동화 과제 발굴을 자문할 컨설팅 자문단을 모집합니다. AX 전략·RPA·AI 에이전트 도입 컨설팅 경력 우대.' }),
+      mk({ id: 'bn17', cat: '전문위원', org: '○○영상산업진흥원', orgType: 'related', field: 'AI·AX·생성형AI', sub: 'AI 영상·VFX', regionCode: 'busan', district: '해운대구',
+        title: y + '년 AI 영상·VFX 제작 지원사업 전문위원(기술 심의) 모집', noticeNo: '2026-AV-233',
+        due: isoToday(21), evalDate: isoToday(33), count: 5, fee: 25, budget: 7200,
+        desc: 'AI 영상 생성·VFX·합성 파이프라인을 활용한 제작 지원사업의 기술 심의를 담당할 전문위원을 모집합니다. AI 영상·콘텐츠 제작·VFX 실무 경력자 우대.' }),
+      mk({ id: 'bn18', cat: '연구·용역 RFP', org: '○○디지털진흥원', orgType: 'related', field: 'AI·AX·생성형AI', sub: 'AI 에이전트·업무자동화', regionCode: 'daejeon', district: '유성구',
+        title: y + '년 민원 응대 AI 에이전트 구축·운영 연구·용역 RFP 공고', noticeNo: '2027-AG-042',
+        due: isoToday(24), evalDate: isoToday(36), count: 6, fee: 30, budget: 30000,
+        desc: 'LLM·RAG 기반 민원 응대 AI 에이전트 구축·운영 연구·용역의 수행기관을 공모합니다. AI 에이전트·챗봇 구축·운영 경험과 기술 적합성을 함께 검토합니다.' })
     ];
   }
   function allNotices() { return sampleNotices().concat(store.boardNotices || []); }
@@ -2132,8 +2209,9 @@
   function renderBoardFieldChips() {
     const box = $('board-field-chips');
     if (!box) return;
-    box.innerHTML = '<span class="filter-label">분야</span>' + ['전체'].concat(FIELD8_NAMES).map((f) =>
-      '<button type="button" class="filter-chip' + (f === boardField ? ' active' : '') + '" data-board-field="' + esc(f) + '" aria-pressed="' + (f === boardField) + '">' + esc(f) + '</button>'
+    const chips = [{ name: '전체', label: '전체' }].concat(FIELDS8.map((f) => ({ name: f.name, label: fieldChipLabel(f) })));
+    box.innerHTML = '<span class="filter-label">분야</span>' + chips.map((c) =>
+      '<button type="button" class="filter-chip' + (c.name === boardField ? ' active' : '') + '" data-board-field="' + esc(c.name) + '" aria-pressed="' + (c.name === boardField) + '">' + esc(c.label) + '</button>'
     ).join('');
   }
   function renderBoardCatChips() {
@@ -2155,7 +2233,7 @@
       if (boardDeadline === 'urgent' && !n.dd.urgent) return false;
       if (boardDeadline === 'closed' && n.dd.open) return false;
       if (store.boardMineOnly && !n.mine) return false;
-      if (q && (n.title + ' ' + n.org + ' ' + n.noticeNo + ' ' + n.field + ' ' + (n.cat || '')).toLowerCase().indexOf(q) < 0) return false;
+      if (q && (n.title + ' ' + n.org + ' ' + n.noticeNo + ' ' + n.field + ' ' + (n.sub || '') + ' ' + (n.cat || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     list.sort((a, b) => {
@@ -2182,7 +2260,7 @@
       '<div class="notice-top"><span class="pill notice-cat">' + esc(n.cat || '제안서평가위원') + '</span><span class="notice-org">' + esc(n.org) + '</span>' + badges.join('') +
         '<span class="notice-dday ' + dd.cls + '">' + esc(dd.label) + '</span></div>' +
       '<h3 class="notice-title">' + esc(n.title) + '</h3>' +
-      '<div class="tag-row"><span class="tag hot">' + esc(n.field) + '</span><span class="tag">' + esc(EVAL_ORG_NAMES[n.orgType] || '발주기관') + '</span><span class="pill amber">수당·자문료 ' + esc(n.fee) + '만원</span></div>' +
+      '<div class="tag-row"><span class="tag hot">' + esc(n.field) + '</span>' + (n.sub ? '<span class="tag sub">' + esc(n.sub) + '</span>' : '') + '<span class="tag">' + esc(EVAL_ORG_NAMES[n.orgType] || '발주기관') + '</span><span class="pill amber">수당·자문료 ' + esc(n.fee) + '만원</span></div>' +
       '<dl class="notice-meta">' +
         '<div><dt>지역</dt><dd>' + esc(regionName + ' ' + (n.district || '')) + '</dd></div>' +
         '<div><dt>모집 마감</dt><dd>' + esc(n.due) + '</dd></div>' +
@@ -2242,13 +2320,13 @@
     if (!n) return;
     const dd = ddayInfo(n.due);
     const applied = (store.applications || []).some((a) => a.noticeId === n.id);
-    const html = '<div class="maker-detail-head"><div><span class="eyebrow">' + esc(n.cat || '제안서평가위원') + ' · ' + esc(n.field) + ' · ' + esc(EVAL_ORG_NAMES[n.orgType] || '발주기관') + '</span>' +
+    const html = '<div class="maker-detail-head"><div><span class="eyebrow">' + esc(n.cat || '제안서평가위원') + ' · ' + esc(n.field) + (n.sub ? ' · ' + esc(n.sub) : '') + ' · ' + esc(EVAL_ORG_NAMES[n.orgType] || '발주기관') + '</span>' +
       '<h4>' + esc(n.title) + '</h4>' +
       '<span class="maker-region">' + esc(n.org) + ' · 공고번호 ' + esc(n.noticeNo) + ' · 마감 ' + esc(n.due) + ' (' + esc(dd.label) + ')</span></div>' +
       (n.pinned ? '<span class="pill blue">상단 노출</span>' : '') + '</div>' +
       '<div class="maker-detail-block">' +
         '<b>지역</b> ' + esc(regionLabel(n.regionCode) + ' ' + (n.district || '')) + '<br>' +
-        '<b>' + esc(n.cat || '제안서평가위원') + '</b> · <b>평가·활동일</b> ' + esc(n.evalDate) + ' · <b>모집 인원</b> ' + esc(n.count) + '명 · <b>수당·자문료</b> ' + esc(n.fee) + '만원<br>' +
+        '<b>' + esc(n.cat || '제안서평가위원') + '</b> · <b>모집 분야</b> ' + esc(n.field) + (n.sub ? ' (' + esc(n.sub) + ')' : '') + ' · <b>평가·활동일</b> ' + esc(n.evalDate) + ' · <b>모집 인원</b> ' + esc(n.count) + '명 · <b>수당·자문료</b> ' + esc(n.fee) + '만원<br>' +
         '<b>사업예산</b> ' + won(n.budget || 0) + (n.noticeNo ? ' · <b>공고번호</b> ' + esc(n.noticeNo) : '') + '<br>' +
         '<b>안내</b> ' + esc(n.desc || '') +
       '</div>' +
@@ -2272,7 +2350,8 @@
   }
   function openNoticeForm() {
     const regionOptions = Object.keys(REGIONS).map((k) => '<option value="' + k + '">' + esc(REGIONS[k].name) + '</option>').join('');
-    const fieldOptions = FIELD8_NAMES.map((f) => '<option value="' + esc(f) + '">' + esc(f) + '</option>').join('');
+    const fieldOptions = FIELDS8.map((f) => '<option value="' + esc(f.name) + '">' + esc(f.name) + '</option>').join('');
+    const subOptions = AI_SUBFIELDS.map((s) => '<option value="' + esc(s) + '"></option>').join('');
     const html = '<form id="notice-form" onsubmit="return false;">' +
       '<div class="form-grid-2">' +
         '<div class="field"><label for="nf-org">발주기관명 *</label><input type="text" id="nf-org" placeholder="예: ○○시청 문화관광과"></div>' +
@@ -2288,6 +2367,7 @@
         '<div class="field"><label for="nf-region">지역 시·도 *</label><select id="nf-region">' + regionOptions + '</select></div>' +
         '<div class="field"><label for="nf-district">시·군·구</label><select id="nf-district"></select></div>' +
       '</div>' +
+      '<div class="field"><label for="nf-sub">세부 태그 (선택 — AI 분야 등)</label><input type="text" id="nf-sub" list="nf-sub-list" placeholder="예: 생성형 AI · AI 영상·VFX · AI 에이전트·업무자동화 · AX 전략·컨설팅"><datalist id="nf-sub-list">' + subOptions + '</datalist></div>' +
       '<div class="form-grid-3">' +
         '<div class="field"><label for="nf-due">모집 마감일 *</label><input type="date" id="nf-due" value="' + isoToday(14) + '"></div>' +
         '<div class="field"><label for="nf-eval">제안서 평가일</label><input type="date" id="nf-eval" value="' + isoToday(25) + '"></div>' +
@@ -2333,6 +2413,7 @@
         org, orgType: val('nf-orgtype') || 'gov', title,
         noticeNo: val('nf-no').trim() || '미지정',
         field: val('nf-field') || FIELD8_NAMES[0],
+        sub: val('nf-sub').trim(),
         regionCode: val('nf-region') || 'seoul',
         district: (val('nf-district') || '전체'),
         due, evalDate: val('nf-eval') || isoToday(20),
@@ -2376,6 +2457,7 @@
     const set = (id, v) => { const el = $(id); if (el) el.value = v || ''; };
     set('ap-name', p.name); set('ap-affil', p.affil); set('ap-title', p.title); set('ap-field', p.field);
     set('ap-email', p.email); set('ap-phone', p.phone); set('ap-edu', p.edu); set('ap-career', p.career); set('ap-cert', p.cert);
+    setAiSubs('ap', p.aiSubs);
     const st = $('apply-profile-status');
     if (st) {
       st.textContent = (p.name ? '저장된 프로필 있음' : '미저장') + (store.profileSavedTs && p.name ? ' · ' + store.profileSavedTs : '');
@@ -2385,6 +2467,7 @@
   function readApplyProfile() {
     return {
       name: val('ap-name').trim(), affil: val('ap-affil').trim(), title: val('ap-title').trim(), field: val('ap-field').trim(),
+      aiSubs: readAiSubs('ap'),
       email: val('ap-email').trim(), phone: val('ap-phone').trim(), edu: val('ap-edu').trim(), career: val('ap-career').trim(),
       cert: val('ap-cert').trim()
     };
@@ -2457,13 +2540,14 @@
       '  - 공고명: ' + n.title,
       '  - 발주기관: ' + n.org + ' (' + (EVAL_ORG_NAMES[n.orgType] || '발주기관') + ')',
       '  - 공고번호: ' + n.noticeNo,
-      '  - 공고 유형: ' + catName + ' / 모집분야: ' + n.field + ' / 모집 인원: ' + n.count + '명 / 수당·자문료: ' + n.fee + '만원',
+      '  - 공고 유형: ' + catName + ' / 모집분야: ' + n.field + (n.sub ? ' / 세부 분야: ' + n.sub : '') + ' / 모집 인원: ' + n.count + '명 / 수당·자문료: ' + n.fee + '만원',
       '  - 모집 마감일: ' + n.due + ' / 제안서 평가일: ' + n.evalDate,
       '',
       '2. 신청인 인적사항',
       '  - 성명: ' + or(p.name),
       '  - 소속·직위: ' + or(affiliated),
       '  - 전문분야: ' + or(p.field),
+      '  - AI 세부 역량: ' + or((p.aiSubs || []).join(', ')),
       '  - 이메일: ' + or(p.email) + ' / 연락처: ' + or(p.phone),
       '  - 자격·인증: ' + or(p.cert),
       '',
@@ -2474,7 +2558,8 @@
       '  ' + or(p.career).replace(/\n/g, '\n  '),
       '',
       '5. ' + catName + ' 활동 적합성 및 활동 가능 기간',
-      '  - ' + n.field + ' 분야의 전문성과 수행 경험을 바탕으로 본 ' + catName + ' 활동에 공정하고 전문적으로 기여하고자 합니다.',
+      '  - ' + n.field + (n.sub ? ' — ' + n.sub : '') + ' 분야의 전문성과 수행 경험을 바탕으로 본 ' + catName + ' 활동에 공정하고 전문적으로 기여하고자 합니다.',
+      ((p.aiSubs || []).length ? '  - AI 세부 역량(' + p.aiSubs.join(', ') + ')을 바탕으로 ' + (n.sub || 'AI·AX') + ' 분야의 기술·제안 평가에 기여할 수 있습니다.' : '  - 생성형 AI·AX 등 신기술 분야 평가 시 관련 윤리·저작권·데이터 보안 기준을 함께 검토할 수 있습니다.'),
       '  - 위촉 기간 중 서면평가·회의·현장 확인·자문 등에 성실히 참여할 수 있습니다.',
       '',
       '6. 증빙서류 체크리스트 (자동 묶음)',
@@ -2508,6 +2593,7 @@
     if (meta) {
       meta.innerHTML = '<span class="pill ink">' + esc(n.cat || '제안서평가위원') + '</span>' +
         '<span class="pill blue">' + esc(n.field) + '</span>' +
+        (n.sub ? '<span class="pill blue">' + esc(n.sub) + '</span>' : '') +
         '<span class="pill soft">' + esc(n.org) + '</span>' +
         '<span class="pill soft">공고번호 ' + esc(n.noticeNo) + '</span>' +
         '<span class="pill ' + (dd.open ? 'ok' : 'soft') + '">마감 ' + esc(n.due) + ' · ' + esc(dd.label) + '</span>' +
@@ -2555,7 +2641,7 @@
   }
   function printApplyDoc() {
     if (!currentApplyDoc) { if (!generateApplyDoc(true)) return; }
-    printDoc(((currentApplyNotice && currentApplyNotice.cat) ? currentApplyNotice.cat : '제안서평가위원') + ' 신청서', currentApplyDoc, (currentApplyNotice ? currentApplyNotice.org + ' · 공고번호 ' + currentApplyNotice.noticeNo : 'LumenMatch 루멘매치 v2.0'));
+    printDoc(((currentApplyNotice && currentApplyNotice.cat) ? currentApplyNotice.cat : '제안서평가위원') + ' 신청서', currentApplyDoc, (currentApplyNotice ? currentApplyNotice.org + ' · 공고번호 ' + currentApplyNotice.noticeNo : 'LumenMatch 루멘매치 v2.1'));
   }
   function copyApplyDoc() {
     if (!currentApplyDoc) { if (!generateApplyDoc(true)) return; }
@@ -2866,7 +2952,7 @@
     area.appendChild(pre);
     const f = document.createElement('div');
     f.className = 'print-foot';
-    f.textContent = 'LumenMatch 루멘매치 v2.0 · ' + nowLabel() + ' 자동 생성 문서 · 제출 양식과 마감은 기관 공고문으로 최종 확인하세요.';
+    f.textContent = 'LumenMatch 루멘매치 v2.1 · ' + nowLabel() + ' 자동 생성 문서 · 제출 양식과 마감은 기관 공고문으로 최종 확인하세요.';
     area.appendChild(f);
     window.print();
   }
@@ -3025,6 +3111,7 @@
      ========================================================= */
   function init() {
     ensureWelcomeLedger();
+    mountAiSubChecks();
     populateSelect('q-region', REGIONS);
     renderRegionOptions();
     renderSpecialtyChips();
@@ -3077,6 +3164,7 @@
     $('btn-profile-reset').addEventListener('click', () => {
       ['ep-name', 'ep-affil', 'ep-title', 'ep-email', 'ep-phone', 'ep-edu', 'ep-career', 'ep-perf', 'ep-cert'].forEach((id) => { const el = $(id); if (el) el.value = ''; });
       const f = $('ep-field'); if (f) f.value = '';
+      setAiSubs('ep', []);
       toast('입력란을 비웠습니다. 저장을 눌러야 반영됩니다.');
     });
     $('eval-preset').addEventListener('change', (e) => { if (e.target.value !== 'custom') applyEvalPreset(e.target.value); });
@@ -3099,7 +3187,7 @@
       if (!app) { toast('먼저 신청서를 생성해 주세요.'); return; }
       copyText(currentEvalText(!!app.exported), '평가위원 신청서 텍스트');
     });
-    $('btn-eval-print').addEventListener('click', () => printDoc('제안서 평가위원 신청서 4종', buildFullEvalText(), '루멘매치 LumenMatch v2.0 · ' + nowLabel()));
+    $('btn-eval-print').addEventListener('click', () => printDoc('제안서 평가위원 신청서 4종', buildFullEvalText(), '루멘매치 LumenMatch v2.1 · ' + nowLabel()));
 
     // 수익·보상
     ['bz-rfp-cnt', 'bz-rfp-price', 'bz-eval-cnt', 'bz-eval-price', 'bz-ad-slots', 'bz-ad-price', 'bz-credit-packs', 'bz-credit-price', 'bz-fixed', 'bz-reward-rate'].forEach((id) => {
@@ -3171,7 +3259,7 @@
     updateCreditsUI();
     if (store.rfpDraft) { renderRfpOutput(); updateRfpExportUI(); }
     renderClientUI();
-    /* v2.0 모듈 */
+    /* v2.0·v2.1 모듈 */
     renderDomainStrip();
     renderHomeSponsor();
     initBoard();

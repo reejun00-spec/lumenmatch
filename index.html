@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>루멘매치 LumenMatch v2.0 — 미디어·콘텐츠·전시·실감영상 통합 매칭 &amp; 공공 평가 허브</title>
-<meta name="description" content="미디어 · 콘텐츠 · 실감영상 · 전시 · 미디어아트 · 공간연출 · 팝업 · AI/XR 8대 전문분야 통합 매칭 플랫폼. 5대 발주처 표준 견적·RFP 3부 자동 생성·제작사 매칭·제안서평가 공고 게시판·평가위원 원클릭 신청 및 증빙서류 자동 묶음·수익/광고 모델 — 루멘매치 v2.0 (PWA)">
+<title>루멘매치 LumenMatch v2.1 — AI·AX·생성형AI 포함 8대 전문분야 통합 매칭 &amp; 공공 평가 허브</title>
+<meta name="description" content="미디어 · 콘텐츠 · 실감영상·XR · 전시 · 미디어아트 · 공간연출 · 팝업 · AI·AX·생성형AI 8대 전문분야 통합 매칭 플랫폼. 5대 발주처 표준 견적·RFP 3부 자동 생성·제작사 매칭·제안서평가 공고 게시판(AI 전문분야 독립 필터)·평가위원 원클릭 신청 및 증빙서류 자동 묶음·수익/광고 모델 — 루멘매치 v2.1 (PWA)">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,7 +40,7 @@
     <div class="header-actions">
       <button type="button" class="credit-pill" id="header-credit" data-tab-link="biz" title="내 크레딧"><span class="coin" aria-hidden="true">C</span><b id="header-credit-num">3</b></button>
       <button type="button" class="install-pill" id="btn-install" hidden>앱 설치</button>
-      <span class="proto-badge" title="LumenMatch v2.0 · PWA">v2.0</span>
+      <span class="proto-badge" title="LumenMatch v2.1 · PWA">v2.1</span>
       <button type="button" class="menu-btn" id="btn-menu" aria-label="앱 메뉴 열기" aria-haspopup="dialog" aria-controls="sheet">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -69,9 +69,9 @@
   <section class="tab-panel active" id="tab-home">
     <div class="hero">
       <div class="hero-copy">
-        <span class="eyebrow">AX CULTURE LAB · LumenMatch v2.0 · 통합 매칭 &amp; 공공 평가 허브</span>
+        <span class="eyebrow">AX CULTURE LAB · LumenMatch v2.1 · AI·AX·생성형AI 통합 매칭 &amp; 공공 평가 허브</span>
         <h1>미디어·콘텐츠·전시·실감영상의<br><em>모든 발주</em>를, 한 곳에서.</h1>
-        <p class="lead">실감영상에 갇히지 않습니다. <b>미디어 · 콘텐츠 · 실감영상 · 전시 · 미디어아트 · 공간연출 · 팝업 · AI/XR</b> 8대 전문분야의 견적·RFP·제작사 매칭·제안서평가 공고·평가위원 신청을 하나의 흐름으로. 관공서부터 사기업까지 5대 발주처 유형에 맞춰 계약 방식·서류·평가 기준이 자동으로 바뀝니다.</p>
+        <p class="lead">실감영상에 갇히지 않습니다. <b>미디어 · 콘텐츠 · 실감영상·XR · 전시 · 미디어아트 · 공간연출 · 팝업 · AI·AX·생성형AI</b> 8대 전문분야의 견적·RFP·제작사 매칭·제안서평가 공고·평가위원 신청을 하나의 흐름으로. <b>AI·AX·생성형AI</b>는 독립 전문분야로—생성형 AI, AI 영상·VFX, AI 에이전트·업무자동화, AX 전략·컨설팅, AI 교육·리터러시, AI 모델·데이터·SW 평가, AI 전시·인터랙티브—세부 역량까지 고르고 매칭합니다. 관공서부터 사기업까지 5대 발주처 유형에 맞춰 계약 방식·서류·평가 기준이 자동으로 바뀝니다.</p>
         <div class="hero-actions">
           <button class="btn btn-primary btn-lg" data-tab-link="quote">60초 표준 견적 시작 <span aria-hidden="true">→</span></button>
           <button class="btn btn-ghost btn-lg" data-tab-link="board">평가위원 공고 보기</button>
@@ -106,7 +106,7 @@
       </div>
     </div>
 
-    <div class="domain-strip" id="home-domains" aria-label="8대 전문분야"></div>
+    <div class="domain-strip" id="home-domains" aria-label="8대 전문분야 (AI·AX·생성형AI 독립 포함)"></div>
 
     <div class="action-grid" aria-label="핵심 액션">
       <button type="button" class="action-card featured" id="act-quote" data-tab-link="quote">
@@ -230,7 +230,7 @@
 
     <div class="card filter-card" id="board-filters">
       <div class="filter-group" id="board-cat-chips" role="group" aria-label="공고 유형 필터"></div>
-      <div class="filter-group" id="board-field-chips" role="group" aria-label="8대 전문분야 필터"></div>
+      <div class="filter-group" id="board-field-chips" role="group" aria-label="8대 전문분야 필터 — AI 독립 선택"></div>
       <div class="filter-row board-filter-row">
         <div class="field inline-field">
           <label for="board-region">지역 (시·도)</label>
@@ -416,7 +416,7 @@
       <div>
         <span class="eyebrow">STEP 04 · 제작사 매칭 · 1:1 견적 채팅</span>
         <h2>조건에 맞는 제작사를 적합도 순으로</h2>
-        <p class="lead-sm">데모 제작사 16곳은 실제 업체가 아닌 가상 프로필입니다. 별점·응답속도·인증 배지·Pro 등급으로 비교하고, <b>견적 채팅</b>으로 예산·납기·답사 일정을 바로 조율하세요.</p>
+        <p class="lead-sm">데모 제작사 19곳(AI·AX 전문 3곳 포함)은 실제 업체가 아닌 가상 프로필입니다. 별점·응답속도·인증 배지·Pro 등급으로 비교하고, <b>견적 채팅</b>으로 예산·납기·답사 일정을 바로 조율하세요.</p>
       </div>
     </div>
 
@@ -492,12 +492,20 @@
               <option value="미디어아트·미디어파사드">미디어아트·미디어파사드</option>
               <option value="공간연출·조명·무대">공간연출·조명·무대</option>
               <option value="팝업·브랜드 체험">팝업·브랜드 체험</option>
-              <option value="AI·XR·인터랙티브">AI·XR·인터랙티브</option>
+              <option value="실감영상·XR·인터랙티브">실감영상·XR·인터랙티브</option>
+              <option value="AI·생성형 AI">AI·생성형 AI</option>
+              <option value="AI 영상·VFX">AI 영상·VFX</option>
+              <option value="AI 에이전트·업무자동화">AI 에이전트·업무자동화</option>
+              <option value="AX 전략·컨설팅">AX 전략·컨설팅</option>
+              <option value="AI 교육·리터러시">AI 교육·리터러시</option>
+              <option value="AI 모델·데이터·SW 평가">AI 모델·데이터·SW 평가</option>
+              <option value="AI 전시·인터랙티브">AI 전시·인터랙티브</option>
               <option value="시스템·AV·설치">시스템·AV·설치</option>
               <option value="문화예술행정·계약">문화예술행정·계약</option>
             </select>
           </div>
         </div>
+        <div class="field"><label>AI 세부 역량 (AI 전문분야 해당 시 복수 선택)</label><div class="sub-checks" id="ep-ai-subs" role="group" aria-label="AI 세부 역량"></div></div>
         <div class="field-row">
           <div class="field"><label for="ep-email">이메일</label><input type="email" id="ep-email" placeholder="name@example.com"></div>
           <div class="field"><label for="ep-phone">연락처</label><input type="tel" id="ep-phone" placeholder="010-0000-0000"></div>
@@ -532,6 +540,7 @@
               <option value="gov1">관공서 · 2027 실감형 콘텐츠 제작 용역</option>
               <option value="pub1">공공기관 · 미디어파사드 콘텐츠 제작 용역</option>
               <option value="rel1">유관기관 · 지역 문화콘텐츠 지원사업</option>
+              <option value="ai1">공공기관 · 공공데이터 AI·SW 통합 구축 용역 (AI)</option>
             </select>
           </div>
         </div>
@@ -727,7 +736,7 @@
         <h3>아직 해결되지 않은 것 (냉정하게)</h3>
         <ul class="warn-list">
           <li><b>양면 콜드스타트</b> — 발주처와 검증 제작사, 그리고 공고를 올릴 기관이 동시에 있어야 합니다. 공급 우선 확보가 첫 과제.</li>
-          <li><b>v2.0 신규 기능은 프로토타입</b> — 공고 게시판·평가위원 원클릭 신청·증빙서류 묶음·광고 수주 문의는 모두 데모입니다. 실제 접수·결제·청구·법적 효력이 없으며, 공고 8건은 시연용 샘플입니다.</li>
+          <li><b>v2.0~v2.1 신규 기능은 프로토타입</b> — 공고 게시판·평가위원 원클릭 신청·증빙서류 묶음·광고 수주 문의는 모두 데모입니다. 실제 접수·결제·청구·법적 효력이 없으며, 공고 18건(AI 전문분야 6건 포함)은 시연용 샘플입니다.</li>
           <li><b>파일 첨부는 이름만 저장</b> — 증빙서류 파일은 브라우저 보안상 localStorage에 저장되지 않아 파일명·메모만 기록됩니다. 실제 제출은 기관 접수처로 직접 하셔야 합니다.</li>
           <li><b>직접 거래 이탈(leakage)</b> — 신뢰가 쌓이면 2차 거래가 플랫폼 밖으로 나갈 수 있습니다.</li>
           <li><b>기존 대형 플레이어</b> — 스위트스팟(2025 매출 280.8억)·닷밀(B2G 138.8억)·팝플리·매치고 등이 자본·레퍼런스로 진입할 수 있습니다.</li>
@@ -777,7 +786,7 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div>
-      <strong>루멘매치 LumenMatch v2.0</strong> <span class="muted">— 미디어 · 콘텐츠 · 실감영상 · 전시 · 미디어아트 · 공간연출 · 팝업 · AI/XR 통합 매칭 &amp; 공공 평가 허브 · AX 컬처 랩 신사업 플랫폼</span>
+      <strong>루멘매치 LumenMatch v2.1</strong> <span class="muted">— 미디어 · 콘텐츠 · 실감영상·XR · 전시 · 미디어아트 · 공간연출 · 팝업 · AI·AX·생성형AI 통합 매칭 &amp; 공공 평가 허브 · AX 컬처 랩 신사업 플랫폼</span>
     </div>
     <div class="footer-links">
       <button type="button" class="link-btn" data-tab-link="about">검증·안내</button>
@@ -855,8 +864,11 @@
         </div>
         <div class="field-row">
           <div class="field"><label for="ap-affil">소속</label><input type="text" id="ap-affil" placeholder="예: ○○스튜디오"></div>
-          <div class="field"><label for="ap-field">전문분야</label><input type="text" id="ap-field" placeholder="예: 실감미디어·전시연출"></div>
+          <div class="field"><label for="ap-field">전문분야</label><input type="text" id="ap-field" list="ap-field-list" placeholder="예: 실감미디어·전시연출 / AI 에이전트·업무자동화"><datalist id="ap-field-list">
+            <option value="미디어·영상콘텐츠"></option><option value="콘텐츠 기획·IP"></option><option value="실감미디어·몰입형 콘텐츠"></option><option value="전시기획·연출"></option><option value="미디어아트·미디어파사드"></option><option value="공간연출·조명·무대"></option><option value="팝업·브랜드 체험"></option><option value="실감영상·XR·인터랙티브"></option><option value="AI·생성형 AI"></option><option value="AI 영상·VFX"></option><option value="AI 에이전트·업무자동화"></option><option value="AX 전략·컨설팅"></option><option value="AI 교육·리터러시"></option><option value="AI 모델·데이터·SW 평가"></option><option value="AI 전시·인터랙티브"></option>
+          </datalist></div>
         </div>
+        <div class="field"><label>AI 세부 역량 (해당 시 복수 선택)</label><div class="sub-checks" id="ap-ai-subs" role="group" aria-label="AI 세부 역량"></div></div>
         <div class="field-row">
           <div class="field"><label for="ap-email">이메일</label><input type="email" id="ap-email" placeholder="name@example.com"></div>
           <div class="field"><label for="ap-phone">연락처</label><input type="tel" id="ap-phone" placeholder="010-0000-0000"></div>

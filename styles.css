@@ -1,6 +1,6 @@
 /* =========================================================
-   LumenMatch 루멘매치 v2.0 — Editorial / Gallery Light UI
-   미디어·콘텐츠·실감영상·전시·미디어아트·공간연출·팝업·AI/XR
+   LumenMatch 루멘매치 v2.1 — Editorial / Gallery Light UI
+   미디어·콘텐츠·실감영상·XR·전시·미디어아트·공간연출·팝업·AI·AX·생성형AI
    Pretendard + Bodoni Moda display · ink + cobalt + emerald
    ========================================================= */
 :root {
@@ -262,6 +262,9 @@ p { margin: 0; }
 .domain-tile strong { font-size: 16px; letter-spacing: -0.02em; }
 .domain-tile .dt-en { font-family: var(--font-display); font-style: italic; font-size: 12px; color: var(--cobalt-600); }
 .domain-tile span.dt-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.domain-tile .dt-tags { font-size: 10.5px; line-height: 1.5; color: var(--cobalt-600); font-weight: 700; margin-top: 3px; overflow-wrap: anywhere; }
+.domain-tile.domain-ai { border-color: #c4cfff; background: linear-gradient(180deg, #ffffff 0%, var(--cobalt-50) 100%); }
+.domain-tile.domain-ai strong { color: var(--cobalt-600); }
 
 /* ---------- Action bento ---------- */
 .action-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
@@ -477,6 +480,12 @@ p { margin: 0; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
 .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: var(--paper); color: var(--ink-2); }
 .tag.hot { background: var(--cobalt-50); color: var(--cobalt-600); }
+.tag.sub { background: var(--emerald-50); color: var(--emerald); }
+.sub-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+.sub-check { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); font-size: 12.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.sub-check input { accent-color: var(--cobalt); width: 15px; height: 15px; margin: 0; }
+.sub-check:has(input:checked) { border-color: var(--cobalt); background: var(--cobalt-50); color: var(--cobalt-600); font-weight: 800; }
+.sub-check:focus-within { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 .badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
 .verify-badge { font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 7px; background: var(--emerald-50); color: var(--emerald); border: 1px solid #b9ecd9; white-space: nowrap; }
 .verify-badge.rec { background: var(--cobalt-50); color: var(--cobalt-600); border-color: #d3dbff; }
@@ -759,6 +768,7 @@ p { margin: 0; }
   .domain-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .domain-tile { padding: 13px; }
   .domain-tile strong { font-size: 14.5px; }
+  .domain-tile .dt-tags { font-size: 10px; }
   .hero h1 { font-size: clamp(28px, 8.4vw, 38px); }
   .hero h1 br { display: none; }
   .lead { font-size: 14.5px; }
