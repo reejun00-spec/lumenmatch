@@ -166,7 +166,7 @@
       </button>
     </div>
   </div>
-  <div class="clientbar" role="group" aria-label="5대 발주처 유형 전환">
+  <div class="clientbar" role="group" aria-label="6대 발주처 유형 전환">
     <div class="wrap clientbar-inner">
       <span class="clientbar-label">발주처</span>
       <div class="client-chips" id="client-chips">
@@ -174,7 +174,8 @@
         <button type="button" class="client-chip" data-client="pubinst" aria-pressed="false">공공기관</button>
         <button type="button" class="client-chip" data-client="related" aria-pressed="false">유관기관</button>
         <button type="button" class="client-chip" data-client="corp" aria-pressed="false">기업체</button>
-        <button type="button" class="client-chip" data-client="private" aria-pressed="false">사기업</button>
+        <button type="button" class="client-chip" data-client="university" aria-pressed="false">대학</button>
+        <button type="button" class="client-chip" data-client="lab" aria-pressed="false">연구소</button>
       </div>
       <span class="clientbar-current" id="clientbar-current">관공서 모드</span>
     </div>
@@ -299,10 +300,10 @@
         <button class="btn btn-primary btn-sm" data-tab-link="quote">표준 견적 시작</button>
       </div>
       <div class="value-card">
-        <span class="value-tag">기업체 · 사기업 · 제작사 · 평가위원</span>
+        <span class="value-tag">기업체 · 대학 · 연구소 · 제작사 · 평가위원</span>
         <h3>품의·NDA·단납기까지,<br>발주 속도에 맞게</h3>
         <ul class="check-list">
-          <li>기업체는 <b>품의서 요약·NDA</b>, 사기업은 <b>팝업 단납기 미니 RFP</b></li>
+          <li>기업체는 <b>품의서 요약·NDA</b>·<b>팝업 단납기 미니 RFP</b>, 대학·연구소는 <b>산학협력·연구용역 RFP</b></li>
           <li>제작사와 <b>1:1 견적 채팅</b>으로 예산·납기·답사 일정을 즉시 조율</li>
           <li>전문가라면 공고 카드에서 <b>평가위원 원클릭 신청</b> — 증빙서류 묶음·신청서 인쇄/PDF까지</li>
           <li>수익 모델은 <b>B2B 스폰서 구좌</b>·<b>전문가 연결 리드젠</b> 2트랙 — 모두 문의형</li>
@@ -352,6 +353,18 @@
       <div class="filter-group" id="board-cat-chips" role="group" aria-label="공고 유형 필터"></div>
       <div class="filter-group" id="board-field-chips" role="group" aria-label="10대 전문분야 필터 — AI 독립 선택"></div>
       <div class="filter-row board-filter-row">
+        <div class="field inline-field">
+          <label for="board-orgtype">발주처 유형</label>
+          <select id="board-orgtype">
+            <option value="all">발주처 전체</option>
+            <option value="gov">관공서</option>
+            <option value="pubinst">공공기관</option>
+            <option value="related">유관기관</option>
+            <option value="corp">기업체</option>
+            <option value="university">대학</option>
+            <option value="lab">연구소</option>
+          </select>
+        </div>
         <div class="field inline-field">
           <label for="board-region">지역 (시·도)</label>
           <select id="board-region"></select>
@@ -654,8 +667,9 @@
               <option value="gov">관공서 (지자체·부처)</option>
               <option value="pubinst">공공기관 (공기업·준정부·출연연)</option>
               <option value="related">유관기관 (문화재단·진흥원·협회)</option>
-              <option value="corp">기업체</option>
-              <option value="private">사기업</option>
+              <option value="corp">기업체 (대기업·중견·스타트업·브랜드)</option>
+              <option value="university">대학 (대학·산학협력단·대학병원)</option>
+              <option value="lab">연구소 (출연연·기업부설·민간연구소)</option>
             </select>
           </div>
           <div class="field">
@@ -666,6 +680,8 @@
               <option value="pub1">공공기관 · 미디어파사드 콘텐츠 제작 용역</option>
               <option value="rel1">유관기관 · 지역 문화콘텐츠 지원사업</option>
               <option value="ai1">공공기관 · 공공데이터 AI·SW 통합 구축 용역 (AI)</option>
+              <option value="uni1">대학 · 산학협력 실감형 콘텐츠 연구용역</option>
+              <option value="lab1">연구소 · 실감영상·XR 기술개발 연구용역</option>
             </select>
           </div>
         </div>

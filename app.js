@@ -1,7 +1,7 @@
 /* =========================================================
    LumenMatch 루멘매치 v2.2 — 프론트 인터랙션 (Minimal / Modern Light UI)
    미디어·콘텐츠·실감영상·XR·전시·미디어아트·공간연출·팝업·AI·AX·생성형AI 통합 매칭 & 공공 평가 허브
-   5대 발주처 → 6대 발주처 · 10대 전문분야 · 60초 견적 · RFP 3부 · 제작사 매칭/채팅 · 공고 게시판 ·
+   6대 발주처 · 10대 전문분야 · 60초 견적 · RFP 3부 · 제작사 매칭/채팅 · 공고 게시판 ·
    평가위원 원클릭 신청·증빙 묶음·인쇄/PDF · 수익·광고 모델 & 입점 문의
    외부 라이브러리 0 · localStorage 저장 · v2.1 AI 전문분야 통합(2027-01-01) → v2.2 미니멀 UI 리디자인(2027-01-01)
    ========================================================= */
@@ -110,7 +110,7 @@
   function val(id) { const el = $(id); return el ? String(el.value == null ? '' : el.value) : ''; }
 
   /* =========================================================
-     1) 5대 발주처 — 적응형 프리셋
+     1) 6대 발주처 — 적응형 프리셋
      ========================================================= */
   const CLIENT_TYPES = {
     gov: {
@@ -153,9 +153,9 @@
       tip: '2천만원 이하 사업은 2인 이상 견적(비교견적서 3개사 첨부)으로 진행하는 경우가 많습니다. 과업지시서와 사업계획 요약을 간결하게 정리하세요.'
     },
     corp: {
-      id: 'corp', name: '기업체', icon: 'C', tag: '대기업·중견기업',
-      desc: '대기업·중견기업 — 품의·NDA·구매 프로세스 연동',
-      contract: '기업 품의 / NDA 후 협상',
+      id: 'corp', name: '기업체', icon: 'C', tag: '대기업·중견·스타트업·브랜드',
+      desc: '대기업·중견기업·스타트업·브랜드 — 품의·NDA·구매 프로세스 및 팝업·단납기 신속 견적',
+      contract: '기업 품의·NDA 후 협상 / 팝업·행사 단납기 신속 견적',
       altContract: '협력사 견적 비교 (2~3개사)',
       docs: ['견적비교표', '회사소개·포트폴리오', '비밀유지계약서(NDA)', '품의서 요약'],
       badge: '기업 NDA 인증',
@@ -163,20 +163,33 @@
       evalWeight: '기술 60 : 가격 40',
       criteria: [['사업 이해도', 15], ['추진 전략·창의성', 15], ['수행 실적', 10], ['수행 인력·조직', 10], ['일정 준수', 10], ['가격 평가', 40]],
       defaultOrg: '○○주식회사',
-      tip: '구매 품의에 필요한 견적비교표·품의서 요약을 먼저 만들고, NDA 체결 후 상세 자료를 공유하는 흐름이 빠릅니다.'
+      tip: '구매 품의에 필요한 견적비교표·품의서 요약을 먼저 만들고, NDA 체결 후 상세 자료를 공유하는 흐름이 빠릅니다. 오픈일이 정해진 팝업·행사는 일정(단납기)부터 확인하세요.'
     },
-    private: {
-      id: 'private', name: '사기업', icon: 'S', tag: '스타트업·소상공인·브랜드',
-      desc: '스타트업·소상공인·개인 브랜드 — 팝업·단납기 신속 견적',
-      contract: '팝업 단납기 (신속 견적)',
-      altContract: '단기 도급계약 (일정 확정 후 발주)',
-      docs: ['견적서', '일정표(단납기)', '레퍼런스 3건', '계약조건 요약'],
-      badge: '신속응답 인증',
-      rfpPreset: '팝업·단납기 미니 RFP',
-      evalWeight: '기술 50 : 가격 30 : 일정 20',
-      criteria: [['사업 이해도', 15], ['추진 전략·창의성', 20], ['수행 실적', 15], ['일정 준수', 20], ['가격 평가', 30]],
-      defaultOrg: '○○브랜드',
-      tip: '오픈일이 정해진 팝업·체험 공간은 일정(단납기)이 가장 중요합니다. 빠르게 응답하는 제작사와 1:1 견적 채팅으로 일정부터 확인하세요.'
+    university: {
+      id: 'university', name: '대학', icon: 'U', tag: '대학·산학협력단·대학병원',
+      desc: '대학·산학협력단·대학병원 — 산학협력 사업·연구용역 계약',
+      contract: '산학협력단 용역계약 (협상에 의한 계약)',
+      altContract: '소액 비교견적 후 수의계약',
+      docs: ['과업지시서', '제안요청서(RFP)', '산학협력단 계약서', '연구비 집행계획'],
+      badge: '대학 산학협력 실적 인증',
+      rfpPreset: '대학·산학협력단 용역 제안요청서',
+      evalWeight: '기술 80 : 가격 20',
+      criteria: [['사업 이해도', 15], ['추진 전략·창의성', 20], ['수행 실적', 15], ['수행 인력·조직', 15], ['발표·질의응답', 15], ['가격 평가', 20]],
+      defaultOrg: '○○대학교 산학협력단',
+      tip: '대학은 산학협력단 명의로 계약하는 경우가 많아 산학협력단 계약 절차·연구비 집행 기준을 먼저 확인하세요. 정부·지자체 연구과제와 연계되면 공동연구·기술이전 조건도 함께 검토합니다.'
+    },
+    lab: {
+      id: 'lab', name: '연구소', icon: 'L', tag: '출연연·기업부설·민간연구소',
+      desc: '출연연구원·기업부설연구소·민간 연구소 — 연구용역·기술개발 계약',
+      contract: '연구용역 계약 (협상에 의한 계약)',
+      altContract: '공동연구·용역계약 (소액 비교견적)',
+      docs: ['과업지시서', '제안요청서(RFP)', '연구개발비 산출내역', '보안성 검토서'],
+      badge: '연구소 공동연구 실적 인증',
+      rfpPreset: '연구용역 제안요청서',
+      evalWeight: '기술 85 : 가격 15',
+      criteria: [['사업 이해도', 15], ['연구·기술 역량', 25], ['수행 실적', 15], ['연구 인력·조직', 15], ['발표·질의응답', 15], ['가격 평가', 15]],
+      defaultOrg: '○○연구원',
+      tip: '연구소는 기술성 평가 비중이 높습니다. 유사 연구·기술개발 실적과 연구책임자 이력을 먼저 제시하고, 보안·특허 이슈가 있으면 별도 확인하세요.'
     }
   };
   function currentClient() { return CLIENT_TYPES[store.clientType] || CLIENT_TYPES.gov; }
@@ -1320,12 +1333,14 @@
      ========================================================= */
   const EVAL_DOC_TABS = ['apply', 'cv', 'pledge', 'consent'];
   let currentEvalDoc = 'apply';
-  const EVAL_ORG_NAMES = { gov: '관공서', pubinst: '공공기관', related: '유관기관', corp: '기업체', private: '사기업' };
+  const EVAL_ORG_NAMES = { gov: '관공서', pubinst: '공공기관', related: '유관기관', corp: '기업체', university: '대학', lab: '연구소' };
   const EVAL_PRESETS = {
     gov1: { orgType: 'gov', org: '○○시청', noticeNo: '2027-001', notice: '2027년 실감형 콘텐츠 제작·설치 용역 제안서 평가위원 모집', field: '실감미디어·전시연출', due: '2026-12-30', date: '2027-01-08' },
     pub1: { orgType: 'pubinst', org: '○○공사', noticeNo: '2026-PW-114', notice: '미디어파사드 콘텐츠 제작 용역 제안서 평가위원 모집', field: '미디어아트·미디어파사드', due: '2026-12-28', date: '2027-01-05' },
     rel1: { orgType: 'related', org: '○○문화재단', noticeNo: '2026-CF-072', notice: '지역 문화콘텐츠 지원사업 평가위원 모집', field: '전시기획·연출', due: '2026-12-27', date: '2027-01-04' },
-    ai1: { orgType: 'pubinst', org: '○○지역정보개발원', noticeNo: '2027-AI-104', notice: '2027년 공공데이터 AI·SW 통합 구축 용역 제안서 평가위원 모집', field: 'AI 모델·데이터·SW 평가', due: '2027-01-11', date: '2027-01-22' }
+    ai1: { orgType: 'pubinst', org: '○○지역정보개발원', noticeNo: '2027-AI-104', notice: '2027년 공공데이터 AI·SW 통합 구축 용역 제안서 평가위원 모집', field: 'AI 모델·데이터·SW 평가', due: '2027-01-11', date: '2027-01-22' },
+    uni1: { orgType: 'university', org: '○○대학교 산학협력단', noticeNo: '2027-UN-021', notice: '2027년 산학협력 실감형 콘텐츠 연구용역 제안서 평가위원 모집', field: '실감미디어·몰입형 콘텐츠', due: '2027-01-13', date: '2027-01-25' },
+    lab1: { orgType: 'lab', org: '○○융합기술연구원', noticeNo: '2027-RI-058', notice: '2027년 실감영상·XR 기술개발 연구용역 제안서 평가위원 모집', field: '실감영상·XR·인터랙티브', due: '2027-01-15', date: '2027-01-27' }
   };
   /* ---------- AI 세부 역량 체크 (v2.1) ---------- */
   function aiSubChecksHtml(prefix) {
@@ -1379,7 +1394,7 @@
   }
   function readEvalNotice() {
     const orgType = val('eval-org-type') || 'gov';
-    const org = val('eval-org').trim() || { gov: '○○시청', pubinst: '○○공공기관', related: '○○문화재단', corp: '○○주식회사', private: '○○브랜드' }[orgType];
+    const org = val('eval-org').trim() || { gov: '○○시청', pubinst: '○○공공기관', related: '○○문화재단', corp: '○○주식회사', university: '○○대학교 산학협력단', lab: '○○연구원' }[orgType];
     const notice = val('eval-notice').trim() || EVAL_ORG_NAMES[orgType] + ' 제안서 평가위원 모집 공고';
     return {
       orgType, orgTypeName: EVAL_ORG_NAMES[orgType] || '관공서', org,
@@ -1445,7 +1460,7 @@
       '  - ' + or(p.field) + ' 분야 실무·기획·연출 경험',
       ((p.aiSubs || []).length ? '  - AI 세부 역량: ' + aiSubLine + ' 실무·평가 역량' : '  - AI·AX 기반 콘텐츠·업무혁신에 대한 이해'),
       '  - 공공·민간 실감미디어 사업 수행 및 평가 참여 역량',
-      '  - ' + ((n.orgTypeName === '기업체' || n.orgTypeName === '사기업') ? '민간 제안·계약 절차 및 품의·NDA 프로세스 이해' : (n.orgTypeName === '관공서' ? '지방계약법·국가계약법 제안서 평가 절차 이해' : (n.orgTypeName === '공공기관' ? '공공기관 계약세칙·적격심사 이해' : '유관기관 비교견적·소액계약 이해'))),
+      '  - ' + ((n.orgTypeName === '기업체') ? '민간 제안·계약 절차 및 품의·NDA 프로세스 이해' : ((n.orgTypeName === '대학' || n.orgTypeName === '연구소') ? '산학협력·연구용역 제안서 평가 및 연구비 집행 기준 이해' : (n.orgTypeName === '관공서' ? '지방계약법·국가계약법 제안서 평가 절차 이해' : (n.orgTypeName === '공공기관' ? '공공기관 계약세칙·적격심사 이해' : '유관기관 비교견적·소액계약 이해')))),
       '',
       '■ 학력',
       '  ' + or(p.edu).replace(/\n/g, '\n  '),
@@ -2049,7 +2064,7 @@
         title: y + ' 지역영상 지원사업 심사·감수위원 모집', noticeNo: '2026-FV-088',
         due: isoToday(6), evalDate: isoToday(17), count: 6, fee: 25, budget: 5500, urgent: true,
         desc: '지역영상 지원사업의 심사 및 제작물 감수위원을 모집합니다. 영상 제작·방송 심의·감수 경력자 우대.' }),
-      mk({ id: 'bn10', cat: '컨설팅', org: '○○전시기획사', orgType: 'private', field: '전시', regionCode: 'seoul', district: '용산구',
+      mk({ id: 'bn10', cat: '컨설팅', org: '○○전시기획사', orgType: 'corp', field: '전시', regionCode: 'seoul', district: '용산구',
         title: '2027 기업 전시 참가·부스 연출 컨설팅 자문단 모집', noticeNo: 'EX-' + y + '-31',
         due: isoToday(12), evalDate: isoToday(23), count: 4, fee: 30, budget: 4000,
         desc: '기업 전시 참가·부스 연출·운영을 자문할 컨설팅 자문단을 모집합니다. 전시 디자인·부스 기획·해외 전시 경력 우대.' }),
@@ -2057,7 +2072,7 @@
         title: 'AI·XR 콘텐츠 기업 기술 자문위원 위촉 공고', noticeNo: '2026-TP-207',
         due: isoToday(20), evalDate: isoToday(31), count: 4, fee: 25, budget: 5000,
         desc: 'AI·XR 콘텐츠 기업의 기술 사업화를 자문할 자문위원을 위촉합니다. AI·XR 개발·사업화 경력 5년 이상 우대.' }),
-      mk({ id: 'bn12', cat: '연구·용역 RFP', org: '○○대학교 산학협력단', orgType: 'related', field: '콘텐츠', regionCode: 'gyeonggi', district: '성남시',
+      mk({ id: 'bn12', cat: '연구·용역 RFP', org: '○○대학교 산학협력단', orgType: 'university', field: '콘텐츠', regionCode: 'gyeonggi', district: '성남시',
         title: '지역 콘텐츠 IP 육성 정책 연구·용역 RFP 공고', noticeNo: 'RND-' + y + '-014',
         due: isoToday(16), evalDate: isoToday(27), count: 5, fee: 20, budget: 3600,
         desc: '지역 콘텐츠 IP 육성 정책·생태계 연구 용역의 수행기관을 공모합니다. 콘텐츠 산업 정책·IP 연구 경력 우대.' }),
@@ -2092,7 +2107,11 @@
       mk({ id: 'bn20', cat: '전문위원', org: '○○미디어그룹', orgType: 'corp', field: '유튜브·SNS 콘텐츠 제작', regionCode: 'gyeonggi', district: '성남시',
         title: y + '년 브랜드 유튜브 채널 운영·쇼츠·릴스 패키지 제작 전문위원 모집', noticeNo: '2027-SNS-115',
         due: isoToday(16), evalDate: isoToday(27), count: 4, fee: 20, budget: 4200,
-        desc: '유튜브 롱폼·쇼츠, 인스타그램 릴스·틱톡, 썸네일·편집·자막·모션그래픽, 브랜드 채널 운영을 포함한 SNS 콘텐츠 제작 파트너의 전문위원을 모집합니다. 유튜브·SNS 콘텐츠 기획·제작 경력자 우대.' })
+        desc: '유튜브 롱폼·쇼츠, 인스타그램 릴스·틱톡, 썸네일·편집·자막·모션그래픽, 브랜드 채널 운영을 포함한 SNS 콘텐츠 제작 파트너의 전문위원을 모집합니다. 유튜브·SNS 콘텐츠 기획·제작 경력자 우대.' }),
+      mk({ id: 'bn21', cat: '연구·용역 RFP', org: '○○융합기술연구원', orgType: 'lab', field: '실감영상·XR', regionCode: 'daejeon', district: '유성구',
+        title: y + '년 실감영상·XR 기술개발 연구용역 RFP 공고', noticeNo: '2027-RI-058',
+        due: isoToday(19), evalDate: isoToday(31), count: 6, fee: 30, budget: 26000,
+        desc: '실감영상·XR 기술개발 연구용역의 수행기관을 공모합니다. 연구책임자·연구진 실적과 기술성, 보안·특허 검토를 함께 진행합니다.' })
     ];
   }
   function allNotices() { return sampleNotices().concat(store.boardNotices || []); }
@@ -2105,6 +2124,7 @@
 
   let boardCat = '전체';
   let boardField = '전체';
+  let boardOrgType = 'all';
   let boardRegion = 'all';
   let boardDistrict = '전체';
   let boardDeadline = 'open';
@@ -2131,6 +2151,7 @@
     let list = allNotices().map((n) => Object.assign({}, n, { dd: ddayInfo(n.due) }));
     list = list.filter((n) => {
       if (boardCat !== '전체' && n.cat !== boardCat) return false;
+      if (boardOrgType !== 'all' && n.orgType !== boardOrgType) return false;
       if (boardField !== '전체' && n.field !== boardField) return false;
       if (boardRegion !== 'all' && n.regionCode !== boardRegion) return false;
       if (boardDistrict !== '전체' && n.district !== boardDistrict) return false;
@@ -2262,7 +2283,7 @@
       '<div class="form-grid-2">' +
         '<div class="field"><label for="nf-org">발주기관명 *</label><input type="text" id="nf-org" placeholder="예: ○○시청 문화관광과"></div>' +
         '<div class="field"><label for="nf-orgtype">기관 유형</label><select id="nf-orgtype">' +
-          '<option value="gov">관공서</option><option value="pubinst">공공기관</option><option value="related">유관기관</option><option value="corp">기업체</option><option value="private">사기업</option></select></div>' +
+          '<option value="gov">관공서</option><option value="pubinst">공공기관</option><option value="related">유관기관</option><option value="corp">기업체</option><option value="university">대학</option><option value="lab">연구소</option></select></div>' +
       '</div>' +
       '<div class="form-grid-2">' +
         '<div class="field"><label for="nf-cat">공고 유형 *</label><select id="nf-cat">' + NOTICE_CATS.map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') + '</select></div>' +
@@ -2331,7 +2352,7 @@
       store.boardNotices.unshift(notice);
       saveStore();
       closeSheet();
-      boardCat = '전체'; boardField = '전체'; boardRegion = 'all'; boardDistrict = '전체'; boardDeadline = 'open'; boardSearch = ''; boardSort = 'latest';
+      boardCat = '전체'; boardField = '전체'; boardOrgType = 'all'; boardRegion = 'all'; boardDistrict = '전체'; boardDeadline = 'open'; boardSearch = ''; boardSort = 'latest';
       const bReg = $('board-region'); if (bReg) bReg.value = 'all';
       populateDistrictOptions('board-district', 'all', null);
       const bDl = $('board-deadline'); if (bDl) bDl.value = 'open';
@@ -2871,6 +2892,8 @@
     }
     const dist = $('board-district');
     if (dist) dist.addEventListener('change', (e) => { boardDistrict = e.target.value; renderBoard(); });
+    const ot = $('board-orgtype');
+    if (ot) ot.addEventListener('change', (e) => { boardOrgType = e.target.value; renderBoard(); });
     const dl = $('board-deadline');
     if (dl) dl.addEventListener('change', (e) => { boardDeadline = e.target.value; renderBoard(); });
     const st = $('board-sort');
@@ -2899,13 +2922,14 @@
     if (mine) mine.addEventListener('click', () => { store.boardMineOnly = !store.boardMineOnly; saveStore(); renderBoard(); });
     const rst = $('btn-board-reset');
     if (rst) rst.addEventListener('click', () => {
-      boardCat = '전체'; boardField = '전체'; boardRegion = 'all'; boardDistrict = '전체'; boardDeadline = 'open'; boardSort = 'due'; boardSearch = '';
+      boardCat = '전체'; boardField = '전체'; boardOrgType = 'all'; boardRegion = 'all'; boardDistrict = '전체'; boardDeadline = 'open'; boardSort = 'due'; boardSearch = '';
       store.boardMineOnly = false; saveStore();
       if (reg) reg.value = 'all';
       populateDistrictOptions('board-district', 'all', null);
       if (dl) dl.value = 'open';
       if (st) st.value = 'due';
       if (se) se.value = '';
+      const otR = $('board-orgtype'); if (otR) otR.value = 'all';
       renderBoardCatChips(); renderBoardFieldChips(); renderBoard();
     });
     const grid = $('notice-grid');
@@ -3147,7 +3171,7 @@
     $('eval-org-type').addEventListener('change', () => {
       const org = $('eval-org');
       if (org && !org.value.trim()) {
-        const map = { gov: '예: ○○시청', pubinst: '예: ○○공사', related: '예: ○○○문화재단' };
+        const map = { gov: '예: ○○시청', pubinst: '예: ○○공사', related: '예: ○○○문화재단', corp: '예: ○○주식회사', university: '예: ○○대학교 산학협력단', lab: '예: ○○연구원' };
         org.placeholder = map[val('eval-org-type')] || '예: ○○기관';
       }
     });
