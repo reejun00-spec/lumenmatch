@@ -1,9 +1,9 @@
 /* =========================================================
-   LumenMatch 루멘매치 v2.1 — 프론트 인터랙션 (Editorial Light UX)
+   LumenMatch 루멘매치 v2.2 — 프론트 인터랙션 (Minimal / Modern Light UI)
    미디어·콘텐츠·실감영상·XR·전시·미디어아트·공간연출·팝업·AI·AX·생성형AI 통합 매칭 & 공공 평가 허브
    5대 발주처 · 60초 견적 · RFP 3부 · 제작사 매칭/채팅 · 공고 게시판 ·
    평가위원 원클릭 신청·증빙 묶음·인쇄/PDF · 수익·광고 모델 & 입점 문의
-   외부 라이브러리 0 · localStorage 저장 · 2026-12-21 (v2.1 AI 전문분야 전면 통합 2027-01-01)
+   외부 라이브러리 0 · localStorage 저장 · v2.1 AI 전문분야 통합(2027-01-01) → v2.2 미니멀 UI 리디자인(2027-01-01)
    ========================================================= */
 (function () {
   'use strict';
@@ -1053,11 +1053,11 @@
     const req = getActiveRequest();
     const fit = fitScore(pick, req ? req.quote : null);
     slot.innerHTML = '<div class="sponsored-card" data-sponsored="' + pick.id + '">' +
-      '<div><div class="sc-top"><span class="sponsored-badge">스폰서드</span><span class="pill amber">AD</span><span class="ad-disclosure">제작사 네이티브 광고 · 추천 슬롯 (광고 수익 모델 예시)</span></div>' +
+      '<div><div class="sc-top"><span class="sponsored-badge">스폰서드</span><span class="pill amber">AD</span><span class="ad-disclosure">제작사 네이티브 광고 · 추천 슬롯</span></div>' +
       '<h3>' + esc(pick.name) + ' <span class="pill soft">' + esc(pick.region) + ' ' + esc(pick.district) + '</span></h3>' +
       '<div class="sc-sub">★ ' + pick.rating.toFixed(1) + ' (' + pick.reviews + ') · 평균 ' + pick.responseMin + '분 응답 · 수행 ' + pick.projects + '건 · 최소 ' + manLabel(pick.min) + '~ · ' + esc(ct.name) + ' 추천 인증 ' + esc(ct.badge) + '</div>' +
       '<div class="sc-stats">' + pick.certs.map((c) => '<span>✓ ' + esc(c) + '</span>').join('') + (fit != null ? ' <span>적합도 <b>' + fit + '%</b></span>' : '') + '</div>' +
-      '<p class="ad-disclosure" style="margin:8px 0 0">이 슬롯은 제작사가 월 광고비를 지불하는 스폰서드 추천 슬롯의 예시입니다(수익·보상 탭에서 시뮬레이션).</p></div>' +
+      '<p class="ad-disclosure" style="margin:8px 0 0">스폰서드 추천 슬롯 예시(수익·광고 탭에서 시뮬레이션).</p></div>' +
       '<div class="sc-actions"><button type="button" class="btn btn-chat btn-sm" data-chat-open="' + pick.id + '">💬 견적 채팅</button>' +
       '<button type="button" class="btn btn-primary btn-sm" data-request-maker="' + pick.id + '">제안 요청</button>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-maker-detail="' + pick.id + '">상세</button></div></div>';
@@ -1161,7 +1161,7 @@
       '<button type="button" class="btn btn-ghost btn-sm" data-tab-link="quote">새 의뢰 만들기</button>' +
       (req.stage < 4 ? '<button type="button" class="btn btn-ghost btn-sm" data-delete-req="' + req.id + '">이 의뢰 삭제</button>' : '') +
       '</div>';
-    html += '<p class="escrow-note">※ 프로토타입에서는 결제·에스크로·전자계약을 실제로 처리하지 않습니다. 정식 오픈 시 PG·에스크로·표준계약 연동을 검토하며, 초기에는 거래 당사자 간 직접 정산 + 플랫폼 기록 방식이 규제 부담이 낮습니다.</p>';
+    html += '<p class="escrow-note">※ 프로토타입에서는 결제·에스크로·전자계약을 실제로 처리하지 않습니다. 초기에는 당사자 간 직접 정산 + 플랫폼 기록 방식입니다.</p>';
     box.innerHTML = html;
 
     box.querySelectorAll('[data-select-proposal]').forEach((btn) => btn.addEventListener('click', () => {
@@ -1814,7 +1814,7 @@
     box.innerHTML = pool.map((m, i) =>
       '<div class="ad-slot-item"><span><span class="sponsored-badge">스폰서드</span> ' + (i + 1) + '순위 추천 슬롯 · <b>' + esc(m.name) + '</b> (' + esc(m.region) + ' ' + esc(m.district) + ') · 추천 인증 ' + esc(ct.badge) + '</span>' +
       '<span class="pill amber">월 150만원 (데모)</span></div>'
-    ).join('') + '<p class="muted small" style="margin:8px 0 0">네이티브 광고 모델: 매칭·채팅 탭 상단 스폰서드 추천 슬롯 1개 + 카드 상단 배지. ‘스폰서드’·‘AD’ 표기를 항상 노출하며, 실제 서비스에서는 광고 표시·심사 정책을 별도 검토해야 합니다.</p>';
+    ).join('') + '<p class="muted small" style="margin:8px 0 0">‘스폰서드’·‘AD’ 표기를 항상 노출합니다.</p>';
   }
 
   /* =========================================================
@@ -1920,7 +1920,7 @@
       '<div class="sheet-section-title">앱</div>' +
       '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-sm" id="sheet-install-btn">앱 설치 (홈 화면에 추가)</button></div>' +
       '<button type="button" class="btn btn-ghost btn-sm sheet-danger" id="sheet-clear-btn" style="width:100%;margin-top:8px">저장 데이터 초기화</button>' +
-      '<p class="sheet-note">루멘매치 PWA v2.1 · 오프라인 캐시(Service Worker)로 한 번 연 뒤에는 인터넷 없이도 열립니다. 견적·의뢰·채팅·프로필·크레딧·공고·신청서·문의는 이 브라우저의 localStorage에만 저장됩니다.</p>';
+      '<p class="sheet-note">루멘매치 PWA v2.2 · 오프라인 캐시로 한 번 연 뒤에는 인터넷 없이도 열립니다. 모든 기록은 이 브라우저의 localStorage에만 저장됩니다.</p>';
     openSheet('앱 메뉴', html);
     const body = $('sheet-body');
     body.querySelectorAll('[data-sheet-tab]').forEach((btn) => btn.addEventListener('click', () => {
@@ -2295,7 +2295,7 @@
     }
     const list = boardFilteredList();
     const cnt = $('board-count');
-    if (cnt) cnt.textContent = '조건에 맞는 공고 ' + list.length + '건 · 전체 ' + all.length + '건 (샘플 ' + sampleNotices().length + '건 + 내가 등록 ' + (store.boardNotices || []).length + '건) · 유형 ' + NOTICE_CATS.length + '종';
+    if (cnt) cnt.textContent = '공고 ' + list.length + '건 · 전체 ' + all.length + '건';
     const empty = $('board-empty');
     if (!list.length) { grid.innerHTML = ''; if (empty) empty.hidden = false; return; }
     if (empty) empty.hidden = true;
@@ -2305,13 +2305,13 @@
     const el = $('home-sponsor');
     if (el) {
       el.innerHTML = '<span class="sc-label">AD · 스폰서 구좌</span>' +
-        '<span class="sc-text"><b>이 자리는 장비·렌탈·AI 툴 광고주를 위한 히어로 네이티브 스폰서 카드 구좌입니다.</b> 월 50만~200만 원 · LED·음향·조명·서버 장비사, 전시운송·대관·렌탈사, AI·클라우드 툴 대상.</span>' +
+        '<span class="sc-text"><b>히어로 스폰서 구좌</b> — 장비·렌탈·AI 툴 광고주용. 월 50만~200만 원.</span>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="히어로/공고판 네이티브 스폰서 카드">구좌 문의</button>';
     }
     const b = $('board-sponsor');
     if (b) {
       b.innerHTML = '<div class="sponsor-cta" style="margin-top:0"><span class="sc-label">AD · 스폰서드</span>' +
-        '<div class="sc-text"><b>공고판 네이티브 스폰서 카드</b> — 공간·렌탈·운송 / AI·클라우드 툴 광고주가 발주처·평가위원 트래픽에 노출됩니다. 월 100만 원~</div>' +
+        '<div class="sc-text"><b>공고판 스폰서 카드</b> — 월 100만 원~</div>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="히어로/공고판 네이티브 스폰서 카드">구좌 문의</button></div>';
     }
   }
@@ -2641,7 +2641,7 @@
   }
   function printApplyDoc() {
     if (!currentApplyDoc) { if (!generateApplyDoc(true)) return; }
-    printDoc(((currentApplyNotice && currentApplyNotice.cat) ? currentApplyNotice.cat : '제안서평가위원') + ' 신청서', currentApplyDoc, (currentApplyNotice ? currentApplyNotice.org + ' · 공고번호 ' + currentApplyNotice.noticeNo : 'LumenMatch 루멘매치 v2.1'));
+    printDoc(((currentApplyNotice && currentApplyNotice.cat) ? currentApplyNotice.cat : '제안서평가위원') + ' 신청서', currentApplyDoc, (currentApplyNotice ? currentApplyNotice.org + ' · 공고번호 ' + currentApplyNotice.noticeNo : 'LumenMatch 루멘매치 v2.2'));
   }
   function copyApplyDoc() {
     if (!currentApplyDoc) { if (!generateApplyDoc(true)) return; }
@@ -2683,7 +2683,7 @@
     const cnt = $('apply-history-count');
     if (cnt) cnt.textContent = (store.applications || []).length + '건';
     if (!(store.applications || []).length) {
-      box.innerHTML = '<p class="muted">아직 공고에서 신청한 기록이 없습니다. <button class="link-btn" data-tab-link="board">공고 게시판</button>에서 공고 카드의 <b>바로 신청하기</b>를 눌러 보세요.</p>';
+      box.innerHTML = '<p class="muted">아직 신청 기록이 없습니다. <button class="link-btn" data-tab-link="board">공고 게시판</button>에서 <b>바로 신청하기</b>를 눌러 보세요.</p>';
       return;
     }
     box.innerHTML = store.applications.slice(0, 8).map((a) =>
@@ -2773,21 +2773,21 @@
         kicker: 'AXIS 01 · 발주기관', hl: false, title: '공고 상단 · 긴급 노출',
         price: '19만~49만원 <small>/ 건</small>',
         list: [['긴급 배지 (D-day 강조)', '19만원'], ['상단 고정 노출', '29만원'], ['상단 고정 + 메인 배너', '49만원']],
-        desc: '평가위원 모집 마감이 임박한 공고를 공고판 최상단과 홈 배너에 노출합니다.',
+        desc: '마감 임박 공고를 공고판 최상단·홈 배너에 노출',
         product: '공고 상단·긴급 노출', cta: '노출 상품 문의'
       },
       {
         kicker: 'AXIS 02 · 제작사', hl: true, title: 'Pro 인증 · 우선 매칭 · 제안서 진단',
         price: '9.9만~29만원 <small>/ 월 · 진단 29만</small>',
         list: [['Pro 인증 배지', '9.9만원/월'], ['우선 매칭 노출', '19.9만원/월'], ['Pro+ (노출·진단 포함)', '29만원/월'], ['72시간 제안서 진단', '29만원/건']],
-        desc: '검증된 제작사는 Pro 배지·우선 매칭으로 먼저 보이고, 발주처는 72시간 안에 제안서 진단을 받습니다.',
+        desc: 'Pro 배지·우선 매칭 노출 + 72시간 제안서 진단',
         product: '제작사 Pro 인증 (월 9.9만~)', cta: 'Pro 도입 문의'
       },
       {
         kicker: 'AXIS 03 · 평가위원', hl: false, title: '신청서·증빙 자동화 3트랙',
         price: '3,900원~79,000원 <small>/ 건 · 연</small>',
         list: [['건당 패키지 (프로필 무료)', '3,900원'], ['10회권', '29,000원'], ['연간 시즌 패스', '49,000원/년'], ['Pro 패스 (AI 다듬기·우선 알림)', '79,000원/년']],
-        desc: '공고별 맞춤 신청서+증빙 일괄 PDF 생성은 건당, 자주 신청하는 전문가는 연간 패스로.',
+        desc: '공고별 신청서+증빙 PDF 생성 건당 · 연간 패스',
         product: '평가위원 신청서·증빙 자동화 패스', cta: '요금제 문의'
       }
     ];
@@ -2807,13 +2807,13 @@
     if (!box) return;
     const groups = [
       { cat: 'ADVERTISER 01 · 장비사', title: 'LED·디스플레이·음향·조명·서버 장비사',
-        desc: '발주처·제작사가 견적 단계에서 바로 검토하는 장비 구매 검색 관점을 확보합니다.',
+        desc: '견적 단계에서 장비를 검토하는 발주처·제작사에게 노출',
         product: '히어로/공고판 네이티브 스폰서 카드' },
       { cat: 'ADVERTISER 02 · 공간·렌탈·운송', title: '렌탈·전시운송·전시장 대관사',
-        desc: '전시·팝업·행사 발주가 몰리는 공간·일정 구간에 정확히 닿습니다.',
+        desc: '전시·팝업·행사 발주가 몰리는 구간에 노출',
         product: '카테고리 독점 배너' },
       { cat: 'ADVERTISER 03 · AI·클라우드', title: 'AI 콘텐츠·클라우드·SaaS 툴',
-        desc: 'RFP 작성·제안서 진단·콘텐츠 제작 도구를 쓰는 실무자에게 노출됩니다.',
+        desc: 'RFP·제안서·콘텐츠 도구를 쓰는 실무자에게 노출',
         product: '뉴스레터 스폰서십' }
     ];
     box.innerHTML = groups.map((g) =>
@@ -2839,7 +2839,7 @@
       title: '기본 공고 등록 무료',
       price: '0원', unit: '/ 건',
       list: ['기본 공고 등록·노출 무료 — 기관 유입 극대화', '긴급 배지 · 19만원', '상단 고정 노출 · 29만원', '맞춤 위원 추천 배지 · 19만원', '상단 고정 + 메인 배너 · 49만원'],
-      desc: '평가위원 풀이 충분히 쌓이기 전까지 기관의 진입장벽을 0으로 두고 유료 노출 옵션만 병행합니다.',
+      desc: '기관 진입장벽 0 · 유료 노출 옵션만 병행',
       note: '현재 적용 중', product: '공고 상단·긴급 노출', cta: '노출 옵션 문의'
     },
     {
@@ -2847,7 +2847,7 @@
       title: '월 2건 무료, 3건째부터 건당 9.9만원',
       price: '건당 9.9만원', unit: '+ 검증 리포트 19만원',
       list: ['월 2건까지 무료 공고 등록', '3건째부터 건당 9.9만원', '지원자 자격·증빙 자동 검증 리포트 · 19만원', '기존 유료 노출 옵션 유지 (19만~49만원)'],
-      desc: '월간 공고 게시량이 늘어난 기관을 대상으로 초과분에 건당 과금하고, 지원자 검증 리포트를 부가 상품으로 붙입니다.',
+      desc: '초과분 건당 과금 + 지원자 검증 리포트',
       note: '트래픽 지표(월 활성 기관·평가위원) 달성 시 전환', product: '공고 등록 요금제 (2단계 전환기)', cta: '전환 상담'
     },
     {
@@ -2855,7 +2855,7 @@
       title: '지자체·공공기관 연간 통합 공고 라이선스',
       price: '연 120만~360만원', unit: '/ 기관',
       list: ['부서 무제한 공고 등록', '평가위원 풀 매칭 (분야·지역·이해충돌 자동 필터)', '감사 증빙 아카이브 (신청서·증빙·평가 이력 보관)', '기관 규모·부서 수에 따른 3구간 요금 (120만 / 240만 / 360만)'],
-      desc: '건별 과금 대신 기관 단위 연간 라이선스로 정착시켜 반복 매출을 확보합니다.',
+      desc: '기관 단위 연간 라이선스로 반복 매출',
       note: '연 매출 안정화 구간', product: '지자체·공공기관 연간 통합 공고 라이선스', cta: '라이선스 문의'
     }
   ];
@@ -2952,7 +2952,7 @@
     area.appendChild(pre);
     const f = document.createElement('div');
     f.className = 'print-foot';
-    f.textContent = 'LumenMatch 루멘매치 v2.1 · ' + nowLabel() + ' 자동 생성 문서 · 제출 양식과 마감은 기관 공고문으로 최종 확인하세요.';
+    f.textContent = 'LumenMatch 루멘매치 v2.2 · ' + nowLabel() + ' 자동 생성 문서 · 제출 양식과 마감은 기관 공고문으로 최종 확인하세요.';
     area.appendChild(f);
     window.print();
   }
@@ -3187,7 +3187,7 @@
       if (!app) { toast('먼저 신청서를 생성해 주세요.'); return; }
       copyText(currentEvalText(!!app.exported), '평가위원 신청서 텍스트');
     });
-    $('btn-eval-print').addEventListener('click', () => printDoc('제안서 평가위원 신청서 4종', buildFullEvalText(), '루멘매치 LumenMatch v2.1 · ' + nowLabel()));
+    $('btn-eval-print').addEventListener('click', () => printDoc('제안서 평가위원 신청서 4종', buildFullEvalText(), '루멘매치 LumenMatch v2.2 · ' + nowLabel()));
 
     // 수익·보상
     ['bz-rfp-cnt', 'bz-rfp-price', 'bz-eval-cnt', 'bz-eval-price', 'bz-ad-slots', 'bz-ad-price', 'bz-credit-packs', 'bz-credit-price', 'bz-fixed', 'bz-reward-rate'].forEach((id) => {

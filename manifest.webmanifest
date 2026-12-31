@@ -1,7 +1,7 @@
 {
   "name": "루멘매치 LumenMatch",
   "short_name": "루멘매치",
-  "description": "미디어·콘텐츠·실감영상·XR·전시·미디어아트·공간연출·팝업·AI·AX·생성형AI 8대 전문분야 통합 매칭 플랫폼. 5대 발주처 표준 견적·RFP 3부 자동 생성·제작사 매칭·제안서평가 공고 게시판(AI 전문분야 독립)·평가위원 원클릭 신청 및 증빙서류 자동 묶음·수익/광고 모델 — AX 컬처 랩 루멘매치 v2.1",
+  "description": "미디어·콘텐츠·실감영상·XR·전시·미디어아트·공간연출·팝업·AI·AX·생성형AI 8대 전문분야 통합 매칭 플랫폼. 표준 견적·RFP 3부 자동 생성·제작사 매칭·제안서평가 공고 게시판·평가위원 원클릭 신청 — 루멘매치 v2.2",
   "lang": "ko",
   "dir": "ltr",
   "id": "./",
@@ -14,8 +14,8 @@
     "browser"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#f5f3ee",
-  "theme_color": "#f5f3ee",
+  "background_color": "#f5f6f8",
+  "theme_color": "#ffffff",
   "categories": [
     "business",
     "productivity"

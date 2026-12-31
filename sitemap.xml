@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  루멘매치 LumenMatch sitemap.xml 초안 (2027-01-01)
+  · 루멘매치는 단일 HTML 안에서 탭을 바꾸는 SPA다. 탭 주소(#home, #board …)는
+    검색엔진이 별도 페이지로 색인하지 않으므로 넣지 않는다.
+  · 그래서 지금 색인 가능한 실제 URL은 루트 1개다. 탭별 정적 페이지(/board/ 등)를
+    따로 만들면 그때 <url>을 추가한다.
+  · 서치콘솔·서치어드바이저에는 이 파일을 업로드하지 않고 URL만 제출한다
+    (파일이 이미 공개 주소 https://reejun00-spec.github.io/lumenmatch/sitemap.xml 에 있어야 함 → 병합 시 저장소 루트에 추가).
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://reejun00-spec.github.io/lumenmatch/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
