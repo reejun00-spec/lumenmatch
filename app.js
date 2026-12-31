@@ -15,11 +15,10 @@
   const defaults = {
     clientType: 'gov',
     quotes: [], requests: [], bookmarks: [], activeRequestId: null,
-    credits: 3, ledger: [], rewards: { referral: false, review: false, profile: false },
+    ledger: [], rewards: { referral: false, review: false, profile: false },
     rfpDraft: null,
     profile: { name: '', affil: '', title: '', field: '', aiSubs: [], email: '', phone: '', edu: '', career: '', perf: '', cert: '' },
     profileSavedTs: null,
-    evaluatorFreeUsed: 0,
     evalApps: [], currentEvalId: null,
     chats: {},
     scenario: 'base',
@@ -38,10 +37,8 @@
       if (!raw) return base;
       const parsed = JSON.parse(raw);
       const s = Object.assign(base, parsed);
-      s.rewards = Object.assign({}, defaults.rewards, parsed.rewards || {});
       s.profile = Object.assign({}, defaults.profile, parsed.profile || {});
       if (!Array.isArray(s.profile.aiSubs)) s.profile.aiSubs = [];
-      if (!Array.isArray(s.ledger)) s.ledger = [];
       if (!Array.isArray(s.evalApps)) s.evalApps = [];
       if (!Array.isArray(s.boardNotices)) s.boardNotices = [];
       if (!Array.isArray(s.boardBookmarks)) s.boardBookmarks = [];
@@ -52,7 +49,6 @@
       s.evidence.memos = s.evidence.memos || {};
       s.evidence.files = s.evidence.files || {};
       if (!s.chats || typeof s.chats !== 'object') s.chats = {};
-      if (typeof s.credits !== 'number' || isNaN(s.credits)) s.credits = 3;
       return s;
     } catch (e) {
       return JSON.parse(JSON.stringify(defaults));
@@ -60,12 +56,6 @@
   }
   function saveStore() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* noop */ }
-  }
-  function ensureWelcomeLedger() {
-    if (!store.ledger.length) {
-      store.ledger.unshift({ id: uid('l'), ts: nowLabel(), kind: 'grant', label: '가입 축하 크레딧', amount: 3, balance: store.credits });
-      saveStore();
-    }
   }
   function uid(prefix) {
     return prefix + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e4).toString(36);
@@ -755,7 +745,7 @@
   function rfpWatermarkLine(exported) {
     return exported
       ? '[정식 결재용 패키지 · 루멘매치 LumenMatch ' + (store.rfpDraft && store.rfpDraft.exportedTs ? store.rfpDraft.exportedTs : nowLabel()) + ']'
-      : '[무료 초안 · 워터마크 — 정식 결재용 패키지는 내보내기(2크레딧)]';
+      : '[초안 · 워터마크 — 정식 결재용 패키지 내보내기(무료)]';
   }
   function currentRfpText(exported) {
     const d = store.rfpDraft;
@@ -775,7 +765,7 @@
     const body = d.docs[currentRfpDoc] || '';
     out.innerHTML = (exported
       ? '<span class="doc-official">정식 결재용 패키지 · ' + esc(d.exportedTs || '') + '</span>'
-      : '<span class="doc-watermark">무료 초안 · 워터마크 — 정식 결재용 패키지는 내보내기(2크레딧)</span>') +
+      : '<span class="doc-watermark">초안 · 워터마크 — 정식 결재용 패키지 내보내기(무료)</span>') +
       '<div class="doc-text" id="rfp-doc-text">' + esc(body) + '</div>';
   }
   function updateRfpExportUI() {
@@ -804,22 +794,16 @@
     });
     renderRfpOutput();
     updateRfpExportUI();
-    setRfpStatus('무료 초안이 생성되었습니다(3부). 정식 결재용 패키지 내보내기는 2크레딧이 차감됩니다.', 'ok');
-    toast('RFP 3부 기본 초안을 생성했습니다 (무료).');
+    setRfpStatus('초안 3부가 생성되었습니다. 정식 결재용 패키지도 무료입니다.', 'ok');
+    toast('RFP 3부 초안을 생성했습니다.');
     return store.rfpDraft;
   }
   function exportRfpPackage() {
     if (!store.rfpDraft) generateRfpDraft();
     const d = store.rfpDraft;
     if (d.exported) {
-      setRfpStatus('이미 정식 결재용 패키지로 내보낸 초안입니다. (추가 차감 없음)', 'ok');
+      setRfpStatus('이미 정식 결재용 패키지로 내보낸 초안입니다.', 'ok');
       toast('이미 정식 패키지로 내보낸 초안입니다.');
-      return;
-    }
-    const r = chargeCredits(2, 'RFP 정식 결재용 패키지 내보내기 (3부 통합)');
-    if (!r.ok) {
-      setRfpStatus('크레딧이 부족합니다. 수익·보상 탭에서 리워드 미션으로 크레딧을 받은 뒤 다시 시도해 주세요. (필요 2 · 보유 ' + store.credits + ')', 'warn');
-      toast('크레딧이 부족합니다. 리워드에서 크레딧을 받아 보세요.');
       return;
     }
     d.exported = true;
@@ -827,93 +811,14 @@
     saveStore();
     renderRfpOutput();
     updateRfpExportUI();
-    setRfpStatus('정식 결재용 패키지로 내보냈습니다 (–2크레딧 · 잔액 ' + store.credits + '). 워터마크가 제거된 3부 통합본이 적용되었습니다.', 'ok');
-    toast('RFP 정식 패키지 내보내기 완료 · 2크레딧 차감');
+    setRfpStatus('정식 결재용 패키지가 적용되었습니다. 워터마크가 제거된 3부 통합본입니다. (무료)', 'ok');
+    toast('RFP 정식 패키지 적용 완료 · 무료');
   }
   function buildFullRfpText() {
     const d = store.rfpDraft;
     if (!d) return '';
     const sep = '\n\n' + '='.repeat(52) + '\n\n';
     return [d.docs.rfp, d.docs.task, d.docs.compare].join(sep) + '\n\n' + rfpWatermarkLine(!!d.exported);
-  }
-
-  /* =========================================================
-     4) 크레딧 · 리워드
-     ========================================================= */
-  const REWARD_MISSIONS = [
-    { id: 'referral', icon: '🔗', title: '제작사·발주처에게 루멘매치 공유하기', desc: '추천 링크 공유 보상', reward: 2 },
-    { id: 'review', icon: '⭐', title: '제작사 리뷰 작성하기', desc: '매칭 제작사 평가 남기기', reward: 1 },
-    { id: 'profile', icon: '🧑‍💼', title: '평가위원 프로필 완성하기', desc: '성명·분야·학력·경력·실적 입력', reward: 1 }
-  ];
-  function chargeCredits(amount, label) {
-    if (store.credits < amount) return { ok: false, need: amount - store.credits };
-    store.credits -= amount;
-    store.ledger.unshift({ id: uid('l'), ts: nowLabel(), kind: 'charge', label: label, amount: -amount, balance: store.credits });
-    saveStore();
-    updateCreditsUI();
-    return { ok: true, balance: store.credits };
-  }
-  function grantCredits(amount, label) {
-    store.credits += amount;
-    store.ledger.unshift({ id: uid('l'), ts: nowLabel(), kind: 'reward', label: label, amount: amount, balance: store.credits });
-    saveStore();
-    updateCreditsUI();
-    return store.credits;
-  }
-  function updateCreditsUI() {
-    const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
-    set('header-credit-num', store.credits);
-    set('home-credits', store.credits);
-    set('stat-credits', store.credits);
-    set('biz-credits', store.credits);
-    renderLedger();
-  }
-  function renderLedger() {
-    const box = $('biz-ledger');
-    if (!box) return;
-    const cnt = $('ledger-count');
-    if (cnt) cnt.textContent = store.ledger.length + '건';
-    if (!store.ledger.length) {
-      box.innerHTML = '<p class="muted">아직 내역이 없습니다.</p>';
-      return;
-    }
-    box.innerHTML = store.ledger.slice(0, 20).map((l) =>
-      '<div class="ledger-row"><span>' + esc(l.ts) + ' · <b>' + esc(l.label) + '</b></span>' +
-      '<span class="lr-amt ' + (l.amount >= 0 ? 'plus' : 'minus') + '">' + (l.amount >= 0 ? '+' : '−') + Math.abs(l.amount) + '크레딧 · 잔액 ' + l.balance + '</span></div>'
-    ).join('');
-  }
-  function renderRewardList() {
-    const box = $('reward-list');
-    if (!box) return;
-    box.innerHTML = REWARD_MISSIONS.map((m) => {
-      const done = !!store.rewards[m.id];
-      return '<div class="reward-item" data-reward-item="' + m.id + '">' +
-        '<span class="ri-icon" aria-hidden="true">' + m.icon + '</span>' +
-        '<span class="ri-text"><strong>' + esc(m.title) + '</strong><span>' + esc(m.desc) + ' · +' + m.reward + '크레딧</span></span>' +
-        '<button type="button" class="btn ' + (done ? 'btn-ghost' : 'btn-primary') + ' btn-sm" data-claim-reward="' + m.id + '"' + (done ? ' disabled' : '') + '>' + (done ? '수령 완료' : '+' + m.reward + ' 받기') + '</button>' +
-        '</div>';
-    }).join('');
-    box.querySelectorAll('[data-claim-reward]').forEach((b) => b.addEventListener('click', () => claimReward(b.dataset.claimReward)));
-    const remaining = REWARD_MISSIONS.filter((m) => !store.rewards[m.id]).length;
-    const badge = $('home-reward-badge');
-    if (badge) badge.textContent = remaining ? '리워드 미션 ' + remaining + '개 남음' : '리워드 미션 모두 완료';
-  }
-  function claimReward(id) {
-    const m = REWARD_MISSIONS.find((x) => x.id === id);
-    if (!m) return;
-    if (store.rewards[id]) { toast('이미 수령한 리워드입니다.'); return; }
-    if (id === 'profile') {
-      const p = store.profile;
-      if (!p.name || !p.field || !p.edu || !p.career || !p.perf) {
-        toast('평가위원 프로필(성명·분야·학력·경력·실적)을 먼저 저장해 주세요.');
-        setTab('evaluator');
-        return;
-      }
-    }
-    store.rewards[id] = true;
-    grantCredits(m.reward, '리워드 · ' + m.title);
-    renderRewardList();
-    toast('리워드 +' + m.reward + '크레딧 지급 완료!');
   }
 
   /* =========================================================
@@ -999,7 +904,7 @@
     const sponsorTop = opts.sponsored
       ? '<div class="sc-top"><span class="sponsored-badge">스폰서드</span><span class="pill amber">AD</span><span class="ad-disclosure">제작사 네이티브 광고 · 추천 슬롯</span></div>'
       : '';
-    const proBadge = m.pro ? ' <span class="pro-badge" title="제작사 Pro 인증 (월 9.9만~)">PRO</span>' : '';
+    const proBadge = m.pro ? ' <span class="pro-badge" title="제작사 Pro 인증">PRO</span>' : '';
     return '<article class="maker-card' + (opts.sponsored ? ' sponsored-card' : '') + '" data-maker-id="' + m.id + '">' +
       sponsorTop +
       '<div class="maker-top"><span class="maker-avatar" aria-hidden="true">' + esc(initials(m.name)) + '</span>' +
@@ -1154,8 +1059,7 @@
     if (req.stage === 2) html += '<div class="request-actions"><button type="button" class="btn btn-primary btn-sm" data-advance="3">계약 체결 (모의)</button></div>';
     if (req.stage === 3) html += '<div class="request-actions"><button type="button" class="btn btn-primary btn-sm" data-advance="4">납품 완료 (모의)</button></div>';
     if (req.stage === 4 && selected) {
-      const fee = Math.round(selected.price * 0.04);
-      html += '<div class="bep-box" style="margin-top:12px"><b class="ok">납품 완료 — 거래 성사(모의)!</b> 선정: ' + esc(selected.makerName) + ' · 계약 ' + won(selected.price) + ' · 플랫폼 성공 수수료 4% 예시 <b>' + won(fee) + '</b></div>';
+      html += '<div class="bep-box" style="margin-top:12px"><b class="ok">납품 완료 — 거래 성사(모의)!</b> 선정: ' + esc(selected.makerName) + ' · 계약 ' + won(selected.price) + '</div>';
     }
     html += '<div class="request-actions">' +
       '<button type="button" class="btn btn-ghost btn-sm" data-tab-link="quote">새 의뢰 만들기</button>' +
@@ -1587,7 +1491,7 @@
   function evalWatermarkLine(exported, exportedTs) {
     return exported
       ? '[정식 양식 · 루멘매치 LumenMatch ' + (exportedTs || '') + ']'
-      : '[무료 초안 · 워터마크 — 정식 양식 내보내기는 1크레딧]';
+      : '[초안 · 워터마크 — 정식 양식 내보내기(무료)]';
   }
   function currentEvalText(exported) {
     const app = currentEvalApp();
@@ -1605,12 +1509,12 @@
     const exported = !!app.exported;
     out.innerHTML = (exported
       ? '<span class="doc-official">정식 양식 · ' + esc(app.exportedTs || '') + '</span>'
-      : '<span class="doc-watermark">무료 초안 · 워터마크 — 정식 양식 내보내기는 1크레딧</span>') +
+      : '<span class="doc-watermark">초안 · 워터마크 — 정식 양식 내보내기(무료)</span>') +
       '<div class="doc-text" id="eval-doc-text">' + esc(app.docs[currentEvalDoc] || '') + '</div>';
   }
   function updateEvalUI() {
     const free = $('eval-free-badge');
-    if (free) free.textContent = store.evaluatorFreeUsed ? '무료 1건 사용됨 · 추가 생성 1크레딧' : '무료 1건 사용 가능';
+    if (free) free.textContent = '전면 무료';
     const app = currentEvalApp();
     const btn = $('btn-eval-print');
     if (btn) btn.hidden = !(app && app.exported);
@@ -1659,16 +1563,6 @@
       return null;
     }
     const inputs = readEvalNotice();
-    if (store.evaluatorFreeUsed > 0) {
-      const r = chargeCredits(1, '평가위원 신청서 추가 생성');
-      if (!r.ok) {
-        setEvalStatus('무료 1건을 이미 사용했습니다. 추가 생성·정식 양식에는 1크레딧이 필요하며 현재 크레딧이 부족합니다. 수익·보상 탭에서 리워드를 받아 주세요. (보유 ' + store.credits + ')', 'warn');
-        toast('크레딧이 부족합니다. 리워드에서 크레딧을 받아 보세요.');
-        return null;
-      }
-    } else {
-      store.evaluatorFreeUsed = 1;
-    }
     const docs = buildEvalDocs(p, inputs);
     const app = { id: uid('ev'), ts: nowLabel(), inputs, docs, exported: false, exportedTs: null };
     store.evalApps.unshift(app);
@@ -1681,7 +1575,7 @@
     renderEvalHistory();
     updateEvalUI();
     updateHomeStats();
-    setEvalStatus(store.evaluatorFreeUsed === 1 && store.ledger[0] && store.ledger[0].kind !== 'charge' ? '신청서 4종 초안을 생성했습니다.' : '신청서 4종 초안을 생성했습니다. 정식 양식 내보내기는 1크레딧입니다.', 'ok');
+    setEvalStatus('신청서 4종 초안을 생성했습니다. 정식 양식 내보내기도 무료입니다.', 'ok');
     toast('평가위원 신청서 4종 초안을 생성했습니다.');
     return app;
   }
@@ -1689,14 +1583,8 @@
     let app = currentEvalApp();
     if (!app) { app = generateEvalApp(); if (!app) return; }
     if (app.exported) {
-      setEvalStatus('이미 정식 양식으로 내보낸 신청서입니다. (추가 차감 없음)', 'ok');
+      setEvalStatus('이미 정식 양식으로 내보낸 신청서입니다.', 'ok');
       toast('이미 정식 양식으로 내보낸 신청서입니다.');
-      return;
-    }
-    const r = chargeCredits(1, '평가위원 정식 양식 내보내기 (4종)');
-    if (!r.ok) {
-      setEvalStatus('크레딧이 부족합니다. 수익·보상 탭에서 리워드 미션으로 크레딧을 받은 뒤 다시 시도해 주세요. (필요 1 · 보유 ' + store.credits + ')', 'warn');
-      toast('크레딧이 부족합니다. 리워드에서 크레딧을 받아 보세요.');
       return;
     }
     app.exported = true;
@@ -1705,8 +1593,8 @@
     renderEvalOutput();
     renderEvalHistory();
     updateEvalUI();
-    setEvalStatus('정식 양식으로 내보냈습니다 (–1크레딧 · 잔액 ' + store.credits + '). 워터마크가 제거된 4종 양식이 적용되었습니다.', 'ok');
-    toast('평가위원 정식 양식 내보내기 완료 · 1크레딧 차감');
+    setEvalStatus('정식 양식이 적용되었습니다. 워터마크가 제거된 4종 양식입니다. (무료)', 'ok');
+    toast('평가위원 정식 양식 적용 완료 · 무료');
   }
   function buildFullEvalText() {
     const app = currentEvalApp();
@@ -1727,30 +1615,27 @@
      8) 수익·보상 시뮬레이터 (3중 하이브리드)
      ========================================================= */
   const SCENARIOS = {
-    conservative: { label: '보수', rfp: 10, rfpPrice: 3.9, evalCnt: 8, evalPrice: 2.9, adSlots: 2, adPrice: 120, creditPacks: 4, creditPrice: 9.9, fixed: 300, rewardRate: 30 },
-    base: { label: '기본', rfp: 30, rfpPrice: 3.9, evalCnt: 20, evalPrice: 2.9, adSlots: 4, adPrice: 150, creditPacks: 15, creditPrice: 9.9, fixed: 450, rewardRate: 30 },
-    stretch: { label: '도전', rfp: 80, rfpPrice: 3.9, evalCnt: 50, evalPrice: 2.9, adSlots: 8, adPrice: 180, creditPacks: 45, creditPrice: 9.9, fixed: 900, rewardRate: 30 }
+    conservative: { label: '보수', adSlots: 2, adPrice: 25, leadCnt: 3, leadPrice: 5.9, fixed: 80 },
+    base: { label: '기본', adSlots: 4, adPrice: 35, leadCnt: 6, leadPrice: 7.4, fixed: 120 },
+    stretch: { label: '도전', adSlots: 8, adPrice: 50, leadCnt: 15, leadPrice: 9.9, fixed: 250 }
   };
   function readBiz() {
     const v = (id) => Number(val(id)) || 0;
     return {
-      rfp: v('bz-rfp-cnt'), rfpPrice: v('bz-rfp-price'), evalCnt: v('bz-eval-cnt'), evalPrice: v('bz-eval-price'),
-      adSlots: v('bz-ad-slots'), adPrice: v('bz-ad-price'), creditPacks: v('bz-credit-packs'), creditPrice: v('bz-credit-price'),
-      fixed: v('bz-fixed'), rewardRate: v('bz-reward-rate')
+      adSlots: v('bz-ad-slots'), adPrice: v('bz-ad-price'),
+      leadCnt: v('bz-lead-cnt'), leadPrice: v('bz-lead-price'),
+      fixed: v('bz-fixed')
     };
   }
   function calcBiz(b) {
-    const exportRev = b.rfp * b.rfpPrice + b.evalCnt * b.evalPrice;
     const adRev = b.adSlots * b.adPrice;
-    const creditRev = b.creditPacks * b.creditPrice;
-    const rev = exportRev + adRev + creditRev;
-    const rewardCost = creditRev * (Math.min(100, Math.max(0, b.rewardRate)) / 100);
-    const cost = b.fixed + rewardCost;
+    const leadRev = b.leadCnt * b.leadPrice;
+    const rev = adRev + leadRev;
+    const cost = b.fixed;
     const profit = rev - cost;
-    const units = b.rfp + b.evalCnt;
-    const avgUnit = units > 0 ? exportRev / units : 0;
-    const bepUnits = avgUnit > 0 ? Math.ceil(cost / avgUnit) : Infinity;
-    return { exportRev, adRev, creditRev, rev, rewardCost, cost, profit, units, avgUnit, bepUnits };
+    const bepSlots = b.adPrice > 0 ? Math.ceil(cost / b.adPrice) : Infinity;
+    const bepLeads = b.leadPrice > 0 ? Math.ceil(cost / b.leadPrice) : Infinity;
+    return { adRev, leadRev, rev, cost, profit, bepSlots, bepLeads };
   }
   function renderBiz() {
     const profitEl = $('bz-profit');
@@ -1764,47 +1649,45 @@
     profitEl.style.color = r.profit >= 0 ? 'var(--mint)' : 'var(--rose)';
     const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
     set('bz-revenue', won(r.rev));
-    set('bz-export', won(r.exportRev));
     set('bz-adrev', won(r.adRev));
-    set('bz-creditrev', won(r.creditRev));
+    set('bz-leadrev', won(r.leadRev));
     const max = Math.max(r.rev, r.cost, 1);
-    const rows = [['건당 과금', r.exportRev, 'var(--primary)'], ['스폰서드 광고', r.adRev, 'var(--indigo)'], ['크레딧 충전', r.creditRev, 'var(--teal)'], ['고정비+리워드', r.cost, 'var(--rose)']];
+    const rows = [['스폰서 구좌', r.adRev, 'var(--primary)'], ['전문가 연결', r.leadRev, 'var(--teal)'], ['고정비', r.cost, 'var(--rose)']];
     $('bz-breakdown').innerHTML = rows.map(([label, v, color]) =>
       '<div class="bar-row"><span class="bar-label">' + label + '</span>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.round((v / max) * 100)) + '%;background:' + color + '"></div></div>' +
       '<span class="bar-val">' + won(v) + '</span></div>').join('');
     const bep = $('bz-bep');
     if (r.profit >= 0) {
-      bep.innerHTML = '<b class="ok">✓ 현재 구조는 흑자입니다.</b> 월 매출 ' + won(r.rev) + ' − (고정비 ' + won(b.fixed) + ' + 리워드 원가 ' + won(r.rewardCost) + '). 건당 과금 단가만으로 고정비·리워드 원가를 덮으려면 월 약 <b>' + (isFinite(r.bepUnits) ? r.bepUnits : '∞') + '건</b>의 내보내기가 필요합니다(현재 ' + r.units + '건).';
+      bep.innerHTML = '<b class="ok">✓ 현재 구조는 흑자입니다.</b> 월 매출 ' + won(r.rev) + ' − 고정비 ' + won(r.cost) + '. 고정비만 덮으려면 스폰서 구좌 <b>' + (isFinite(r.bepSlots) ? r.bepSlots : '∞') + '개</b> 또는 리드젠 <b>' + (isFinite(r.bepLeads) ? r.bepLeads : '∞') + '건</b>이면 됩니다 (현재 구좌 ' + b.adSlots + '개 · 연결 ' + b.leadCnt + '건).';
     } else {
-      bep.innerHTML = '<b class="bad">△ 아직 적자입니다.</b> 월 비용 ' + won(r.cost) + ' 대비 매출 ' + won(r.rev) + '. 건당 과금 평균 단가 기준 BEP는 월 약 <b>' + (isFinite(r.bepUnits) ? r.bepUnits : '∞') + '건</b>(현재 ' + r.units + '건)입니다.' +
-        ' 또는 스폰서드 슬롯 ' + (b.adPrice > 0 ? Math.ceil(Math.max(0, r.cost - r.rev) / b.adPrice) + '개' : '∞') + ' 추가가 필요합니다.';
+      bep.innerHTML = '<b class="bad">△ 아직 적자입니다.</b> 월 매출 ' + won(r.rev) + ' · 고정비 ' + won(r.cost) + '. 고정비 회수(BEP)는 스폰서 구좌 <b>' + (isFinite(r.bepSlots) ? r.bepSlots : '∞') + '개</b> 또는 리드젠 <b>' + (isFinite(r.bepLeads) ? r.bepLeads : '∞') + '건</b>이 필요합니다 (현재 구좌 ' + b.adSlots + '개 · 연결 ' + b.leadCnt + '건).';
     }
     $('bz-annual').innerHTML = '연 환산 매출 <b>' + won(r.rev * 12) + '</b> · 연 환산 손익 <b>' + (r.profit >= 0 ? '+' : '−') + won(Math.abs(r.profit) * 12) + '</b>';
     const tbody = document.querySelector('#biz-scenario-table tbody');
     if (tbody) {
       tbody.innerHTML = Object.keys(SCENARIOS).map((key) => {
-        const s = SCENARIOS[key];
-        const sr = calcBiz({ rfp: s.rfp, rfpPrice: s.rfpPrice, evalCnt: s.evalCnt, evalPrice: s.evalPrice, adSlots: s.adSlots, adPrice: s.adPrice, creditPacks: s.creditPacks, creditPrice: s.creditPrice, fixed: s.fixed, rewardRate: s.rewardRate });
+        const sc = SCENARIOS[key];
+        const sr = calcBiz({ adSlots: sc.adSlots, adPrice: sc.adPrice, leadCnt: sc.leadCnt, leadPrice: sc.leadPrice, fixed: sc.fixed });
         const isCur = store.scenario === key;
-        return '<tr class="' + (isCur ? 'current' : '') + '"><td><b>' + s.label + '</b>' + (isCur ? ' (현재)' : '') + '</td>' +
-          '<td>' + s.rfp + '건</td><td>' + s.evalCnt + '건</td><td>' + s.adSlots + '개</td><td>' + s.creditPacks + '건</td>' +
+        return '<tr class="' + (isCur ? 'current' : '') + '"><td><b>' + sc.label + '</b>' + (isCur ? ' (현재)' : '') + '</td>' +
+          '<td>' + sc.adSlots + '개</td><td>' + sc.adPrice + '만</td><td>' + sc.leadCnt + '건</td><td>' + sc.leadPrice + '만</td>' +
           '<td><b>' + won(sr.rev) + '</b></td><td>' + (sr.profit >= 0 ? '▲ ' : '▼ ') + won(Math.abs(sr.profit)) + '</td>' +
           '<td>' + (sr.profit >= 0 ? '도달 ✓' : '미달') + '</td></tr>';
       }).join('');
     }
   }
   function applyScenario(key) {
-    const s = SCENARIOS[key];
-    if (!s) return;
+    const sc = SCENARIOS[key];
+    if (!sc) return;
     const set = (id, v) => { const el = $(id); if (el) el.value = v; };
-    set('bz-rfp-cnt', s.rfp); set('bz-rfp-price', s.rfpPrice); set('bz-eval-cnt', s.evalCnt); set('bz-eval-price', s.evalPrice);
-    set('bz-ad-slots', s.adSlots); set('bz-ad-price', s.adPrice); set('bz-credit-packs', s.creditPacks); set('bz-credit-price', s.creditPrice);
-    set('bz-fixed', s.fixed); set('bz-reward-rate', s.rewardRate);
+    set('bz-ad-slots', sc.adSlots); set('bz-ad-price', sc.adPrice);
+    set('bz-lead-cnt', sc.leadCnt); set('bz-lead-price', sc.leadPrice);
+    set('bz-fixed', sc.fixed);
     store.scenario = key;
     saveStore();
     renderBiz();
-    toast(s.label + ' 시나리오를 적용했습니다.');
+    toast(sc.label + ' 시나리오를 적용했습니다.');
   }
   function renderAdSlots() {
     const box = $('ad-slot-list');
@@ -1813,7 +1696,7 @@
     const pool = MAKERS.filter((m) => m.sponsored);
     box.innerHTML = pool.map((m, i) =>
       '<div class="ad-slot-item"><span><span class="sponsored-badge">스폰서드</span> ' + (i + 1) + '순위 추천 슬롯 · <b>' + esc(m.name) + '</b> (' + esc(m.region) + ' ' + esc(m.district) + ') · 추천 인증 ' + esc(ct.badge) + '</span>' +
-      '<span class="pill amber">월 150만원 (데모)</span></div>'
+      '<span class="pill amber">월 20만~50만원 (문의형)</span></div>'
     ).join('') + '<p class="muted small" style="margin:8px 0 0">‘스폰서드’·‘AD’ 표기를 항상 노출합니다.</p>';
   }
 
@@ -1825,7 +1708,7 @@
     set('stat-my-quotes', store.quotes.length);
     set('stat-my-requests', store.requests.length);
     set('stat-my-evals', store.evalApps.length);
-    set('stat-credits', store.credits);
+    set('stat-bookmarks', (store.boardBookmarks || []).length + (store.bookmarks || []).length);
     const box = $('home-requests');
     if (!box) return;
     if (!store.requests.length) {
@@ -1852,7 +1735,7 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (name === 'match') { renderSpecialtyChips(); renderMakers(); renderActiveRequest(); renderSponsored(); }
     if (name === 'about') renderRadar();
-    if (name === 'biz') { renderBiz(); renderRewardList(); renderLedger(); renderInquiryList(); renderRevenueAxes(); renderAdInventory(); }
+    if (name === 'biz') { renderBiz(); renderInquiryList(); renderRevenueAxes(); renderAdInventory(); }
     if (name === 'home') updateHomeStats();
     if (name === 'quote') renderQuote();
     if (name === 'board') renderBoard();
@@ -1875,7 +1758,7 @@
     quote: ['▦', '견적·RFP', '60초 표준 견적 + RFP 3부 자동 생성'],
     match: ['◎', '매칭·채팅', '제작사 카드 · 스폰서드 슬롯 · 1:1 견적 채팅'],
     evaluator: ['✓', '평가위원', '원클릭 신청·증빙 묶음·신청서 4종 자동 생성'],
-    biz: ['₩', '수익·광고', '유료화 3축 · 광고 수입 구좌 · 입점 문의 · 손익 시뮬레이터'],
+    biz: ['₩', '수익 모델', 'B2B 2트랙 · 스폰서 구좌 · 전문가 연결 · 손익 시뮬레이터'],
     about: ['!', '검증·안내', '냉정한 검증·한계·출처·입찰 레이더']
   };
 
@@ -2305,13 +2188,13 @@
     const el = $('home-sponsor');
     if (el) {
       el.innerHTML = '<span class="sc-label">AD · 스폰서 구좌</span>' +
-        '<span class="sc-text"><b>히어로 스폰서 구좌</b> — 장비·렌탈·AI 툴 광고주용. 월 50만~200만 원.</span>' +
+        '<span class="sc-text"><b>히어로 스폰서 구좌</b> — 장비·렌탈·대관·AI 툴 업체 고정 배너. 월 20만~50만 원 문의형.</span>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="히어로/공고판 네이티브 스폰서 카드">구좌 문의</button>';
     }
     const b = $('board-sponsor');
     if (b) {
       b.innerHTML = '<div class="sponsor-cta" style="margin-top:0"><span class="sc-label">AD · 스폰서드</span>' +
-        '<div class="sc-text"><b>공고판 스폰서 카드</b> — 월 100만 원~</div>' +
+        '<div class="sc-text"><b>공고판 스폰서 카드</b> — 월 20만~50만 원 문의형</div>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="히어로/공고판 네이티브 스폰서 카드">구좌 문의</button></div>';
     }
   }
@@ -2379,14 +2262,14 @@
         '<div class="field"><label for="nf-budget">사업예산 (만원)</label><input type="number" id="nf-budget" min="0" step="100" value="8000"></div>' +
       '</div>' +
       '<div class="field"><label for="nf-desc">상세 안내</label><textarea id="nf-desc" rows="3" placeholder="평가 대상·자격 요건·제출 방법 등을 적어 주세요."></textarea></div>' +
-      '<div class="field"><label>노출 상품 (선택 · 데모, 실제 결제 없음)</label><div class="radio-cards">' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="free" checked><span>기본 공고 등록 <small class="muted">— 1단계 초기 유입기 무료</small></span><b>0원</b></label>' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="badge"><span>긴급 배지 <small class="muted">— 카드 상단 긴급 표시</small></span><b>19만원</b></label>' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="match"><span>맞춤 위원 추천 배지 <small class="muted">— 분야 일치 위원에게 우선 노출</small></span><b>19만원</b></label>' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="pinned"><span>상단 고정 노출 <small class="muted">— 목록 최상단 고정</small></span><b>29만원</b></label>' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="banner"><span>상단 고정 + 메인 배너 <small class="muted">— 홈·공고판 상단</small></span><b>49만원</b></label>' +
+      '<div class="field"><label>노출 옵션 (선택 · 전면 무료)</label><div class="radio-cards">' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="free" checked><span>기본 공고 등록</span><b>무료</b></label>' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="badge"><span>긴급 배지 <small class="muted">— 카드 상단 긴급 표시</small></span><b>무료</b></label>' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="match"><span>맞춤 위원 추천 배지 <small class="muted">— 분야 일치 위원에게 우선 노출</small></span><b>무료</b></label>' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="pinned"><span>상단 고정 노출 <small class="muted">— 목록 최상단 고정</small></span><b>무료</b></label>' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="banner"><span>상단 고정 + 메인 배너 <small class="muted">— 홈·공고판 상단</small></span><b>무료</b></label>' +
       '</div></div>' +
-      '<p class="hint">요금 로드맵: 1단계 초기 유입기 — 기본 등록 무료(+유료 옵션 19만원~) / 2단계 전환기 — 월 2건 무료, 3건째부터 건당 9.9만원 + 자격·증빙 자동 검증 리포트 19만원 / 3단계 정착기 — 지자체·공공기관 연간 통합 공고 라이선스 연 120만~360만원.</p>' +
+      '<p class="hint">기본 플랫폼 이용은 전면 무료라 모든 노출 옵션도 무료입니다.</p>' +
       '<div class="form-actions"><button type="button" class="btn btn-primary" id="nf-submit">공고 게시하기</button>' +
       '<button type="button" class="btn btn-ghost" id="nf-cancel">취소</button></div>' +
       '<p class="hint">게시한 공고는 이 브라우저(localStorage)에 저장되며, 공고 카드의 ‘바로 신청하기’로 평가위원 신청까지 이어집니다.</p>' +
@@ -2434,7 +2317,7 @@
       renderBoardCatChips(); renderBoardFieldChips();
       renderBoard();
       setTab('board');
-      const planMsg = plan === 'free' ? '' : ' · 노출 상품: ' + (plan === 'badge' ? '긴급 배지 19만원' : plan === 'match' ? '맞춤 위원 추천 배지 19만원' : plan === 'pinned' ? '상단 고정 29만원' : '상단 고정+메인 배너 49만원') + ' (데모)';
+      const planMsg = plan === 'free' ? '' : ' · 노출 옵션: ' + (plan === 'badge' ? '긴급 배지' : plan === 'match' ? '맞춤 위원 추천 배지' : plan === 'pinned' ? '상단 고정' : '상단 고정+메인 배너');
       toast('공고를 게시했습니다' + planMsg);
     });
   }
@@ -2602,7 +2485,6 @@
     }
     populateApplyProfile();
     renderEvidence();
-    renderApplyPricing();
     currentApplyDoc = null;
     renderApplyPreview();
     const st = $('apply-status');
@@ -2696,10 +2578,10 @@
 
   /* ---------- 광고·제휴 입점 문의 ---------- */
   function inquiryProductList() {
-    return ['히어로/공고판 네이티브 스폰서 카드', '카테고리 독점 배너', '뉴스레터 스폰서십', '공고 상단·긴급 노출', '제작사 Pro 인증 (월 9.9만~)', '제작사 Pro · 72시간 제안서 진단 (29만)', '평가위원 다기관 양식 자동화 패스 (연 4.9만)', '기타 제휴'];
+    return ['직접 B2B 스폰서 구좌 (월 20만~50만)', '히어로/공고판 네이티브 스폰서 카드', '카테고리 독점 배너', '뉴스레터 스폰서십', '전문가 연결·리드젠 (AX 강연·컨설팅)', 'AI+인간 하이브리드 검증 리뷰', '기타 제휴'];
   }
   function openInquirySheet(presetProduct) {
-    const cats = ['장비·하드웨어 (LED·디스플레이·음향·조명·서버)', '공간·렌탈·운송 (전시장 대관·렌탈·전시운송)', 'AI·클라우드 툴', '기타'];
+    const cats = ['장비·하드웨어 (LED·디스플레이·음향·조명·서버)', '공간·렌탈·대관·운송 (전시장·렌탈·운송)', 'AI·클라우드 툴', '전문가·강연·컨설팅', '기타'];
     const products = inquiryProductList();
     const prodOptions = products.map((x) => '<option value="' + esc(x) + '"' + (x === presetProduct ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
     const html = '<form id="inq-form" onsubmit="return false;">' +
@@ -2713,7 +2595,7 @@
         '<div class="field"><label for="inq-product">관심 상품·구좌</label><select id="inq-product">' + prodOptions + '</select></div>' +
       '</div>' +
       '<div class="field"><label for="inq-budget">월 예산</label><select id="inq-budget">' +
-        '<option value="미정 · 협의">미정 · 협의</option><option value="50만원 미만">50만원 미만</option><option value="50만~100만원">50만~100만원</option><option value="100만~200만원">100만~200만원</option><option value="200만원 이상">200만원 이상</option></select></div>' +
+        '<option value="미정 · 협의">미정 · 협의</option><option value="월 20만~50만원">월 20만~50만원</option><option value="월 50만~100만원">월 50만~100만원</option><option value="100만원 이상">100만원 이상</option></select></div>' +
       '<div class="field"><label for="inq-msg">문의 내용</label><textarea id="inq-msg" rows="3" placeholder="노출 희망 기간, 타깃, 캠페인 목표 등을 자유롭게 적어 주세요."></textarea></div>' +
       '<div class="form-actions"><button type="button" class="btn btn-primary" id="inq-submit">문의 접수하기</button>' +
       '<button type="button" class="btn btn-ghost" id="inq-cancel">닫기</button></div>' +
@@ -2764,31 +2646,24 @@
     ).join('');
   }
 
-  /* ---------- 수익·광고: 유료화 3축 & 광고 수주 구좌 ---------- */
+  /* ---------- 수익 모델: B2B 2트랙 (스폰서 구좌 · 전문가 연결 리드젠) ---------- */
   function renderRevenueAxes() {
     const box = $('revenue-axes');
     if (!box) return;
     const axes = [
       {
-        kicker: 'AXIS 01 · 발주기관', hl: false, title: '공고 상단 · 긴급 노출',
-        price: '19만~49만원 <small>/ 건</small>',
-        list: [['긴급 배지 (D-day 강조)', '19만원'], ['상단 고정 노출', '29만원'], ['상단 고정 + 메인 배너', '49만원']],
-        desc: '마감 임박 공고를 공고판 최상단·홈 배너에 노출',
-        product: '공고 상단·긴급 노출', cta: '노출 상품 문의'
+        kicker: 'TRACK 01 · 직접 B2B', hl: true, title: '직접 B2B 스폰서 구좌',
+        price: '월 20만~50만원 <small>/ 문의형</small>',
+        list: [['장비·렌탈·대관·AI 툴 업체 고정 배너', '월 20만~50만원'], ['히어로·공고판·뉴스레터 지면', '문의'], ['기간·지면 맞춤', '문의']],
+        desc: '장비·렌탈·대관·AI 툴 업체의 고정 배너. 월 20만~50만 원 문의형.',
+        product: '직접 B2B 스폰서 구좌', cta: '구좌 문의'
       },
       {
-        kicker: 'AXIS 02 · 제작사', hl: true, title: 'Pro 인증 · 우선 매칭 · 제안서 진단',
-        price: '9.9만~29만원 <small>/ 월 · 진단 29만</small>',
-        list: [['Pro 인증 배지', '9.9만원/월'], ['우선 매칭 노출', '19.9만원/월'], ['Pro+ (노출·진단 포함)', '29만원/월'], ['72시간 제안서 진단', '29만원/건']],
-        desc: 'Pro 배지·우선 매칭 노출 + 72시간 제안서 진단',
-        product: '제작사 Pro 인증 (월 9.9만~)', cta: 'Pro 도입 문의'
-      },
-      {
-        kicker: 'AXIS 03 · 평가위원', hl: false, title: '신청서·증빙 자동화 3트랙',
-        price: '3,900원~79,000원 <small>/ 건 · 연</small>',
-        list: [['건당 패키지 (프로필 무료)', '3,900원'], ['10회권', '29,000원'], ['연간 시즌 패스', '49,000원/년'], ['Pro 패스 (AI 다듬기·우선 알림)', '79,000원/년']],
-        desc: '공고별 신청서+증빙 PDF 생성 건당 · 연간 패스',
-        product: '평가위원 신청서·증빙 자동화 패스', cta: '요금제 문의'
+        kicker: 'TRACK 02 · 전문가 연결', hl: false, title: '전문가 연결 · 리드젠',
+        price: '건당 4.9만~9.9만원 <small>/ 문의형</small>',
+        list: [['AX 강연·컨설팅 연결', '건당 4.9만~9.9만원'], ['AI+인간 하이브리드 검증 리뷰', '건당 4.9만~9.9만원'], ['성사 시 건당 과금', '문의형']],
+        desc: 'AX 강연·컨설팅과 AI+인간 하이브리드 검증 리뷰를 전문가에게 연결합니다. 건당 4.9만~9.9만 원 문의형.',
+        product: '전문가 연결·리드젠 (AX 강연·컨설팅·검증 리뷰)', cta: '연결 문의'
       }
     ];
     box.innerHTML = axes.map((a) =>
@@ -2798,7 +2673,7 @@
       '<div class="axis-price">' + a.price + '</div>' +
       '<ul class="axis-list">' + a.list.map((it) => '<li>' + esc(it[0]) + ' <span>' + esc(it[1]) + '</span></li>').join('') + '</ul>' +
       '<p class="hint" style="margin:2px 0 10px' + (a.hl ? ';color:rgba(255,255,255,.66)' : '') + '">' + esc(a.desc) + '</p>' +
-      '<button type="button" class="btn ' + (a.hl ? 'btn-ghost' : 'btn-ghost') + ' btn-sm" data-inquiry-open="1" data-inquiry-product="' + esc(a.product) + '">' + esc(a.cta) + '</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="' + esc(a.product) + '">' + esc(a.cta) + '</button>' +
       '</div>'
     ).join('');
   }
@@ -2806,15 +2681,12 @@
     const box = $('ad-inventory');
     if (!box) return;
     const groups = [
-      { cat: 'ADVERTISER 01 · 장비사', title: 'LED·디스플레이·음향·조명·서버 장비사',
-        desc: '견적 단계에서 장비를 검토하는 발주처·제작사에게 노출',
+      { cat: 'SPONSOR 01 · 장비·렌탈·대관', title: '장비·디스플레이·음향·조명 · 렌탈·대관·운송',
+        desc: '발주처·제작사가 견적·현장 단계에서 바로 보는 고정 배너.',
         product: '히어로/공고판 네이티브 스폰서 카드' },
-      { cat: 'ADVERTISER 02 · 공간·렌탈·운송', title: '렌탈·전시운송·전시장 대관사',
-        desc: '전시·팝업·행사 발주가 몰리는 구간에 노출',
-        product: '카테고리 독점 배너' },
-      { cat: 'ADVERTISER 03 · AI·클라우드', title: 'AI 콘텐츠·클라우드·SaaS 툴',
-        desc: 'RFP·제안서·콘텐츠 도구를 쓰는 실무자에게 노출',
-        product: '뉴스레터 스폰서십' }
+      { cat: 'SPONSOR 02 · AI·툴', title: 'AI 콘텐츠·클라우드·SaaS 툴',
+        desc: 'RFP·제안서·콘텐츠 제작 도구를 쓰는 실무자에게 노출.',
+        product: '카테고리 독점 배너' }
     ];
     box.innerHTML = groups.map((g) =>
       '<div class="advertiser-card">' +
@@ -2822,11 +2694,10 @@
       '<h4>' + esc(g.title) + '</h4>' +
       '<p>' + esc(g.desc) + '</p>' +
       '<ul class="axis-list">' +
-        '<li>히어로/공고판 네이티브 스폰서 카드 <span>월 100만</span></li>' +
-        '<li>카테고리 독점 배너 <span>월 150~200만</span></li>' +
-        '<li>뉴스레터 스폰서십 <span>월 50만</span></li>' +
+        '<li>히어로·공고판 고정 배너 <span>월 20만~50만원</span></li>' +
+        '<li>카테고리 독점·뉴스레터 <span>월 20만~50만원</span></li>' +
       '</ul>' +
-      '<div class="adv-price">월 50만 ~ 200만원</div>' +
+      '<div class="adv-price">월 20만~50만원 · 문의형</div>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="' + esc(g.product) + '">구좌 문의</button>' +
       '</div>'
     ).join('');
@@ -2876,7 +2747,6 @@
       note: '연 79,000원 — 활동량 많은 전문가용', cta: 'Pro 패스 선택 (데모)', product: '평가위원 Pro 패스 79,000원'
     }
   ];
-  function evalPlanById(id) { return EVAL_PLANS.find((p) => p.id === id) || EVAL_PLANS[0]; }
 
   function renderNoticeRoadmap() {
     const box = $('notice-roadmap');
@@ -2906,32 +2776,6 @@
       '</div>'
     ).join('');
   }
-  function renderApplyPricing() {
-    const box = $('apply-pricing');
-    if (!box) return;
-    const cur = store.applyPlan || 'single';
-    box.innerHTML = EVAL_PLANS.map((p) =>
-      '<button type="button" class="plan-card plan-pick' + (p.id === cur ? ' hl selected' : '') + '" data-plan-pick="' + p.id + '" aria-pressed="' + (p.id === cur) + '">' +
-      '<span class="plan-name">' + esc(p.name) + (p.id === cur ? ' · 선택됨' : '') + '</span>' +
-      '<div class="plan-price">' + esc(p.price) + ' <small>' + esc(p.unit) + '</small></div>' +
-      '<ul class="axis-list">' + p.list.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
-      '<p class="plan-note">' + esc(p.note) + '</p>' +
-      '</button>'
-    ).join('');
-    const st = $('apply-plan-status');
-    if (st) {
-      const p = evalPlanById(cur);
-      st.innerHTML = '선택한 요금제: <b>' + esc(p.name) + ' · ' + esc(p.price) + ' ' + esc(p.unit) + '</b> — 프로필 입력은 무료, 공고별 맞춤 신청서+증빙 일괄 PDF 생성 시 적용됩니다. (데모 — 실제 결제 없음)' +
-        (cur === 'single' ? ' <span class="muted">10회권 29,000원 옵션도 있습니다.</span>' : '');
-    }
-  }
-  function selectEvalPlan(id) {
-    store.applyPlan = evalPlanById(id).id;
-    saveStore();
-    renderApplyPricing();
-    toast(evalPlanById(id).name + ' 요금제를 선택했습니다. (데모)');
-  }
-
   /* ---------- 인쇄 전용 (window.print) ---------- */
   function printDoc(title, text, meta) {
     const area = $('print-area');
@@ -3110,7 +2954,6 @@
      11) 초기화 & 이벤트 연결
      ========================================================= */
   function init() {
-    ensureWelcomeLedger();
     mountAiSubChecks();
     populateSelect('q-region', REGIONS);
     renderRegionOptions();
@@ -3190,7 +3033,7 @@
     $('btn-eval-print').addEventListener('click', () => printDoc('제안서 평가위원 신청서 4종', buildFullEvalText(), '루멘매치 LumenMatch v2.2 · ' + nowLabel()));
 
     // 수익·보상
-    ['bz-rfp-cnt', 'bz-rfp-price', 'bz-eval-cnt', 'bz-eval-price', 'bz-ad-slots', 'bz-ad-price', 'bz-credit-packs', 'bz-credit-price', 'bz-fixed', 'bz-reward-rate'].forEach((id) => {
+    ['bz-ad-slots', 'bz-ad-price', 'bz-lead-cnt', 'bz-lead-price', 'bz-fixed'].forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener('input', () => { store.scenario = null; renderBiz(); });
     });
@@ -3217,8 +3060,6 @@
       if (inq) { openInquirySheet(inq.dataset.inquiryProduct || ''); return; }
       const fl = e.target.closest('[data-field-link]');
       if (fl) { boardField = fl.dataset.fieldLink; boardDeadline = 'open'; const dl = $('board-deadline'); if (dl) dl.value = 'open'; renderBoardFieldChips(); renderBoard(); setTab('board'); return; }
-      const pl = e.target.closest('[data-plan-pick]');
-      if (pl) { selectEvalPlan(pl.dataset.planPick); return; }
     });
     const actRfp = $('act-rfp');
     if (actRfp) actRfp.addEventListener('click', gotoRfpStudio);
@@ -3253,10 +3094,7 @@
     renderEvalOutput();
     renderEvalHistory();
     updateEvalUI();
-    renderRewardList();
     renderAdSlots();
-    renderLedger();
-    updateCreditsUI();
     if (store.rfpDraft) { renderRfpOutput(); updateRfpExportUI(); }
     renderClientUI();
     /* v2.0·v2.1 모듈 */

@@ -670,6 +670,13 @@ details.disclaimer[open] summary { margin-bottom: 6px; }
 
 /* ---------- Biz model: axes / roadmap / pricing / advertisers ---------- */
 .axes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.axes-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.free-strip { display: flex; align-items: center; gap: 12px; padding: 16px 20px; margin-bottom: 14px; }
+.free-strip-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.free-strip-text strong { font-size: 15px; font-weight: 700; letter-spacing: -0.03em; }
+.free-strip-text span { font-size: 12.5px; color: var(--muted); }
+#tab-biz > .card, #tab-biz > section.card, #tab-biz > .quote-layout { margin-bottom: 14px; }
+#tab-biz > .accordion { margin-top: 4px; }
 .axis-card { border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: var(--surface); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .axis-card.hl { background: linear-gradient(170deg, #121c36, #0b1220); color: #fff; border-color: transparent; }
 .axis-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted-2); }
@@ -689,6 +696,7 @@ details.disclaimer[open] summary { margin-bottom: 6px; }
 .axis-card.hl .btn-ghost { background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.2); }
 
 .advertiser-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.advertiser-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .advertiser-card { border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .advertiser-card .adv-cat { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted-2); }
 .advertiser-card h4 { font-size: 15px; font-weight: 700; }
@@ -791,7 +799,7 @@ details.disclaimer[open] summary { margin-bottom: 6px; }
   .hero { grid-template-columns: 1fr; gap: 24px; }
   .hero-visual { justify-content: flex-start; }
   .client-profile { max-width: 620px; }
-  .axes-grid, .advertiser-row { grid-template-columns: 1fr; }
+  .axes-grid, .axes-grid.two, .advertiser-row, .advertiser-row.two { grid-template-columns: 1fr; }
   .maker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .roadmap-grid, .pricing-grid { grid-template-columns: 1fr; }
   .proposal-grid { grid-template-columns: 1fr; }
