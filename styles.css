@@ -66,7 +66,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-body.chat-open, body.sheet-open, body.apply-open { overflow: hidden; }
+body.chat-open, body.sheet-open, body.apply-open, body.auth-open { overflow: hidden; }
 img { max-width: 100%; height: auto; }
 button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -125,13 +125,15 @@ p { margin: 0; }
   border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 5px 10px; color: var(--muted);
   background: var(--surface);
 }
-.free-badge {
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  font-size: 12px; font-weight: 700; color: var(--primary-600);
-  background: var(--primary-50); border-radius: var(--radius-pill); padding: 5px 11px;
+.auth-btn {
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  min-height: 36px; padding: 6px 14px; border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.free-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
-.free-badge.lg { font-size: 13px; padding: 7px 13px; }
+.auth-btn:hover { background: var(--primary-50); border-color: var(--primary); color: var(--primary-600); }
+.auth-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .install-pill {
   background: var(--primary); color: #fff; border: 0; border-radius: var(--radius-pill);
   padding: 8px 14px; font-size: 12.5px; font-weight: 700; min-height: 36px;
@@ -778,6 +780,38 @@ details.disclaimer[open] summary { margin-bottom: 6px; }
 .radio-card b { white-space: nowrap; }
 .radio-card:has(input:checked) { border-color: var(--primary); background: var(--primary-50); }
 
+/* ---------- 로그인 · 간편가입 모달 (Supabase Auth 연동 준비) ---------- */
+.auth-hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); line-height: 1.55; }
+.auth-hint .link-btn { font-size: 12px; }
+.auth-backdrop { position: fixed; inset: 0; z-index: 95; background: rgba(11, 18, 32, 0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.2s; }
+.auth-backdrop.show { opacity: 1; }
+.auth-modal { position: fixed; left: 50%; top: 50%; z-index: 96; width: min(400px, calc(100% - 28px)); max-height: calc(100vh - 40px); overflow-y: auto; transform: translate(-50%, -46%); background: var(--surface); border-radius: 24px; padding: 26px 24px 22px; box-shadow: var(--shadow); opacity: 0; transition: opacity 0.2s, transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.auth-modal.open { opacity: 1; transform: translate(-50%, -50%); }
+.auth-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); font-size: 13px; }
+.auth-head .eyebrow { margin-bottom: 6px; }
+.auth-head h3 { font-size: 21px; font-weight: 800; letter-spacing: -0.04em; margin: 0 0 8px; padding-right: 30px; }
+.auth-sub { font-size: 13.5px; color: var(--ink-3); line-height: 1.55; margin: 0; }
+.auth-providers { display: grid; gap: 10px; margin-top: 18px; }
+.auth-provider { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 48px; padding: 11px 16px; border-radius: 14px; font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; transition: transform 0.12s ease, filter 0.15s, background 0.15s; }
+.auth-provider:active { transform: scale(0.985); }
+.auth-provider:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.auth-provider.kakao { background: #FEE500; color: #191919; border: 1px solid #FEE500; }
+.auth-provider.kakao:hover { filter: brightness(0.97); }
+.auth-provider.google { background: #ffffff; color: #1f2937; border: 1px solid var(--line-strong); }
+.auth-provider.google:hover { background: var(--surface-2); }
+.auth-ico { width: 19px; height: 19px; flex-shrink: 0; display: block; }
+.auth-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: var(--muted-2); font-size: 11.5px; font-weight: 700; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth-magic { border: 1px dashed var(--line-strong); border-radius: 14px; padding: 12px 14px; background: var(--surface-2); }
+.auth-magic-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.auth-magic-label { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.auth-magic-note { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.auth-status { margin: 12px 0 0; font-size: 12.5px; font-weight: 600; color: var(--primary-600); line-height: 1.5; }
+.auth-status:empty { display: none; }
+.auth-status:not(:empty) { background: var(--primary-50); border-radius: 12px; padding: 10px 12px; }
+.auth-note { margin: 12px 0 0; font-size: 12px; font-weight: 600; color: var(--ink-3); line-height: 1.55; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.auth-guest { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+
 /* ---------- Toast ---------- */
 .toast { position: fixed; left: 50%; bottom: calc(28px + var(--safe-b)); transform: translate(-50%, 16px); background: var(--ink); color: #fff; border-radius: var(--radius-pill); padding: 11px 18px; font-size: 13px; font-weight: 600; z-index: 120; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: calc(100% - 32px); text-align: center; box-shadow: var(--shadow); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -848,7 +882,8 @@ details.disclaimer[open] summary { margin-bottom: 6px; }
   body { font-size: 14.5px; }
   .wrap { width: calc(100% - 32px); }
   .header-actions { gap: 6px; }
-  .header-actions .free-badge { display: none; }
+  .auth-btn { min-height: 34px; padding: 5px 11px; font-size: 12px; }
+  .auth-modal { padding: 24px 18px 20px; border-radius: 22px; }
   .clientbar-label { display: none; }
   .domain-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .domain-tile { padding: 13px; }

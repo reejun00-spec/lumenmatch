@@ -745,7 +745,7 @@
   function rfpWatermarkLine(exported) {
     return exported
       ? '[정식 결재용 패키지 · 루멘매치 LumenMatch ' + (store.rfpDraft && store.rfpDraft.exportedTs ? store.rfpDraft.exportedTs : nowLabel()) + ']'
-      : '[초안 · 워터마크 — 정식 결재용 패키지 내보내기(무료)]';
+      : '[초안 · 워터마크 — 정식 결재용 패키지 내보내기]';
   }
   function currentRfpText(exported) {
     const d = store.rfpDraft;
@@ -765,7 +765,7 @@
     const body = d.docs[currentRfpDoc] || '';
     out.innerHTML = (exported
       ? '<span class="doc-official">정식 결재용 패키지 · ' + esc(d.exportedTs || '') + '</span>'
-      : '<span class="doc-watermark">초안 · 워터마크 — 정식 결재용 패키지 내보내기(무료)</span>') +
+      : '<span class="doc-watermark">초안 · 워터마크 — 정식 결재용 패키지 내보내기</span>') +
       '<div class="doc-text" id="rfp-doc-text">' + esc(body) + '</div>';
   }
   function updateRfpExportUI() {
@@ -794,7 +794,7 @@
     });
     renderRfpOutput();
     updateRfpExportUI();
-    setRfpStatus('초안 3부가 생성되었습니다. 정식 결재용 패키지도 무료입니다.', 'ok');
+    setRfpStatus('초안 3부가 생성되었습니다. 정식 결재용 패키지로 내보낼 수 있습니다.', 'ok');
     toast('RFP 3부 초안을 생성했습니다.');
     return store.rfpDraft;
   }
@@ -811,8 +811,8 @@
     saveStore();
     renderRfpOutput();
     updateRfpExportUI();
-    setRfpStatus('정식 결재용 패키지가 적용되었습니다. 워터마크가 제거된 3부 통합본입니다. (무료)', 'ok');
-    toast('RFP 정식 패키지 적용 완료 · 무료');
+    setRfpStatus('정식 결재용 패키지가 적용되었습니다. 워터마크가 제거된 3부 통합본입니다.', 'ok');
+    toast('RFP 정식 패키지 적용 완료');
   }
   function buildFullRfpText() {
     const d = store.rfpDraft;
@@ -1131,7 +1131,7 @@
       return '표준 제작 기간은 약 ' + q.weeks + '주 기준이고, 긴급 일정(표준의 80% 이내)도 협의 가능합니다. 다음 주 착수도 가능하며, 계약 후 5영업일 내 킥오프를 진행합니다.';
     }
     if (/답사|현장|실측|방문/.test(t)) {
-      return '네, 설치 지역 기준으로 현장 실측 답사를 무료로 진행합니다. 희망하시는 날짜 2~3개를 알려주시면 답사 일정을 조율해 드릴게요.';
+      return '네, 설치 지역 기준으로 현장 실측 답사를 진행합니다. 희망하시는 날짜 2~3개를 알려주시면 답사 일정을 조율해 드릴게요.';
     }
     if (/포트폴리오|사례|보여|레퍼런스|자료/.test(t)) {
       return '유사 실감미디어 사례 3건과 포트폴리오 PDF를 보내드릴게요. 공개 가능한 범위에서 기관명·규모·역할을 정리해 첨부하겠습니다.';
@@ -1286,7 +1286,7 @@
     box.querySelectorAll('[data-bookmark]').forEach((btn) => btn.addEventListener('click', () => {
       const id = btn.dataset.bookmark;
       if (store.bookmarks.includes(id)) { store.bookmarks = store.bookmarks.filter((x) => x !== id); toast('관심 공고에서 해제했습니다.'); }
-      else { store.bookmarks.push(id); toast('관심 공고에 등록했습니다.'); }
+      else { store.bookmarks.push(id); toast('관심 공고에 등록했습니다. 로그인하면 계정에 저장됩니다.'); }
       saveStore(); renderRadar(); updateHomeStats();
     }));
   }
@@ -1491,7 +1491,7 @@
   function evalWatermarkLine(exported, exportedTs) {
     return exported
       ? '[정식 양식 · 루멘매치 LumenMatch ' + (exportedTs || '') + ']'
-      : '[초안 · 워터마크 — 정식 양식 내보내기(무료)]';
+      : '[초안 · 워터마크 — 정식 양식 내보내기]';
   }
   function currentEvalText(exported) {
     const app = currentEvalApp();
@@ -1509,12 +1509,10 @@
     const exported = !!app.exported;
     out.innerHTML = (exported
       ? '<span class="doc-official">정식 양식 · ' + esc(app.exportedTs || '') + '</span>'
-      : '<span class="doc-watermark">초안 · 워터마크 — 정식 양식 내보내기(무료)</span>') +
+      : '<span class="doc-watermark">초안 · 워터마크 — 정식 양식 내보내기</span>') +
       '<div class="doc-text" id="eval-doc-text">' + esc(app.docs[currentEvalDoc] || '') + '</div>';
   }
   function updateEvalUI() {
-    const free = $('eval-free-badge');
-    if (free) free.textContent = '전면 무료';
     const app = currentEvalApp();
     const btn = $('btn-eval-print');
     if (btn) btn.hidden = !(app && app.exported);
@@ -1575,7 +1573,7 @@
     renderEvalHistory();
     updateEvalUI();
     updateHomeStats();
-    setEvalStatus('신청서 4종 초안을 생성했습니다. 정식 양식 내보내기도 무료입니다.', 'ok');
+    setEvalStatus('신청서 4종 초안을 생성했습니다. 정식 양식으로 내보낼 수 있습니다.', 'ok');
     toast('평가위원 신청서 4종 초안을 생성했습니다.');
     return app;
   }
@@ -1593,8 +1591,8 @@
     renderEvalOutput();
     renderEvalHistory();
     updateEvalUI();
-    setEvalStatus('정식 양식이 적용되었습니다. 워터마크가 제거된 4종 양식입니다. (무료)', 'ok');
-    toast('평가위원 정식 양식 적용 완료 · 무료');
+    setEvalStatus('정식 양식이 적용되었습니다. 워터마크가 제거된 4종 양식입니다.', 'ok');
+    toast('평가위원 정식 양식 적용 완료');
   }
   function buildFullEvalText() {
     const app = currentEvalApp();
@@ -2228,7 +2226,7 @@
   }
   function toggleBoardBookmark(id) {
     if (store.boardBookmarks.includes(id)) { store.boardBookmarks = store.boardBookmarks.filter((x) => x !== id); toast('관심 공고에서 해제했습니다.'); }
-    else { store.boardBookmarks.push(id); toast('관심 공고에 등록했습니다.'); }
+    else { store.boardBookmarks.push(id); toast('관심 공고에 등록했습니다. 로그인하면 계정에 저장됩니다.'); }
     saveStore(); renderBoard();
   }
   function openNoticeForm() {
@@ -2236,6 +2234,7 @@
     const fieldOptions = FIELDS8.map((f) => '<option value="' + esc(f.name) + '">' + esc(f.name) + '</option>').join('');
     const subOptions = AI_SUBFIELDS.map((s) => '<option value="' + esc(s) + '"></option>').join('');
     const html = '<form id="notice-form" onsubmit="return false;">' +
+      '<p class="auth-hint">로그인하면 내 공고 등록 이력과 관심 공고를 계정에 저장할 수 있어요. 지금은 이 브라우저에 임시 저장됩니다. <button type="button" class="link-btn" data-auth-open>로그인</button></p>' +
       '<div class="form-grid-2">' +
         '<div class="field"><label for="nf-org">발주기관명 *</label><input type="text" id="nf-org" placeholder="예: ○○시청 문화관광과"></div>' +
         '<div class="field"><label for="nf-orgtype">기관 유형</label><select id="nf-orgtype">' +
@@ -2262,14 +2261,14 @@
         '<div class="field"><label for="nf-budget">사업예산 (만원)</label><input type="number" id="nf-budget" min="0" step="100" value="8000"></div>' +
       '</div>' +
       '<div class="field"><label for="nf-desc">상세 안내</label><textarea id="nf-desc" rows="3" placeholder="평가 대상·자격 요건·제출 방법 등을 적어 주세요."></textarea></div>' +
-      '<div class="field"><label>노출 옵션 (선택 · 전면 무료)</label><div class="radio-cards">' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="free" checked><span>기본 공고 등록</span><b>무료</b></label>' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="badge"><span>긴급 배지 <small class="muted">— 카드 상단 긴급 표시</small></span><b>무료</b></label>' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="match"><span>맞춤 위원 추천 배지 <small class="muted">— 분야 일치 위원에게 우선 노출</small></span><b>무료</b></label>' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="pinned"><span>상단 고정 노출 <small class="muted">— 목록 최상단 고정</small></span><b>무료</b></label>' +
-        '<label class="radio-card"><input type="radio" name="nf-plan" value="banner"><span>상단 고정 + 메인 배너 <small class="muted">— 홈·공고판 상단</small></span><b>무료</b></label>' +
+      '<div class="field"><label>노출 옵션 (선택)</label><div class="radio-cards">' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="free" checked><span>기본 공고 등록</span><b>기본 노출</b></label>' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="badge"><span>긴급 배지 <small class="muted">— 카드 상단 긴급 표시</small></span><b>긴급 표시</b></label>' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="match"><span>맞춤 위원 추천 배지 <small class="muted">— 분야 일치 위원에게 우선 노출</small></span><b>추천 노출</b></label>' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="pinned"><span>상단 고정 노출 <small class="muted">— 목록 최상단 고정</small></span><b>상단 고정</b></label>' +
+        '<label class="radio-card"><input type="radio" name="nf-plan" value="banner"><span>상단 고정 + 메인 배너 <small class="muted">— 홈·공고판 상단</small></span><b>배너 노출</b></label>' +
       '</div></div>' +
-      '<p class="hint">기본 플랫폼 이용은 전면 무료라 모든 노출 옵션도 무료입니다.</p>' +
+      '<p class="hint">노출 옵션은 공고 카드의 강조 방식과 위치만 변경합니다. 현재 모든 옵션을 선택할 수 있습니다.</p>' +
       '<div class="form-actions"><button type="button" class="btn btn-primary" id="nf-submit">공고 게시하기</button>' +
       '<button type="button" class="btn btn-ghost" id="nf-cancel">취소</button></div>' +
       '<p class="hint">게시한 공고는 이 브라우저(localStorage)에 저장되며, 공고 카드의 ‘바로 신청하기’로 평가위원 신청까지 이어집니다.</p>' +
@@ -2951,6 +2950,116 @@
   }
 
   /* =========================================================
+     10-C) 로그인 · 간편가입 모달 (Supabase Auth 연동 준비)
+     - 설정: window.LUMENMATCH_AUTH_CONFIG = { supabaseUrl, supabaseAnonKey }
+       (없으면 public-config.js의 window.LUMENMATCH_CONFIG 값을 함께 본다)
+     - 공개 인터페이스: window.LumenMatchAuth = { openModal, closeModal, signInWithOAuth, isConfigured, getConfig }
+     - 키가 없을 때는 로그인 완료를 흥내 내지 않고, 안내 문구만 정직하게 보여 준다.
+     ========================================================= */
+  const AUTH_PROVIDER_NAMES = { kakao: '카카오', google: 'Google' };
+  let authOpen = false;
+  let authLastFocus = null;
+  let authClient = null;
+
+  function authConfig() {
+    const a = (window.LUMENMATCH_AUTH_CONFIG || {});
+    const b = (window.LUMENMATCH_CONFIG || {});
+    return {
+      supabaseUrl: String(a.supabaseUrl || b.supabaseUrl || '').trim(),
+      supabaseAnonKey: String(a.supabaseAnonKey || b.supabaseAnonKey || '').trim()
+    };
+  }
+  function authConfigured() {
+    const c = authConfig();
+    return /^https?:\/\//i.test(c.supabaseUrl) && c.supabaseAnonKey.length >= 20;
+  }
+  function setAuthStatus(msg) {
+    const el = $('auth-status');
+    if (el) el.textContent = msg || '';
+  }
+  function authFocusables() {
+    const modal = $('auth-modal');
+    if (!modal) return [];
+    return Array.prototype.slice.call(modal.querySelectorAll('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+      .filter((el) => el.offsetParent !== null || el === document.activeElement);
+  }
+  function openAuthModal(opts) {
+    const modal = $('auth-modal');
+    const back = $('auth-backdrop');
+    if (!modal || !back) return false;
+    if (authOpen) return true;
+    authLastFocus = document.activeElement;
+    const configured = authConfigured();
+    modal.dataset.authConfigured = configured ? 'true' : 'false';
+    const note = $('auth-note');
+    if (note) note.hidden = configured;
+    setAuthStatus(opts && opts.message ? String(opts.message) : '');
+    back.hidden = false;
+    modal.hidden = false;
+    document.body.classList.add('auth-open');
+    requestAnimationFrame(() => { back.classList.add('show'); modal.classList.add('open'); });
+    authOpen = true;
+    setTimeout(() => {
+      const f = $('auth-kakao');
+      if (f) { try { f.focus({ preventScroll: true }); } catch (e) { /* noop */ } }
+    }, 140);
+    return true;
+  }
+  function closeAuthModal() {
+    if (!authOpen) return false;
+    const modal = $('auth-modal');
+    const back = $('auth-backdrop');
+    authOpen = false;
+    document.body.classList.remove('auth-open');
+    if (modal) modal.classList.remove('open');
+    if (back) back.classList.remove('show');
+    setTimeout(() => { if (!authOpen && modal && back) { modal.hidden = true; back.hidden = true; } }, 200);
+    if (authLastFocus && typeof authLastFocus.focus === 'function') {
+      try { authLastFocus.focus({ preventScroll: true }); } catch (e) { /* noop */ }
+    }
+    return true;
+  }
+  async function signInWithOAuth(provider) {
+    const p = String(provider || '').toLowerCase();
+    if (!AUTH_PROVIDER_NAMES[p]) {
+      setAuthStatus('카카오 또는 Google 중 하나를 선택해 주세요.');
+      return { ok: false, reason: 'unsupported_provider' };
+    }
+    if (!authConfigured()) {
+      setAuthStatus('실제 간편로그인은 Supabase·카카오/구글 키 연결 후 활성화됩니다. 현재는 브라우저 임시 저장으로 바로 이용하실 수 있어요.');
+      return { ok: false, reason: 'not_configured', provider: p };
+    }
+    const sb = window.supabase;
+    if (!sb || typeof sb.createClient !== 'function') {
+      setAuthStatus('Supabase SDK가 아직 연결되지 않았습니다. 키 연결과 함께 간편로그인이 활성화됩니다.');
+      return { ok: false, reason: 'sdk_missing', provider: p };
+    }
+    try {
+      const c = authConfig();
+      if (!authClient) authClient = sb.createClient(c.supabaseUrl, c.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+      setAuthStatus(AUTH_PROVIDER_NAMES[p] + ' 로그인 화면으로 이동합니다…');
+      const res = await authClient.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname } });
+      if (res && res.error) {
+        setAuthStatus('간편로그인을 시작하지 못했습니다: ' + res.error.message);
+        return { ok: false, reason: 'sdk_error', provider: p, error: res.error.message };
+      }
+      return { ok: true, provider: p };
+    } catch (e) {
+      const msg = e && e.message ? e.message : String(e);
+      setAuthStatus('간편로그인을 시작하지 못했습니다: ' + msg);
+      return { ok: false, reason: 'exception', provider: p, error: msg };
+    }
+  }
+  if (!window.LUMENMATCH_AUTH_CONFIG) window.LUMENMATCH_AUTH_CONFIG = { supabaseUrl: '', supabaseAnonKey: '' };
+  window.LumenMatchAuth = {
+    openModal: openAuthModal,
+    closeModal: closeAuthModal,
+    signInWithOAuth,
+    isConfigured: authConfigured,
+    getConfig: authConfig
+  };
+
+  /* =========================================================
      11) 초기화 & 이벤트 연결
      ========================================================= */
   function init() {
@@ -3056,6 +3165,8 @@
     document.addEventListener('click', (e) => {
       const tl = e.target.closest('[data-tab-link]');
       if (tl) { e.preventDefault(); setTab(tl.dataset.tabLink); return; }
+      const ao = e.target.closest('[data-auth-open]');
+      if (ao) { e.preventDefault(); openAuthModal(); return; }
       const inq = e.target.closest('[data-inquiry-open]');
       if (inq) { openInquirySheet(inq.dataset.inquiryProduct || ''); return; }
       const fl = e.target.closest('[data-field-link]');
@@ -3068,7 +3179,31 @@
     $('btn-menu').addEventListener('click', openMenuSheet);
     $('sheet-close').addEventListener('click', closeSheet);
     $('sheet-backdrop').addEventListener('click', closeSheet);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); closeChat(); closeApplyDrawer(); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (authOpen) { closeAuthModal(); return; }
+        closeSheet(); closeChat(); closeApplyDrawer();
+      }
+    });
+    // 로그인 · 간편가입 모달
+    const authBack = $('auth-backdrop');
+    if (authBack) authBack.addEventListener('click', closeAuthModal);
+    const authCloseBtn = $('auth-close');
+    if (authCloseBtn) authCloseBtn.addEventListener('click', closeAuthModal);
+    ['auth-kakao', 'auth-google'].forEach((id) => {
+      const b = $(id);
+      if (b) b.addEventListener('click', () => { signInWithOAuth(b.dataset.provider); });
+    });
+    const authModalEl = $('auth-modal');
+    if (authModalEl) authModalEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !authOpen) return;
+      const items = authFocusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     $('btn-install-home').addEventListener('click', promptInstall);
     $('btn-install').addEventListener('click', promptInstall);
     window.addEventListener('online', updateOnlineStatus);
