@@ -990,7 +990,7 @@
     </header>
     <div class="apply-body">
       <section class="apply-step" aria-labelledby="apply-step-1">
-        <div class="apply-step-head"><span class="step-no">1</span><div><h4 id="apply-step-1">평가위원 프로필</h4><p class="hint">한 번 저장하면 다음 공고에서 <b>저장된 프로필 불러오기</b>로 바로 채워집니다. (localStorage)</p></div></div>
+        <div class="apply-step-head"><span class="step-no">1</span><div><h4 id="apply-step-1">평가위원 프로필</h4><p class="hint">한 번 저장하면 다음 공고에서 바로 불러옵니다.</p></div></div>
         <div class="field-row">
           <div class="field"><label for="ap-name">성명</label><input type="text" id="ap-name" placeholder="예: 홍길동" autocomplete="name"></div>
           <div class="field"><label for="ap-title">직위</label><input type="text" id="ap-title" placeholder="예: 대표이사 / 교수 / 책임연구원"></div>
@@ -1017,20 +1017,20 @@
       </section>
 
       <section class="apply-step" aria-labelledby="apply-step-2">
-        <div class="apply-step-head"><span class="step-no">2</span><div><h4 id="apply-step-2">증빙서류 체크 · 자동 묶음</h4><p class="hint">항목을 체크하고 파일을 첨부(파일명·메모 기록)하면 신청서 뒤에 <b>증빙서류 묶음 목록</b>이 자동으로 붙습니다.</p></div></div>
+        <div class="apply-step-head"><span class="step-no">2</span><div><h4 id="apply-step-2">증빙서류 체크 · 자동 묶음</h4><p class="hint">체크·파일 첨부하면 신청서 뒤에 증빙 묶음이 붙습니다.</p></div></div>
         <div class="evidence-progress"><span id="evidence-progress-text">준비 0 / 6</span><div class="evidence-track"><div class="evidence-fill" id="evidence-fill"></div></div></div>
         <div id="evidence-list" class="evidence-list"></div>
-        <p class="hint">※ 프로토타입에서는 첨부 파일의 내용을 업로드·보관하지 않고 파일명·크기·메모만 이 브라우저에 기록합니다.</p>
+        <p class="hint">※ 첨부 파일은 내용 없이 파일명·크기·메모만 기록합니다.</p>
       </section>
 
       <section class="apply-step" aria-labelledby="apply-step-pricing">
-        <div class="apply-step-head"><span class="step-no">3</span><div><h4 id="apply-step-pricing">요금제 · 패스 선택</h4><p class="hint">프로필 입력은 무료입니다. 공고별 맞춤 신청서+증빙 일괄 PDF 생성 시 아래 요금제가 적용됩니다. <span class="muted">(데모 — 실제 결제 없음)</span></p></div></div>
+        <div class="apply-step-head"><span class="step-no">3</span><div><h4 id="apply-step-pricing">요금제 · 패스 선택</h4><p class="hint">프로필 입력 무료 · 신청서+증빙 PDF 생성 시 적용 <span class="muted">(데모)</span></p></div></div>
         <div class="pricing-grid" id="apply-pricing"></div>
         <p class="hint" id="apply-plan-status"></p>
       </section>
 
       <section class="apply-step" aria-labelledby="apply-step-4">
-        <div class="apply-step-head"><span class="step-no">4</span><div><h4 id="apply-step-4">공식 신청서 미리보기 (제안서평가위원 · 자문위원 · 컨설팅 · 전문위원 · 심사·감수 · 연구·용역 RFP)</h4><p class="hint">공고명·모집분야·마감일·평가일이 자동으로 채워집니다. <b>인쇄 / PDF 저장</b>은 전용 인쇄 레이아웃으로 출력됩니다.</p></div></div>
+        <div class="apply-step-head"><span class="step-no">4</span><div><h4 id="apply-step-4">공식 신청서 미리보기</h4><p class="hint">공고명·분야·마감일이 자동으로 채워지고, <b>인쇄 / PDF 저장</b>은 전용 인쇄 레이아웃으로 출력됩니다.</p></div></div>
         <div class="doc-preview apply-preview" id="apply-preview" aria-live="polite"><p class="muted">① 프로필을 입력하고 ② 증빙서류를 체크한 뒤 <b>신청서 생성</b>을 누르세요.</p></div>
         <div class="form-actions apply-actions">
           <button type="button" class="btn btn-primary" id="btn-apply-generate">신청서 생성 / 새로고침</button>
