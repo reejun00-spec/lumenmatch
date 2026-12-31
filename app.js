@@ -1763,6 +1763,7 @@
     });
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (name === 'match') { renderSpecialtyChips(); renderMakers(); renderActiveRequest(); renderSponsored(); }
+    if (name === 'rental') { renderRentalPartner(); renderRental(); }
     if (name === 'about') renderRadar();
     if (name === 'biz') { renderBiz(); renderInquiryList(); renderRevenueAxes(); renderAdInventory(); }
     if (name === 'home') updateHomeStats();
@@ -1786,6 +1787,7 @@
     board: ['▤', '공고 게시판', '제안서평가 공고 찾기·등록·원클릭 신청'],
     quote: ['▦', '견적·RFP', '60초 표준 견적 + RFP 3부 자동 생성'],
     match: ['◎', '매칭·채팅', '제작사 카드 · 스폰서드 슬롯 · 1:1 견적 채팅'],
+    rental: ['◈', '장비 렌탈 매칭', '카메라·짐벌·드론·방송·조명·음향·전시 빔프로젝터·스튜디오 렌탈 매칭'],
     evaluator: ['✓', '평가위원', '원클릭 신청·증빙 묶음·신청서 4종 자동 생성'],
     biz: ['₩', '수익 모델', 'B2B 2트랙 · 스폰서 구좌 · 전문가 연결 · 손익 시뮬레이터'],
     about: ['!', '검증·안내', '냉정한 검증·한계·출처·입찰 레이더']
@@ -2622,11 +2624,13 @@
 
   /* ---------- 광고·제휴 입점 문의 ---------- */
   function inquiryProductList() {
-    return ['직접 B2B 스폰서 구좌 (월 20만~50만)', '히어로/공고판 네이티브 스폰서 카드', '카테고리 독점 배너', '뉴스레터 스폰서십', '전문가 연결·리드젠 (AX 강연·컨설팅)', 'AI+인간 하이브리드 검증 리뷰', '기타 제휴'];
+    return ['직접 B2B 스폰서 구좌 (월 20만~50만)', '히어로/공고판 네이티브 스폰서 카드', '카테고리 독점 배너', '뉴스레터 스폰서십', '장비·렌탈 업체 입점·스폰서 구좌', '전문가 연결·리드젠 (AX 강연·컨설팅)', 'AI+인간 하이브리드 검증 리뷰', '기타 제휴'];
   }
-  function openInquirySheet(presetProduct) {
+  function openInquirySheet(presetProduct, opts) {
+    const o = opts || {};
     const cats = ['장비·하드웨어 (LED·디스플레이·음향·조명·서버)', '공간·렌탈·대관·운송 (전시장·렌탈·운송)', 'AI·클라우드 툴', '전문가·강연·컨설팅', '기타'];
     const products = inquiryProductList();
+    if (presetProduct && products.indexOf(presetProduct) < 0) products.unshift(presetProduct);
     const prodOptions = products.map((x) => '<option value="' + esc(x) + '"' + (x === presetProduct ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
     const html = '<form id="inq-form" onsubmit="return false;">' +
       '<div class="form-grid-2">' +
@@ -2643,10 +2647,12 @@
       '<div class="field"><label for="inq-msg">문의 내용</label><textarea id="inq-msg" rows="3" placeholder="노출 희망 기간, 타깃, 캠페인 목표 등을 자유롭게 적어 주세요."></textarea></div>' +
       '<div class="form-actions"><button type="button" class="btn btn-primary" id="inq-submit">문의 접수하기</button>' +
       '<button type="button" class="btn btn-ghost" id="inq-cancel">닫기</button></div>' +
+      (o.note ? '<p class="inq-form-note">' + esc(o.note) + '</p>' : '') +
       '<p class="inq-form-note">※ 프로토타입에서는 문의 내용이 이 브라우저(localStorage)에만 저장되며 외부로 발송되지 않습니다. 실제 접수는 운영자 메일/CRM 연동 후 진행됩니다.</p>' +
       '</form>';
-    openSheet('광고·제휴 입점 문의', html);
+    openSheet(o.title || '광고·제휴 입점 문의', html);
     const body = $('sheet-body');
+    if (o.cat) { const catSel = body.querySelector('#inq-cat'); if (catSel) catSel.value = o.cat; }
     body.querySelector('#inq-cancel').addEventListener('click', closeSheet);
     body.querySelector('#inq-submit').addEventListener('click', () => {
       const company = val('inq-company').trim();
@@ -2672,7 +2678,7 @@
         '<button type="button" class="btn btn-ghost" id="inq-again">내 문의 내역 보기</button></div>';
       body.querySelector('#inq-done').addEventListener('click', closeSheet);
       body.querySelector('#inq-again').addEventListener('click', () => { closeSheet(); setTab('biz'); });
-      toast('광고·제휴 문의를 접수했습니다. (접수번호 ' + inq.id + ')');
+      toast('문의를 접수했습니다. (접수번호 ' + inq.id + ')');
     });
   }
   function renderInquiryList() {
@@ -2998,6 +3004,135 @@
   }
 
   /* =========================================================
+     10-D) 장비 렌탈 매칭 (v2.2.1 — 방송·영상·음향·전시 장비)
+     ========================================================= */
+  const RENTAL_DISCLAIMER = '루멘매치는 매칭·견적 연결 플랫폼이며, 실제 렌탈 계약·보증금·파손 책임·드론 비행승인은 업체와 발주처 간 직접 진행됩니다.';
+  const RENTAL_CATS = ['카메라·렌즈', '짐벌·그립·특수촬영', '드론·항공촬영', '방송·라이브·스위칭', '조명·전원', '음향·사운드', '전시·디스플레이·프로젝션', '스튜디오·세트·편집'];
+  const RENTAL_VENDORS = [
+    { id: 'r1', name: '시네렌탈 스튜디오', region: '서울', district: '마포구', partner: false, since: 2018, responseMin: 12, rating: 4.9, reviews: 34,
+      cats: ['카메라·렌즈', '짐벌·그립·특수촬영'],
+      desc: '시네마 카메라·렌즈·짐벌·슬라이더까지 촬영 장비 풀세트 렌탈.',
+      items: ['시네마 카메라 RED·ARRI·FX', '미러리스·캠코더', '프라임·줌·아나모픽 렌즈', '모니터·리코더', '3축 짐벌·스테디캠', '슬라이더·지미짚·트랙달리', '삼각대·헤드', '크레인·리깅'],
+      badges: ['사업자 검증', '장비 목록 검증', '보험 가입'] },
+    { id: 'r2', name: '에어샷 드론렌탈', region: '경기', district: '성남시', partner: false, since: 2020, responseMin: 15, rating: 4.8, reviews: 22,
+      cats: ['드론·항공촬영'],
+      desc: 'FPV·시네마 드론렌탈과 항공촬영 패키지(조종사·비행승인 안내 포함).',
+      items: ['FPV·시네마 드론(Mavic·Inspire 등)', '항공촬영 패키지(조종사·비행승인 안내 포함)', '드론 배터리·충전 세트', '모니터·FPV 고글'],
+      badges: ['사업자 검증', '조종자 자격 확인', '비행승인 안내'] },
+    { id: 'r3', name: '온에어 방송장비', region: '서울', district: '강남구', partner: false, since: 2017, responseMin: 10, rating: 4.9, reviews: 41,
+      cats: ['방송·라이브·스위칭'],
+      desc: '라이브 송출·웨비나·중계를 위한 스위칭·인코딩·OB밴 패키지.',
+      items: ['스위처(ATEM·vMix)', '캡처보드·인코더', 'PTZ 카메라', '프롬프터', '인터컴·무전기', 'OB밴·중계차'],
+      badges: ['사업자 검증', '장비 목록 검증', '현장 기사 지원'] },
+    { id: 'r4', name: '사운드웨이브 렌탈', region: '경기', district: '고양시', partner: false, since: 2016, responseMin: 18, rating: 4.8, reviews: 27,
+      cats: ['음향·사운드', '조명·전원'],
+      desc: '무선 마이크·믹서·PA·동시통역 장비와 LED·HMI 조명까지.',
+      items: ['무선 핀·핸드 마이크', '샷건·붐폴', '오디오 믹서·리코더', 'PA 스피커·모니터·앰프', '동시통역 장비', 'LED·HMI·텅스텐 조명', '소프트박스·플래그·디퓨저', '스탠드·C스탠드', 'V마운트·포터블 파워'],
+      badges: ['사업자 검증', '장비 목록 검증'] },
+    { id: 'r5', name: '루멘 프로젝션 렌탈', region: '서울', district: '성동구', partner: true, since: 2019, responseMin: 8, rating: 4.9, reviews: 38,
+      cats: ['전시·디스플레이·프로젝션'],
+      desc: '전시용 고안시 빔프로젝터·LED 월·미디어 서버·인터랙티브 센서 렌탈.',
+      items: ['전시용 고안시 빔프로젝터(단초점·레이저·맵핑용)', '프로젝션 스크린', 'LED 월·키오스크·DID', '미디어 서버(Resolume 등)', '인터랙티브 센서'],
+      badges: ['사업자 검증', '장비 목록 검증', '설치·기술 지원', '스폰서 구좌 입점'] },
+    { id: 'r6', name: '스튜디오 메이커스', region: '서울', district: '강서구', partner: false, since: 2021, responseMin: 20, rating: 4.7, reviews: 19,
+      cats: ['스튜디오·세트·편집', '조명·전원'],
+      desc: '크로마키·호리존·방음 부스·편집 워크스테이션·NAS·조명 렌탈.',
+      items: ['크로마키·호리존', '방음 부스', '편집 워크스테이션·컬러그레이딩 모니터', 'NAS·백업 스토리지', 'LED·HMI·텅스텐 조명', '소프트박스·플래그·디퓨저'],
+      badges: ['사업자 검증', '방음·세트 실측 검증'] }
+  ];
+  let rentalCats = [];
+  let rentalSearch = '';
+  let rentalSort = 'fit';
+
+  function rentalMatches(v) {
+    if (rentalCats.length && !rentalCats.some((c) => v.cats.indexOf(c) >= 0)) return false;
+    const q = (rentalSearch || '').trim().toLowerCase();
+    if (q) {
+      const hay = (v.name + ' ' + v.desc + ' ' + v.cats.join(' ') + ' ' + v.items.join(' ') + ' ' + v.region + ' ' + v.district).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  }
+  function renderRentalChips() {
+    const box = $('rental-cat-chips');
+    if (!box) return;
+    const chips = [{ name: '전체', label: '전체' }].concat(RENTAL_CATS.map((c) => ({ name: c, label: c })));
+    box.innerHTML = '<span class="filter-label">카테고리</span>' + chips.map((c) => {
+      const on = c.name === '전체' ? rentalCats.length === 0 : rentalCats.indexOf(c.name) >= 0;
+      return '<button type="button" class="filter-chip' + (on ? ' active' : '') + '" data-rental-cat="' + esc(c.name) + '" aria-pressed="' + on + '">' + esc(c.label) + '</button>';
+    }).join('');
+  }
+  function rentalCardHtml(v) {
+    return '<article class="rental-card" data-rental-id="' + esc(v.id) + '">' +
+      '<div class="rental-top">' + v.cats.map((c) => '<span class="tag hot">' + esc(c) + '</span>').join('') + '<span class="pill soft">' + esc(v.region) + ' ' + esc(v.district) + '</span></div>' +
+      '<h4>' + esc(v.name) + ' <span class="muted small">★ ' + v.rating.toFixed(1) + ' (' + v.reviews + ') · 평균 ' + v.responseMin + '분 응답</span></h4>' +
+      '<p class="muted small">' + esc(v.desc) + '</p>' +
+      '<ul class="rental-items">' + v.items.map((it) => '<li>' + esc(it) + '</li>').join('') + '</ul>' +
+      '<div class="rental-stats">' + v.badges.map((b) => '<span>✓ ' + esc(b) + '</span>').join('') + '</div>' +
+      '<div class="form-actions"><button type="button" class="btn btn-primary btn-sm" data-rental-inquiry="' + esc(v.id) + '">렌탈 견적 문의</button></div>' +
+      '</article>';
+  }
+  function renderRental() {
+    const grid = $('rental-grid');
+    if (!grid) return;
+    const list = RENTAL_VENDORS.filter(rentalMatches).slice();
+    list.sort((a, b) => {
+      if (rentalSort === 'response') return a.responseMin - b.responseMin;
+      if (rentalSort === 'rating') return b.rating - a.rating;
+      return ((b.partner ? 1 : 0) - (a.partner ? 1 : 0)) || (b.rating - a.rating);
+    });
+    grid.innerHTML = list.map(rentalCardHtml).join('');
+    const empty = $('rental-empty');
+    if (empty) empty.hidden = list.length > 0;
+    const cnt = $('rental-count');
+    if (cnt) cnt.textContent = '렌탈 업체 ' + list.length + '곳 · 카테고리 ' + RENTAL_CATS.length + '종 (검색·필터 결과)';
+    renderRentalChips();
+  }
+  function renderRentalPartner() {
+    const slot = $('rental-partner-slot');
+    if (!slot) return;
+    const pick = RENTAL_VENDORS.find((v) => v.partner);
+    if (!pick) { slot.innerHTML = ''; return; }
+    slot.innerHTML = '<div class="sponsored-card" data-rental-partner="' + esc(pick.id) + '">' +
+      '<div><div class="sc-top"><span class="sponsored-badge">추천 렌탈 파트너</span><span class="pill amber">AD</span><span class="ad-disclosure">렌탈 파트너 스폰서 슬롯</span></div>' +
+      '<h3>' + esc(pick.name) + ' <span class="pill soft">' + esc(pick.region) + ' ' + esc(pick.district) + '</span></h3>' +
+      '<div class="sc-sub">' + esc(pick.items.join(' · ')) + '</div>' +
+      '<div class="sc-stats">' + pick.badges.map((b) => '<span>✓ ' + esc(b) + '</span>').join('') + '</div>' +
+      '<p class="ad-disclosure" style="margin:8px 0 0">추천 렌탈 파트너 슬롯 예시(수익·광고 탭 스폰서 구좌와 연결).</p></div>' +
+      '<div class="sc-actions"><button type="button" class="btn btn-primary btn-sm" data-rental-inquiry="' + esc(pick.id) + '">렌탈 견적 문의</button></div>' +
+      '</div>';
+  }
+  function initRental() {
+    const chips = $('rental-cat-chips');
+    if (chips) chips.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rental-cat]');
+      if (!b) return;
+      const c = b.dataset.rentalCat;
+      if (c === '전체') rentalCats = [];
+      else if (rentalCats.indexOf(c) >= 0) rentalCats = rentalCats.filter((x) => x !== c);
+      else rentalCats = rentalCats.concat([c]);
+      renderRental();
+    });
+    const se = $('rental-search');
+    if (se) se.addEventListener('input', (e) => { rentalSearch = e.target.value; renderRental(); });
+    const so = $('rental-sort');
+    if (so) so.addEventListener('change', (e) => { rentalSort = e.target.value; renderRental(); });
+    const rst = $('btn-rental-reset');
+    if (rst) rst.addEventListener('click', () => {
+      rentalCats = []; rentalSearch = ''; rentalSort = 'fit';
+      if (se) se.value = '';
+      if (so) so.value = 'fit';
+      renderRental();
+    });
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rental-inquiry]');
+      if (!b) return;
+      const v = RENTAL_VENDORS.find((x) => x.id === b.dataset.rentalInquiry);
+      if (v) openInquirySheet('렌탈 견적 문의 — ' + v.name, { cat: '공간·렌탈·대관·운송 (전시장·렌탈·운송)', title: '장비 렌탈 견적 문의', note: RENTAL_DISCLAIMER });
+    });
+  }
+
+  /* =========================================================
      10-C) 로그인 · 간편가입 모달 (Supabase Auth 연동 준비)
      - 설정: window.LUMENMATCH_AUTH_CONFIG = { supabaseUrl, supabaseAnonKey }
        (없으면 public-config.js의 window.LUMENMATCH_CONFIG 값을 함께 본다)
@@ -3291,6 +3426,9 @@
     renderEvalPricing();
     renderInquiryList();
     renderApplyHistory();
+    initRental();
+    renderRentalPartner();
+    renderRental();
 
     const hash = (location.hash || '').replace('#', '');
     if (hash && $('tab-' + hash)) setTab(hash);
