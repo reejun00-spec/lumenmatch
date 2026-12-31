@@ -26,7 +26,8 @@
     boardNotices: [], boardBookmarks: [], boardMineOnly: false,
     applications: [],
     evidence: { checks: {}, memos: {}, files: {} },
-    inquiries: []
+    inquiries: [],
+    serviceRequests: []
   };
   let store = loadStore();
 
@@ -44,6 +45,7 @@
       if (!Array.isArray(s.boardBookmarks)) s.boardBookmarks = [];
       if (!Array.isArray(s.applications)) s.applications = [];
       if (!Array.isArray(s.inquiries)) s.inquiries = [];
+      if (!Array.isArray(s.serviceRequests)) s.serviceRequests = [];
       if (!s.evidence || typeof s.evidence !== 'object') s.evidence = { checks: {}, memos: {}, files: {} };
       s.evidence.checks = s.evidence.checks || {};
       s.evidence.memos = s.evidence.memos || {};
@@ -239,7 +241,7 @@
   /* =========================================================
      2) 견적 시뮬레이터 설정 (v0.3 계승)
      ========================================================= */
-  const TYPE_ICONS = { exhibition: '01', mediafacade: '02', popup: '03', kiosk: '04', event: '05', '4d': '06', signage: '07', media: '08', content: '09', spatial: '10', ai_xr: '11', ai_gen: '12', ai_agent: '13', ax_consult: '14', ai_edu: '15', live: '16', youtube: '17' };
+  const TYPE_ICONS = { exhibition: '01', mediafacade: '02', popup: '03', kiosk: '04', event: '05', '4d': '06', signage: '07', media: '08', content: '09', spatial: '10', ai_xr: '11', ai_gen: '12', ai_agent: '13', ax_consult: '14', ai_edu: '15', live: '16', youtube: '17', webapp: '18', branding: '19' };
   const PROJECT_TYPES = {
     exhibition: {
       name: '전시관·박물관 실감 콘텐츠', short: '전시관 실감 콘텐츠', base: 4200, weeks: 10,
@@ -325,13 +327,23 @@
       name: '유튜브·SNS 콘텐츠 제작·채널 운영', short: '유튜브·SNS 콘텐츠', base: 1500, weeks: 4,
       tags: ['유튜브', 'SNS', '영상', '콘텐츠'],
       note: '기본 1,500만 · 표준 4주 · 유튜브 롱폼·쇼츠, 인스타 릴스·틱톡, 썸네일·편집·자막·모션그래픽·브랜드 채널 운영 기준'
+    },
+    webapp: {
+      name: '웹·앱·플랫폼 구축 (홈페이지·예약/전시 웹앱·키오스크 SW·데이터)', short: '웹·앱·플랫폼 구축', base: 4500, weeks: 10,
+      tags: ['웹앱', '데이터', '인터랙티브', '콘텐츠'],
+      note: '기본 4,500만 · 표준 10주 · 홈페이지·예약/전시 웹앱·키오스크 SW·데이터 시각화·API 연동 구축 기준'
+    },
+    branding: {
+      name: '브랜딩·디자인·마케팅 캠페인 패키지 (BI/CI·그래픽·SNS 광고)', short: '브랜딩·캠페인 패키지', base: 2500, weeks: 8,
+      tags: ['브랜딩', '마케팅', '콘텐츠', 'SNS'],
+      note: '기본 2,500만 · 표준 8주 · BI/CI·전시 그래픽·홍보물·퍼포먼스/디지털 캠페인·SNS 광고 패키지 기준'
     }
   };
 
   /* AI 전문분야 세부 태그 (v2.1) */
   const AI_SUBFIELDS = ['생성형 AI', 'AI 영상·VFX', 'AI 에이전트·업무자동화', 'AX 전략·컨설팅', 'AI 교육·리터러시', 'AI 모델·데이터·SW 평가', 'AI 전시·인터랙티브'];
-  /* 10대 전문분야 (v2.2.1 — 09 인터넷방송·라이브영상, 10 유튜브·SNS 콘텐츠 제작 추가) */
-  const FIELDS10 = [
+  /* 12대 전문분야 (v2.3 — 11 웹·앱·플랫폼·데이터, 12 브랜딩·디자인·마케팅 추가) */
+  const FIELDS12 = [
     { id: 'media', name: '미디어', en: 'Media', desc: '영상·방송·디지털 미디어 콘텐츠 제작' },
     { id: 'content', name: '콘텐츠', en: 'Content', desc: '기획·IP·시리즈 콘텐츠·브랜드 스토리' },
     { id: 'immersive', name: '실감영상·XR', en: 'Immersive · XR', desc: '실감미디어·XR·몰입형 영상·4D·특수영상' },
@@ -341,9 +353,11 @@
     { id: 'popup', name: '팝업', en: 'Pop-up', desc: '팝업스토어·브랜드 체험·행사·런칭쇼' },
     { id: 'ai', name: 'AI·AX·생성형AI', chip: 'AI', en: 'AI · AX · GenAI', desc: '생성형 AI·AI 영상·AI 에이전트·AX 전략·AI 교육·AI 평가', tags: AI_SUBFIELDS },
     { id: 'broadcast', name: '인터넷방송·라이브영상', chip: '인터넷방송', en: 'Live · Streaming', desc: '라이브 스트리밍·유튜브/치지직/SOOP 송출·웨비나·이원중계·스튜디오·OB밴·카메라 스위칭', tags: ['라이브 스트리밍', '유튜브·치지직·SOOP 송출', '웨비나·이원중계', '스튜디오·OB밴·스위칭'] },
-    { id: 'youtube', name: '유튜브·SNS 콘텐츠 제작', chip: '유튜브·SNS', en: 'YouTube · Social', desc: '유튜브 롱폼·쇼츠·인스타 릴스·틱톡·브랜드 채널 운영·썸네일·편집·자막·모션그래픽', tags: ['유튜브 롱폼·쇼츠', '인스타 릴스·틱톡', '채널 운영·기획', '썸네일·편집·자막·모션그래픽', '크리에이터 협업'] }
+    { id: 'youtube', name: '유튜브·SNS 콘텐츠 제작', chip: '유튜브·SNS', en: 'YouTube · Social', desc: '유튜브 롱폼·쇼츠·인스타 릴스·틱톡·브랜드 채널 운영·썸네일·편집·자막·모션그래픽', tags: ['유튜브 롱폼·쇼츠', '인스타 릴스·틱톡', '채널 운영·기획', '썸네일·편집·자막·모션그래픽', '크리에이터 협업'] },
+    { id: 'webapp', name: '웹·앱·플랫폼·데이터', chip: '웹·앱·데이터', en: 'Web · App · Data', desc: '홈페이지·예약/전시 웹앱·키오스크 SW·데이터 시각화·API', tags: ['홈페이지·랜딩', '예약·전시 웹앱', '키오스크·현장 SW', '데이터 시각화·대시보드', 'API·백엔드 연동'] },
+    { id: 'branding', name: '브랜딩·디자인·마케팅', chip: '브랜딩·마케팅', en: 'Branding · Design · Marketing', desc: 'BI/CI·전시 그래픽·홍보물·퍼포먼스/디지털 캠페인·SNS 광고', tags: ['BI·CI 브랜드 아이덴티티', '전시 그래픽·인쇄물', '홍보물·키비주얼', '퍼포먼스·디지털 캠페인', 'SNS 광고'] }
   ];
-  const FIELD10_NAMES = FIELDS10.map((f) => f.name);
+  const FIELD12_NAMES = FIELDS12.map((f) => f.name);
   function fieldChipLabel(f) { return f.chip || f.name; }
   const METHODS = {
     '2d': { name: '2D 모션그래픽', f: 1.0 },
@@ -872,9 +886,13 @@
     { id: 'm20', name: '라이브웍스 스튜디오', region: '서울', district: '마포구', min: 1800, since: 2019, projects: 38, response: 96, responseMin: 9, reviews: 21, rating: 4.8, sponsored: false, pro: true, tags: ['인터넷방송', '라이브', '영상', '행사', '사이니지'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['유관기관 실적 인증', '기업 NDA 인증', '신속응답 인증'] },
     { id: 'm21', name: '온에어 미디어랩', region: '경기', district: '고양시', min: 1400, since: 2020, projects: 31, response: 95, responseMin: 12, reviews: 17, rating: 4.7, sponsored: false, pro: false, tags: ['인터넷방송', '라이브', '영상', '행사'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '유관기관 실적 인증', '신속응답 인증'] },
     { id: 'm22', name: '채널나인 스튜디오', region: '서울', district: '강남구', min: 1200, since: 2020, projects: 64, response: 97, responseMin: 8, reviews: 35, rating: 4.9, sponsored: false, pro: true, tags: ['유튜브', 'SNS', '영상', '콘텐츠', '모션그래픽'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['기업 NDA 인증', '유관기관 실적 인증', '신속응답 인증'] },
-    { id: 'm23', name: '릴스메이커스', region: '부산', district: '수영구', min: 900, since: 2022, projects: 47, response: 96, responseMin: 10, reviews: 24, rating: 4.8, sponsored: false, pro: false, tags: ['유튜브', 'SNS', '콘텐츠', '영상'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '신속응답 인증'] }
+    { id: 'm23', name: '릴스메이커스', region: '부산', district: '수영구', min: 900, since: 2022, projects: 47, response: 96, responseMin: 10, reviews: 24, rating: 4.8, sponsored: false, pro: false, tags: ['유튜브', 'SNS', '콘텐츠', '영상'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '신속응답 인증'] },
+    { id: 'm24', name: '코드웨이브 랩', region: '서울', district: '마포구', min: 2600, since: 2019, projects: 36, response: 96, responseMin: 9, reviews: 22, rating: 4.8, sponsored: false, pro: true, tags: ['웹앱', '데이터', '인터랙티브', '콘텐츠'], badges: ['사업자 검증', '포트폴리오 검증', '표준계약 사용'], certs: ['공공입찰 인증', '공공기관 납품 인증', '기업 NDA 인증'] },
+    { id: 'm25', name: '플로우데이터 스튜디오', region: '경기', district: '성남시', min: 2200, since: 2021, projects: 29, response: 95, responseMin: 11, reviews: 17, rating: 4.7, sponsored: false, pro: false, tags: ['웹앱', '데이터', '사이니지'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '유관기관 실적 인증', '신속응답 인증'] },
+    { id: 'm26', name: '브랜드리퍼블릭', region: '서울', district: '성동구', min: 1800, since: 2018, projects: 54, response: 95, responseMin: 10, reviews: 28, rating: 4.8, sponsored: false, pro: true, tags: ['브랜딩', '마케팅', '콘텐츠', '팝업', 'SNS'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['유관기관 실적 인증', '기업 NDA 인증', '신속응답 인증'] },
+    { id: 'm27', name: '모션브랜딩 컴퍼니', region: '부산', district: '해운대구', min: 1400, since: 2020, projects: 33, response: 94, responseMin: 14, reviews: 16, rating: 4.7, sponsored: false, pro: false, tags: ['브랜딩', '마케팅', '영상', '콘텐츠'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '유관기관 실적 인증', '신속응답 인증'] }
   ];
-  const SPECIALTIES = ['전체', '미디어파사드', '전시관', '팝업', '인터랙티브', '4D', '키오스크', '행사', '사이니지', '영상', '콘텐츠', 'AI', '생성형AI', 'AI에이전트', 'AX', 'AI교육', 'XR', '공간연출', '인터넷방송', '라이브', '유튜브', 'SNS'];
+  const SPECIALTIES = ['전체', '미디어파사드', '전시관', '팝업', '인터랙티브', '4D', '키오스크', '행사', '사이니지', '영상', '콘텐츠', 'AI', '생성형AI', 'AI에이전트', 'AX', 'AI교육', 'XR', '공간연출', '인터넷방송', '라이브', '유튜브', 'SNS', '웹앱', '데이터', '브랜딩', '마케팅'];
 
   let filterSpecialty = '전체';
   function getActiveRequest() {
@@ -1725,7 +1743,7 @@
     const pool = MAKERS.filter((m) => m.sponsored);
     box.innerHTML = pool.map((m, i) =>
       '<div class="ad-slot-item"><span><span class="sponsored-badge">스폰서드</span> ' + (i + 1) + '순위 추천 슬롯 · <b>' + esc(m.name) + '</b> (' + esc(m.region) + ' ' + esc(m.district) + ') · 추천 인증 ' + esc(ct.badge) + '</span>' +
-      '<span class="pill amber">월 20만~50만원 (문의형)</span></div>'
+      '<span class="pill amber">별도 협의 · 맞춤 제안</span></div>'
     ).join('') + '<p class="muted small" style="margin:8px 0 0">‘스폰서드’·‘AD’ 표기를 항상 노출합니다.</p>';
   }
 
@@ -1765,7 +1783,8 @@
     if (name === 'match') { renderSpecialtyChips(); renderMakers(); renderActiveRequest(); renderSponsored(); }
     if (name === 'rental') { renderRentalPartner(); renderRental(); }
     if (name === 'about') renderRadar();
-    if (name === 'biz') { renderBiz(); renderInquiryList(); renderRevenueAxes(); renderAdInventory(); }
+    if (name === 'biz') { renderBiz(); renderRevenueAxes(); renderAdInventory(); }
+    if (name === 'inquiry') { renderInquiryList(); }
     if (name === 'home') updateHomeStats();
     if (name === 'quote') renderQuote();
     if (name === 'board') renderBoard();
@@ -1783,13 +1802,14 @@
      ========================================================= */
   let deferredInstallPrompt = null;
   const TAB_META = {
-    home: ['◇', '홈', '10대 전문분야 · 6대 발주처 · 핵심 액션'],
-    board: ['▤', '공고 게시판', '제안서평가 공고 찾기·등록·원클릭 신청'],
+    home: ['◇', '홈', '12대 전문분야 · 6대 발주처 · 가이드 영상 · 핵심 액션'],
+    board: ['▤', '공고 게시판', '평가위원·전문가 섭외·단기 스태프 공고 찾기·등록'],
     quote: ['▦', '견적·RFP', '60초 표준 견적 + RFP 3부 자동 생성'],
     match: ['◎', '매칭·채팅', '제작사 카드 · 스폰서드 슬롯 · 1:1 견적 채팅'],
     rental: ['◈', '장비 렌탈 매칭', '카메라·짐벌·드론·방송·조명·음향·전시 빔프로젝터·스튜디오 렌탈 매칭'],
     evaluator: ['✓', '평가위원', '원클릭 신청·증빙 묶음·신청서 4종 자동 생성'],
-    biz: ['₩', '수익 모델', 'B2B 2트랙 · 스폰서 구좌 · 전문가 연결 · 손익 시뮬레이터'],
+    biz: ['₩', '수익 모델', 'B2B 2트랙 · 스폰서 구좌 · 전문가 연결 (별도 협의)'],
+    inquiry: ['✉', '1:1 문의', 'B2B 광고·스폰서 / 장비·렌탈 입점 / 전문가·기관 제휴 / 일반 문의'],
     about: ['!', '검증·안내', '냉정한 검증·한계·출처·입찰 레이더']
   };
 
@@ -1830,11 +1850,11 @@
     }).join('');
     const html = '<div class="sheet-menu-list">' + list + '</div>' +
       '<div class="sheet-section-title">비즈니스</div>' +
-      '<div class="sheet-actions"><button type="button" class="btn btn-ghost btn-sm" id="sheet-inquiry-btn">광고·제휴 입점 문의</button></div>' +
+      '<div class="sheet-actions"><button type="button" class="btn btn-ghost btn-sm" id="sheet-inquiry-btn">1:1 문의 게시판</button></div>' +
       '<div class="sheet-section-title">앱</div>' +
       '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-sm" id="sheet-install-btn">앱 설치 (홈 화면에 추가)</button></div>' +
       '<button type="button" class="btn btn-ghost btn-sm sheet-danger" id="sheet-clear-btn" style="width:100%;margin-top:8px">저장 데이터 초기화</button>' +
-      '<p class="sheet-note">루멘매치 PWA v2.2 · 오프라인 캐시로 한 번 연 뒤에는 인터넷 없이도 열립니다. 모든 기록은 이 브라우저의 localStorage에만 저장됩니다.</p>';
+      '<p class="sheet-note">루멘매치 PWA v2.3 · 오프라인 캐시로 한 번 연 뒤에는 인터넷 없이도 열립니다. 모든 기록은 이 브라우저의 localStorage에만 저장됩니다.</p>';
     openSheet('앱 메뉴', html);
     const body = $('sheet-body');
     body.querySelectorAll('[data-sheet-tab]').forEach((btn) => btn.addEventListener('click', () => {
@@ -1844,7 +1864,7 @@
     }));
     $('sheet-install-btn').addEventListener('click', promptInstall);
     const inqBtn = $('sheet-inquiry-btn');
-    if (inqBtn) inqBtn.addEventListener('click', () => openInquirySheet(''));
+    if (inqBtn) inqBtn.addEventListener('click', () => { closeSheet(); openInquiryTab('일반 1:1 문의'); });
     const clearBtn = $('sheet-clear-btn');
     clearBtn.addEventListener('click', () => {
       if (clearBtn.dataset.armed === '1') {
@@ -2013,7 +2033,7 @@
   function renderDomainStrip() {
     const box = $('home-domains');
     if (!box) return;
-    box.innerHTML = FIELDS10.map((f, i) =>
+    box.innerHTML = FIELDS12.map((f, i) =>
       '<button type="button" class="domain-tile' + (f.id === 'ai' ? ' domain-ai' : '') + '" data-field-link="' + esc(f.name) + '" data-field-id="' + esc(f.id) + '">' +
       '<span class="dt-no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
       '<strong>' + esc(f.name) + '</strong>' +
@@ -2025,7 +2045,14 @@
   }
 
   /* ---------- 공고 게시판 (샘플 8건 + 내가 등록한 공고) ---------- */
-  const NOTICE_CATS = ['제안서평가위원', '자문위원', '컨설팅', '전문위원', '심사·감수', '연구·용역 RFP'];
+  const NOTICE_CATS = ['제안서평가위원', '자문위원', '컨설팅', '전문위원', '심사·감수', '연구·용역 RFP', '전문가 섭외·컨설팅·자문', '프로젝트 스태프·단기 섭외'];
+  const EXPERT_CAT = '전문가 섭외·컨설팅·자문';
+  const STAFF_CAT = '프로젝트 스태프·단기 섭외';
+  /* 전문가 섭외 역량 태그 (v2.3) — 정직원 채용 아님(위촉·용역·자문) */
+  const EXPERT_TAGS = ['AX 강연', 'RFP 자문', '사업기획 컨설팅', '심사/평가위원', '기술감리', '현장감독'];
+  /* 프로젝트 스태프·프리랜서 단기 섭외 포지션 (v2.3) */
+  const STAFF_POSITIONS = ['카메라 오퍼레이터', '프로젝션 맵핑 기사', '드론 조종사', '유튜브 편집자', '조명·음향 기사', '현장 스태프'];
+  const DEAL_DISCLAIMER = '루멘매치는 위촉·용역·직거래를 연결하는 중개 플랫폼이며 근로계약·채용 알선이 아닙니다.';
   function sampleNotices() {
     const y = new Date().getFullYear() + 1;
     const mk = (o) => Object.assign({ sample: true, pinned: false, urgent: false, mine: false, createdAt: isoToday(-3) }, o);
@@ -2113,7 +2140,46 @@
       mk({ id: 'bn21', cat: '연구·용역 RFP', org: '○○융합기술연구원', orgType: 'lab', field: '실감영상·XR', regionCode: 'daejeon', district: '유성구',
         title: y + '년 실감영상·XR 기술개발 연구용역 RFP 공고', noticeNo: '2027-RI-058',
         due: isoToday(19), evalDate: isoToday(31), count: 6, fee: 30, budget: 26000,
-        desc: '실감영상·XR 기술개발 연구용역의 수행기관을 공모합니다. 연구책임자·연구진 실적과 기술성, 보안·특허 검토를 함께 진행합니다.' })
+        desc: '실감영상·XR 기술개발 연구용역의 수행기관을 공모합니다. 연구책임자·연구진 실적과 기술성, 보안·특허 검토를 함께 진행합니다.' }),
+      /* ---- v2.3: 11 웹·앱·플랫폼·데이터 / 12 브랜딩·디자인·마케팅 샘플 ---- */
+      mk({ id: 'bn22', cat: '제안서평가위원', org: '○○문화정보원', orgType: 'pubinst', field: '웹·앱·플랫폼·데이터', regionCode: 'seoul', district: '종로구',
+        title: y + '년 예약·전시 안내 웹앱·키오스크 SW 통합 구축 용역 제안서 평가위원 모집', noticeNo: '2027-WEB-061',
+        due: isoToday(11), evalDate: isoToday(23), count: 5, fee: 25, budget: 14000,
+        desc: '예약·전시 안내 웹앱, 현장 키오스크 소프트웨어, 데이터 대시보드, 공공데이터 API 연동을 포함한 통합 구축 용역의 제안서 평가위원을 모집합니다. 웹·앱 개발·데이터 시각화·API 아키텍처 경력 5년 이상 우대.' }),
+      mk({ id: 'bn23', cat: '전문위원', org: '○○도시브랜드재단', orgType: 'related', field: '브랜딩·디자인·마케팅', regionCode: 'busan', district: '수영구',
+        title: y + ' 도시브랜드 BI·전시 그래픽·디지털 캠페인 통합 브랜딩 용역 전문위원 모집', noticeNo: '2027-BR-118',
+        due: isoToday(14), evalDate: isoToday(26), count: 4, fee: 25, budget: 8800,
+        desc: '도시브랜드 BI/CI 개발, 전시 그래픽·홍보물, 퍼포먼스·디지털 캠페인과 SNS 광고를 묶은 통합 브랜딩 용역의 기술 검토 전문위원을 모집합니다. 브랜드 전략·그래픽 디자인·퍼포먼스 마케팅 실무 경력자 우대.' }),
+      /* ---- v2.3: 전문가 섭외·컨설팅·자문 샘플 (정직원 채용 아님) ---- */
+      mk({ id: 'bn24', cat: EXPERT_CAT, org: '○○공공디지털원', orgType: 'pubinst', field: 'AI·AX·생성형AI', sub: 'AX 전략·컨설팅', regionCode: 'seoul', district: '중구',
+        title: y + ' 공공기관 관리자 대상 AX 전환 리더십 특강(AX 강연) 강연자 섭외', noticeNo: '2027-EXP-014',
+        due: isoToday(12), evalDate: isoToday(24), count: 1, fee: null,
+        tags: ['AX 강연', '사업기획 컨설팅'], expertPeriod: '2027년 2월 중 2시간 특강 1회 (온·오프라인 협의)',
+        desc: '공공기관 관리자 대상 AX(인공지능 전환) 리더십 특강 강연자를 섭외합니다. 공공 AX 로드맵·업무자동화 사례 중심으로 90~120분 강연이 가능한 전문가를 찾습니다.' }),
+      mk({ id: 'bn25', cat: EXPERT_CAT, org: '○○문화관광재단', orgType: 'related', field: '콘텐츠', regionCode: 'gyeonggi', district: '수원시',
+        title: y + ' 지역 콘텐츠 사업 RFP 자문·사업기획 컨설팅 자문위원 섭외', noticeNo: '2027-EXP-019',
+        due: isoToday(18), evalDate: isoToday(30), count: 2, fee: null,
+        tags: ['RFP 자문', '사업기획 컨설팅', '심사/평가위원'], expertPeriod: '2027년 2월~4월 · 월 1회 자문회의(총 3회)',
+        desc: '지역 콘텐츠 지원사업의 제안요청서(RFP) 설계 자문과 사업기획 컨설팅, 지원사업 심사·평가위원 활동을 함께할 전문가를 섭외합니다. 콘텐츠 사업 기획·공모 심사 경력자 우대.' }),
+      /* ---- v2.3: 프로젝트 스태프·프리랜서 단기 섭외 샘플 (정직원 채용 아님) ---- */
+      mk({ id: 'bn26', cat: STAFF_CAT, org: '○○미디어제작사', orgType: 'corp', field: '미디어', regionCode: 'seoul', district: '마포구',
+        title: y + ' 현장 촬영 카메라 오퍼레이터 1일 단기 섭외', noticeNo: '2027-STF-021',
+        due: isoToday(10), evalDate: isoToday(15), count: 1, fee: null,
+        position: '카메라 오퍼레이터', workDate: isoToday(21), workPeriod: isoToday(21) + ' 09:00~18:00 (1일) · 협의 가능',
+        dayRate: '일당 25만~35만원', positions: ['카메라 오퍼레이터', '조명·음향 기사'],
+        desc: '기업 홍보영상 현장 촬영을 함께할 카메라 오퍼레이터(프리랜서)를 단기 섭외합니다. 시네마 카메라 운용 경험자 우대, 장비는 현장 지급.' }),
+      mk({ id: 'bn27', cat: STAFF_CAT, org: '○○전시연출사', orgType: 'corp', field: '미디어아트', regionCode: 'busan', district: '해운대구',
+        title: y + ' 전시 오프닝 프로젝션 맵핑 기사(설치·캘리브레이션) 단기 섭외', noticeNo: '2027-STF-024',
+        due: isoToday(13), evalDate: isoToday(18), count: 2, fee: null,
+        position: '프로젝션 맵핑 기사', workDate: isoToday(24), workPeriod: isoToday(24) + '~' + isoToday(26) + ' (3일) · 설치·리허설 포함',
+        dayRate: '일당 30만~45만원', positions: ['프로젝션 맵핑 기사', '현장 스태프'],
+        desc: '전시 오프닝 프로젝션 맵핑 설치·캘리브레이션·리허설을 맡을 맵핑 기사를 단기 섭외합니다. 매핑 프로그램(Resolume 등) 운용과 프로젝터 설치 경험자 우대.' }),
+      mk({ id: 'bn28', cat: STAFF_CAT, org: '○○브랜드채널', orgType: 'corp', field: '유튜브·SNS 콘텐츠 제작', regionCode: 'gyeonggi', district: '성남시',
+        title: y + ' 브랜드 유튜브 쇼츠·릴스 유튜브 편집자 주 3일 단기 섭외', noticeNo: '2027-STF-027',
+        due: isoToday(16), evalDate: isoToday(21), count: 1, fee: null,
+        position: '유튜브 편집자', workDate: isoToday(27), workPeriod: isoToday(27) + '부터 4주 · 주 3일(협의)',
+        dayRate: '일당 18만~28만원', positions: ['유튜브 편집자'],
+        desc: '브랜드 유튜브 쇼츠·인스타 릴스 편집을 맡을 프리랜서 유튜브 편집자를 단기 섭외합니다. 프리미어·파이널컷·애프터이펙트 활용과 자막·썸네일 작업 가능자.' })
     ];
   }
   function allNotices() { return sampleNotices().concat(store.boardNotices || []); }
@@ -2136,7 +2202,7 @@
   function renderBoardFieldChips() {
     const box = $('board-field-chips');
     if (!box) return;
-    const chips = [{ name: '전체', label: '전체' }].concat(FIELDS10.map((f) => ({ name: f.name, label: fieldChipLabel(f) })));
+    const chips = [{ name: '전체', label: '전체' }].concat(FIELDS12.map((f) => ({ name: f.name, label: fieldChipLabel(f) })));
     box.innerHTML = '<span class="filter-label">분야</span>' + chips.map((c) =>
       '<button type="button" class="filter-chip' + (c.name === boardField ? ' active' : '') + '" data-board-field="' + esc(c.name) + '" aria-pressed="' + (c.name === boardField) + '">' + esc(c.label) + '</button>'
     ).join('');
@@ -2161,7 +2227,7 @@
       if (boardDeadline === 'urgent' && !n.dd.urgent) return false;
       if (boardDeadline === 'closed' && n.dd.open) return false;
       if (store.boardMineOnly && !n.mine) return false;
-      if (q && (n.title + ' ' + n.org + ' ' + n.noticeNo + ' ' + n.field + ' ' + (n.sub || '') + ' ' + (n.cat || '')).toLowerCase().indexOf(q) < 0) return false;
+      if (q && (n.title + ' ' + n.org + ' ' + n.noticeNo + ' ' + n.field + ' ' + (n.sub || '') + ' ' + (n.cat || '') + ' ' + ((n.tags || []).join(' ')) + ' ' + (n.position || '') + ' ' + ((n.positions || []).join(' ')) + ' ' + (n.dayRate || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     list.sort((a, b) => {
@@ -2173,7 +2239,54 @@
     });
     return list;
   }
+  function isExpertNotice(n) { return !!n && n.cat === EXPERT_CAT; }
+  function isStaffNotice(n) { return !!n && n.cat === STAFF_CAT; }
+  function serviceCardHtml(n) {
+    const dd = n.dd || ddayInfo(n.due);
+    const regionName = regionLabel(n.regionCode) || '';
+    const staff = isStaffNotice(n);
+    const bookmarked = store.boardBookmarks.includes(n.id);
+    const badges = [];
+    if (n.mine) badges.push('<span class="pill ink">내가 등록</span>');
+    if (n.sample) badges.push('<span class="pill soft">샘플</span>');
+    if (n.pinned) badges.push('<span class="pill blue">상단 노출</span>');
+    if (n.urgent && dd.open) badges.push('<span class="pill warn">긴급</span>');
+    const tags = (n.tags && n.tags.length) ? n.tags : (staff ? (n.positions || (n.position ? [n.position] : [])) : []);
+    const positions = staff ? (n.positions || (n.position ? [n.position] : [])) : [];
+    const meta = staff
+      ? '<dl class="notice-meta">' +
+          '<div><dt>투입일</dt><dd>' + esc(n.workDate || n.due) + '</dd></div>' +
+          '<div><dt>포지션</dt><dd>' + esc(positions.join(' · ')) + '</dd></div>' +
+          '<div><dt>지역</dt><dd>' + esc(regionName + ' ' + (n.district || '')) + '</dd></div>' +
+          '<div><dt>일당 범위</dt><dd>' + esc(n.dayRate || '별도 협의') + '</dd></div>' +
+          '<div><dt>근무 기간</dt><dd>' + esc(n.workPeriod || '') + '</dd></div>' +
+          '<div><dt>모집 마감</dt><dd>' + esc(n.due) + '</dd></div>' +
+        '</dl>'
+      : '<dl class="notice-meta">' +
+          '<div><dt>활동 일정</dt><dd>' + esc(n.expertPeriod || '별도 협의') + '</dd></div>' +
+          '<div><dt>지역</dt><dd>' + esc(regionName + ' ' + (n.district || '')) + '</dd></div>' +
+          '<div><dt>섭외 인원</dt><dd>' + esc(n.count || 1) + '명</dd></div>' +
+          '<div><dt>섭외 조건</dt><dd>별도 협의 · 맞춤 견적</dd></div>' +
+          '<div><dt>모집 마감</dt><dd>' + esc(n.due) + '</dd></div>' +
+          '<div><dt>공고번호</dt><dd>' + esc(n.noticeNo) + '</dd></div>' +
+        '</dl>';
+    return '<article class="notice-card service-card ' + (staff ? 'staff-card' : 'expert-card') + (dd.open ? '' : ' is-closed') + '" data-notice-id="' + esc(n.id) + '" data-cat="' + esc(n.cat) + '" data-service-kind="' + (staff ? 'staff' : 'expert') + '">' +
+      '<div class="notice-top"><span class="pill notice-cat">' + esc(staff ? '프로젝트 스태프' : '전문가 섭외') + '</span><span class="notice-org">' + esc(n.org) + '</span>' + badges.join('') +
+        '<span class="notice-dday ' + dd.cls + '">' + esc(dd.label) + '</span></div>' +
+      '<h3 class="notice-title">' + esc(n.title) + '</h3>' +
+      '<div class="tag-row"><span class="tag hot">' + esc(n.field) + '</span>' + tags.map((t) => '<span class="tag sub">' + esc(t) + '</span>').join('') + '<span class="tag">' + esc(EVAL_ORG_NAMES[n.orgType] || '발주기관') + '</span></div>' +
+      meta +
+      '<p class="notice-desc">' + esc(n.desc || '') + '</p>' +
+      '<p class="service-note">' + (staff ? '단기·프리랜서 용역 섭외이며 근로계약·채용 알선이 아닙니다.' : '위촉·자문·용역 섭외이며 근로계약·채용 알선이 아닙니다.') + '</p>' +
+      '<div class="notice-actions">' +
+        '<button type="button" class="btn btn-primary btn-sm" data-service-request="' + esc(n.id) + '" data-service-kind="' + (staff ? 'staff' : 'expert') + '">' + (dd.open ? '섭외 요청하기 →' : '섭외 요청 양식 보기') + '</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-notice-detail="' + esc(n.id) + '">공고 상세</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm bookmark-btn' + (bookmarked ? ' on' : '') + '" data-board-bookmark="' + esc(n.id) + '">' + (bookmarked ? '★ 관심' : '☆ 관심') + '</button>' +
+      '</div>' +
+    '</article>';
+  }
   function noticeCardHtml(n) {
+    if (isExpertNotice(n) || isStaffNotice(n)) return serviceCardHtml(n);
     const dd = n.dd || ddayInfo(n.due);
     const regionName = regionLabel(n.regionCode) || '';
     const applied = (store.applications || []).some((a) => a.noticeId === n.id);
@@ -2228,25 +2341,51 @@
     if (!list.length) { grid.innerHTML = ''; if (empty) empty.hidden = false; return; }
     if (empty) empty.hidden = true;
     grid.innerHTML = list.map(noticeCardHtml).join('');
+    renderServiceRequests();
   }
   function renderHomeSponsor() {
     const el = $('home-sponsor');
     if (el) {
       el.innerHTML = '<span class="sc-label">AD · 스폰서 구좌</span>' +
-        '<span class="sc-text"><b>히어로 스폰서 구좌</b> — 장비·렌탈·대관·AI 툴 업체 고정 배너. 월 20만~50만 원 문의형.</span>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="히어로/공고판 네이티브 스폰서 카드">구좌 문의</button>';
+        '<span class="sc-text"><b>히어로 스폰서 구좌</b> — 장비·렌탈·대관·AI 툴 업체 고정 배너. <b>별도 협의 · 맞춤 제안</b>.</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="B2B 광고·스폰서">구좌 문의</button>';
     }
     const b = $('board-sponsor');
     if (b) {
       b.innerHTML = '<div class="sponsor-cta" style="margin-top:0"><span class="sc-label">AD · 스폰서드</span>' +
-        '<div class="sc-text"><b>공고판 스폰서 카드</b> — 월 20만~50만 원 문의형</div>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="히어로/공고판 네이티브 스폰서 카드">구좌 문의</button></div>';
+        '<div class="sc-text"><b>공고판 스폰서 카드</b> — <b>별도 협의 · 맞춤 제안</b></div>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="B2B 광고·스폰서">구좌 문의</button></div>';
     }
   }
   function openNoticeSheet(id) {
     const n = findNotice(id);
     if (!n) return;
     const dd = ddayInfo(n.due);
+    if (isExpertNotice(n) || isStaffNotice(n)) {
+      const staff = isStaffNotice(n);
+      const tags = (n.tags && n.tags.length) ? n.tags : (n.positions || [n.position]);
+      const html = '<div class="maker-detail-head"><div><span class="eyebrow">' + esc(n.cat) + ' · ' + esc(n.field) + ' · ' + esc(EVAL_ORG_NAMES[n.orgType] || '발주기관') + '</span>' +
+        '<h4>' + esc(n.title) + '</h4>' +
+        '<span class="maker-region">' + esc(n.org) + ' · 공고번호 ' + esc(n.noticeNo) + ' · 마감 ' + esc(n.due) + ' (' + esc(dd.label) + ')</span></div></div>' +
+        '<div class="maker-detail-block">' +
+          '<b>지역</b> ' + esc(regionLabel(n.regionCode) + ' ' + (n.district || '')) + '<br>' +
+          '<b>분야</b> ' + esc(n.field) + ' · <b>역량·포지션 태그</b> ' + tags.map(esc).join(' · ') + '<br>' +
+          (staff
+            ? '<b>투입일</b> ' + esc(n.workDate || n.due) + ' · <b>근무 기간</b> ' + esc(n.workPeriod || '') + ' · <b>일당 범위</b> ' + esc(n.dayRate || '별도 협의') + ' · <b>모집 인원</b> ' + esc(n.count || 1) + '명<br>'
+            : '<b>활동 일정</b> ' + esc(n.expertPeriod || '별도 협의') + ' · <b>섭외 인원</b> ' + esc(n.count || 1) + '명 · <b>섭외 조건</b> 별도 협의 · 맞춤 견적<br>') +
+          '<b>안내</b> ' + esc(n.desc || '') + '<br>' +
+          '<b>중개 안내</b> ' + esc(DEAL_DISCLAIMER) + ' 위촉·계약·대금 지급은 당사자 간 직접 진행합니다.' +
+        '</div>' +
+        '<div class="sheet-actions" style="margin-top:14px">' +
+          '<button type="button" class="btn btn-primary" data-sheet-service="' + esc(n.id) + '" data-service-kind="' + (staff ? 'staff' : 'expert') + '">섭외 요청하기 →</button>' +
+        '</div>' +
+        '<p class="sheet-note">' + (n.sample ? '※ 시연용 샘플 공고입니다. 실제 기관·기업 공고가 아닙니다. ' : '') + '정직원 채용(구인구직) 공고가 아닙니다.</p>';
+      openSheet('공고 상세', html);
+      const sb = $('sheet-body');
+      const sv = sb.querySelector('[data-sheet-service]');
+      if (sv) sv.addEventListener('click', () => { const nid = sv.dataset.sheetService; const kind = sv.dataset.serviceKind; closeSheet(); setTimeout(() => openServiceRequestSheet(nid, kind), 220); });
+      return;
+    }
     const applied = (store.applications || []).some((a) => a.noticeId === n.id);
     const html = '<div class="maker-detail-head"><div><span class="eyebrow">' + esc(n.cat || '제안서평가위원') + ' · ' + esc(n.field) + (n.sub ? ' · ' + esc(n.sub) : '') + ' · ' + esc(EVAL_ORG_NAMES[n.orgType] || '발주기관') + '</span>' +
       '<h4>' + esc(n.title) + '</h4>' +
@@ -2278,7 +2417,7 @@
   }
   function openNoticeForm() {
     const regionOptions = Object.keys(REGIONS).map((k) => '<option value="' + k + '">' + esc(REGIONS[k].name) + '</option>').join('');
-    const fieldOptions = FIELDS10.map((f) => '<option value="' + esc(f.name) + '">' + esc(f.name) + '</option>').join('');
+    const fieldOptions = FIELDS12.map((f) => '<option value="' + esc(f.name) + '">' + esc(f.name) + '</option>').join('');
     const subOptions = AI_SUBFIELDS.map((s) => '<option value="' + esc(s) + '"></option>').join('');
     const html = '<form id="notice-form" onsubmit="return false;">' +
       '<p class="auth-hint">로그인하면 내 공고 등록 이력과 관심 공고를 계정에 저장할 수 있어요. 지금은 이 브라우저에 임시 저장됩니다. <button type="button" class="link-btn" data-auth-open>로그인</button></p>' +
@@ -2341,7 +2480,7 @@
         cat: val('nf-cat') || NOTICE_CATS[0],
         org, orgType: val('nf-orgtype') || 'gov', title,
         noticeNo: val('nf-no').trim() || '미지정',
-        field: val('nf-field') || FIELD10_NAMES[0],
+        field: val('nf-field') || FIELD12_NAMES[0],
         sub: val('nf-sub').trim(),
         regionCode: val('nf-region') || 'seoul',
         district: (val('nf-district') || '전체'),
@@ -2623,77 +2762,159 @@
   }
 
   /* ---------- 광고·제휴 입점 문의 ---------- */
-  function inquiryProductList() {
-    return ['직접 B2B 스폰서 구좌 (월 20만~50만)', '히어로/공고판 네이티브 스폰서 카드', '카테고리 독점 배너', '뉴스레터 스폰서십', '장비·렌탈 업체 입점·스폰서 구좌', '전문가 연결·리드젠 (AX 강연·컨설팅)', 'AI+인간 하이브리드 검증 리뷰', '기타 제휴'];
+  /* =========================================================
+     8-B) 통합 1:1 문의 (v2.3) — 유형 4종 · 입력 5칸 · 내 문의 내역
+     ========================================================= */
+  const INQ_TYPES = ['B2B 광고·스폰서', '장비·렌탈 입점', '전문가·기관 제휴', '일반 1:1 문의'];
+  const INQ_TYPE_HINTS = {
+    'B2B 광고·스폰서': '히어로·공고판 배너, 카테고리 독점, 뉴스레터 스폰서십 등 스폰서 구좌 제안을 받아 보세요.',
+    '장비·렌탈 입점': '장비·렌탈·대관 업체의 입점과 추천 렌탈 파트너 슬롯 노출을 문의합니다.',
+    '전문가·기관 제휴': 'AX 강연·컨설팅·검증 리뷰 연결, 기관·협회 제휴, 공동 사업을 문의합니다.',
+    '일반 1:1 문의': '서비스 이용, 공고·견적, 가이드 영상 등 그 밖의 문의를 남겨 주세요.'
+  };
+  function inquiryTypeFromProduct(product) {
+    const p = String(product || '');
+    if (INQ_TYPES.indexOf(p) >= 0) return p;
+    if (/렌탈|입점/.test(p)) return '장비·렌탈 입점';
+    if (/스폰서|배너|구좌|뉴스레터|광고/.test(p)) return 'B2B 광고·스폰서';
+    if (/전문가|리드젠|강연|컨설팅|검증 리뷰|제휴/.test(p)) return '전문가·기관 제휴';
+    return '일반 1:1 문의';
   }
-  function openInquirySheet(presetProduct, opts) {
-    const o = opts || {};
-    const cats = ['장비·하드웨어 (LED·디스플레이·음향·조명·서버)', '공간·렌탈·대관·운송 (전시장·렌탈·운송)', 'AI·클라우드 툴', '전문가·강연·컨설팅', '기타'];
-    const products = inquiryProductList();
-    if (presetProduct && products.indexOf(presetProduct) < 0) products.unshift(presetProduct);
-    const prodOptions = products.map((x) => '<option value="' + esc(x) + '"' + (x === presetProduct ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
-    const html = '<form id="inq-form" onsubmit="return false;">' +
-      '<div class="form-grid-2">' +
-        '<div class="field"><label for="inq-company">회사·기관명 *</label><input type="text" id="inq-company" placeholder="예: ○○미디어테크"></div>' +
-        '<div class="field"><label for="inq-name">담당자 성명 *</label><input type="text" id="inq-name" placeholder="예: 홍길동"></div>' +
-      '</div>' +
-      '<div class="field"><label for="inq-contact">연락처 (이메일 또는 전화) *</label><input type="text" id="inq-contact" placeholder="예: name@company.com / 010-0000-0000"></div>' +
-      '<div class="form-grid-2">' +
-        '<div class="field"><label for="inq-cat">업종</label><select id="inq-cat">' + cats.map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') + '</select></div>' +
-        '<div class="field"><label for="inq-product">관심 상품·구좌</label><select id="inq-product">' + prodOptions + '</select></div>' +
-      '</div>' +
-      '<div class="field"><label for="inq-budget">월 예산</label><select id="inq-budget">' +
-        '<option value="미정 · 협의">미정 · 협의</option><option value="월 20만~50만원">월 20만~50만원</option><option value="월 50만~100만원">월 50만~100만원</option><option value="100만원 이상">100만원 이상</option></select></div>' +
-      '<div class="field"><label for="inq-msg">문의 내용</label><textarea id="inq-msg" rows="3" placeholder="노출 희망 기간, 타깃, 캠페인 목표 등을 자유롭게 적어 주세요."></textarea></div>' +
-      '<div class="form-actions"><button type="button" class="btn btn-primary" id="inq-submit">문의 접수하기</button>' +
-      '<button type="button" class="btn btn-ghost" id="inq-cancel">닫기</button></div>' +
-      (o.note ? '<p class="inq-form-note">' + esc(o.note) + '</p>' : '') +
-      '<p class="inq-form-note">※ 프로토타입에서는 문의 내용이 이 브라우저(localStorage)에만 저장되며 외부로 발송되지 않습니다. 실제 접수는 운영자 메일/CRM 연동 후 진행됩니다.</p>' +
-      '</form>';
-    openSheet(o.title || '광고·제휴 입점 문의', html);
-    const body = $('sheet-body');
-    if (o.cat) { const catSel = body.querySelector('#inq-cat'); if (catSel) catSel.value = o.cat; }
-    body.querySelector('#inq-cancel').addEventListener('click', closeSheet);
-    body.querySelector('#inq-submit').addEventListener('click', () => {
-      const company = val('inq-company').trim();
-      const name = val('inq-name').trim();
-      const contact = val('inq-contact').trim();
-      if (!company) { toast('회사·기관명을 입력해 주세요.'); const e = $('inq-company'); if (e) e.focus(); return; }
-      if (!name) { toast('담당자 성명을 입력해 주세요.'); const e = $('inq-name'); if (e) e.focus(); return; }
-      if (!contact) { toast('연락처를 입력해 주세요.'); const e = $('inq-contact'); if (e) e.focus(); return; }
-      const inq = {
-        id: 'INQ-' + Date.now().toString(36).toUpperCase().slice(-6),
-        ts: nowLabel(), company, name, contact,
-        cat: val('inq-cat'), product: val('inq-product'), budget: val('inq-budget'), message: val('inq-msg').trim()
-      };
-      store.inquiries.unshift(inq);
-      if (store.inquiries.length > 30) store.inquiries = store.inquiries.slice(0, 30);
-      saveStore();
-      renderInquiryList();
-      body.innerHTML = '<div class="inq-success"><b>문의가 접수되었습니다.</b>' +
-        '접수번호 <b style="display:inline">' + esc(inq.id) + '</b> · ' + esc(inq.ts) + '<br>' +
-        esc(inq.company) + ' · ' + esc(inq.name) + ' · ' + esc(inq.product) + ' (' + esc(inq.budget) + ')<br>' +
-        '담당자가 입력하신 연락처(' + esc(inq.contact) + ')로 2영업일 내 회신드립니다. <span class="muted">(데모: 이 브라우저에만 저장되며 실제 발송은 없습니다.)</span></div>' +
-        '<div class="sheet-actions" style="margin-top:12px"><button type="button" class="btn btn-primary" id="inq-done">확인</button>' +
-        '<button type="button" class="btn btn-ghost" id="inq-again">내 문의 내역 보기</button></div>';
-      body.querySelector('#inq-done').addEventListener('click', closeSheet);
-      body.querySelector('#inq-again').addEventListener('click', () => { closeSheet(); setTab('biz'); });
-      toast('문의를 접수했습니다. (접수번호 ' + inq.id + ')');
+  function setInquiryType(type) {
+    const t = INQ_TYPES.indexOf(type) >= 0 ? type : '일반 1:1 문의';
+    const sel = $('iq-type');
+    if (sel) sel.value = t;
+    document.querySelectorAll('#inquiry-type-tabs [data-iq-type]').forEach((b) => {
+      const on = b.dataset.iqType === t;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    const hint = $('iq-type-hint');
+    if (hint) hint.textContent = INQ_TYPE_HINTS[t] || '';
+  }
+  function clearInquiryErrors() {
+    ['iq-org', 'iq-contact', 'iq-msg'].forEach((id) => {
+      const el = $(id); if (el) { el.removeAttribute('aria-invalid'); el.classList.remove('invalid'); }
+      const er = $(id + '-error'); if (er) { er.textContent = ''; er.hidden = true; }
+    });
+  }
+  function showInquiryError(id, msg) {
+    const el = $(id); const er = $(id + '-error');
+    if (el) { el.setAttribute('aria-invalid', 'true'); el.classList.add('invalid'); }
+    if (er) { er.textContent = '⚠ ' + msg; er.hidden = false; }
+  }
+  function openInquiryTab(presetProduct, opts) {
+    const o = opts || {};
+    setTab('inquiry');
+    const type = o.type || inquiryTypeFromProduct(presetProduct);
+    setInquiryType(type);
+    if (o.prefill && $('iq-msg') && !$('iq-msg').value.trim()) $('iq-msg').value = o.prefill;
+    if (o.period && $('iq-period')) $('iq-period').value = o.period;
+    const box = $('iq-success'); if (box) box.hidden = true;
+    setTimeout(() => { const t = $('inquiry-form'); if (t) { try { t.scrollIntoView({ block: 'start' }); } catch (e) {} } const f = $('iq-org'); if (f && !f.value.trim()) { try { f.focus({ preventScroll: true }); } catch (e) {} } }, 60);
+  }
+  function submitInquiry() {
+    clearInquiryErrors();
+    const org = val('iq-org').trim();
+    const contact = val('iq-contact').trim();
+    const type = val('iq-type') || INQ_TYPES[0];
+    const period = val('iq-period').trim();
+    const msg = val('iq-msg').trim();
+    let firstBad = null;
+    if (org.length < 2) { showInquiryError('iq-org', '업체/기관명과 담당자를 2자 이상 적어 주세요.'); firstBad = firstBad || 'iq-org'; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) && !/^[0-9+\-()\s]{8,20}$/.test(contact)) { showInquiryError('iq-contact', '연락처를 이메일(name@company.com) 또는 전화번호로 적어 주세요.'); firstBad = firstBad || 'iq-contact'; }
+    if (msg.length < 5) { showInquiryError('iq-msg', '요청 내용을 5자 이상 적어 주세요.'); firstBad = firstBad || 'iq-msg'; }
+    if (firstBad) {
+      const el = $(firstBad); if (el) el.focus();
+      toast('입력하지 않았거나 형식이 맞지 않는 칸을 확인해 주세요.');
+      return false;
+    }
+    const inq = {
+      id: 'INQ-' + Date.now().toString(36).toUpperCase().slice(-6),
+      ts: nowLabel(), type, org, contact, period, message: msg
+    };
+    store.inquiries.unshift(inq);
+    if (store.inquiries.length > 30) store.inquiries = store.inquiries.slice(0, 30);
+    saveStore();
+    renderInquiryList();
+    const box = $('iq-success');
+    if (box) {
+      box.hidden = false;
+      box.innerHTML = '<b>✓ 문의가 접수되었습니다.</b> 접수번호 <b>' + esc(inq.id) + '</b> · ' + esc(inq.ts) + ' · 유형 <b>' + esc(inq.type) + '</b><br>' +
+        '확인 후 <b>맞춤 제안서·미디어킷</b>으로 회신드립니다. <span class="muted">(현재 정적 웹이라 브라우저 임시 저장 · 추후 DB 연결 시 자동 연동)</span><br>' +
+        '<span class="muted">접수 내용: ' + esc(inq.org) + ' · ' + esc(inq.contact) + (inq.period ? ' · 희망 ' + esc(inq.period) : '') + '</span>';
+    }
+    const form = $('inquiry-form');
+    if (form) form.reset();
+    setInquiryType(type);
+    toast('문의를 접수했습니다. (접수번호 ' + inq.id + ')');
+    return true;
   }
   function renderInquiryList() {
     const box = $('inquiry-list');
     if (!box) return;
+    const list = store.inquiries || [];
     const cnt = $('inquiry-count');
-    if (cnt) cnt.textContent = (store.inquiries || []).length + '건';
-    if (!(store.inquiries || []).length) {
-      box.innerHTML = '<p class="muted">아직 접수한 문의가 없습니다. <button type="button" class="link-btn" data-inquiry-open="1">광고·제휴 입점 문의</button>로 구좌를 남겨 보세요.</p>';
+    if (cnt) cnt.textContent = list.length + '건';
+    if (!list.length) {
+      box.innerHTML = '<p class="muted">아직 접수한 문의가 없습니다. 위 <b>1:1 문의</b>에서 남겨 보세요.</p>';
       return;
     }
-    box.innerHTML = store.inquiries.slice(0, 10).map((q) =>
-      '<div class="inq-row"><span><span class="inq-id">' + esc(q.id) + '</span> · <b>' + esc(q.company) + '</b> (' + esc(q.name) + ') · ' + esc(q.product) + ' · ' + esc(q.budget) + (q.message ? '<br><span class="muted">' + esc(q.message) + '</span>' : '') + '</span>' +
-      '<span class="muted small">' + esc(q.ts) + '</span></div>'
-    ).join('');
+    box.innerHTML = list.slice(0, 15).map((q) => {
+      /* v2.2 이전 저장분(company/name/product/budget)도 그대로 보여 준다 */
+      const type = q.type || inquiryTypeFromProduct(q.product);
+      const org = q.org || ((q.company || '') + (q.name ? ' / ' + q.name : ''));
+      const extra = q.period ? ' · 희망 ' + esc(q.period) : (q.product ? ' · ' + esc(q.product) : '');
+      const msg = q.message || '';
+      return '<div class="inq-row" data-inq-id="' + esc(q.id) + '"><span><span class="inq-id">' + esc(q.id) + '</span> · <span class="pill blue">' + esc(type) + '</span> · <b>' + esc(org) + '</b> · ' + esc(q.contact || '') + extra +
+        (msg ? '<br><span class="muted">' + esc(msg) + '</span>' : '') + '</span>' +
+        '<span class="inq-row-side"><span class="muted small">' + esc(q.ts || '') + '</span><button type="button" class="btn btn-ghost btn-sm inq-del" data-inq-delete="' + esc(q.id) + '">삭제</button></span></div>';
+    }).join('');
+  }
+  function deleteInquiry(id, btn) {
+    if (!btn) return;
+    if (btn.dataset.armed !== '1') {
+      btn.dataset.armed = '1'; btn.textContent = '한 번 더 누르면 삭제'; btn.classList.add('armed');
+      setTimeout(() => { if (btn.isConnected && btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.textContent = '삭제'; btn.classList.remove('armed'); } }, 4000);
+      return;
+    }
+    store.inquiries = (store.inquiries || []).filter((q) => q.id !== id);
+    saveStore(); renderInquiryList(); toast('문의를 삭제했습니다.');
+  }
+  function initInquiry() {
+    const tabs = $('inquiry-type-tabs');
+    if (tabs) tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-iq-type]'); if (b) setInquiryType(b.dataset.iqType); });
+    const sel = $('iq-type');
+    if (sel) sel.addEventListener('change', () => setInquiryType(sel.value));
+    const sub = $('iq-submit'); if (sub) sub.addEventListener('click', submitInquiry);
+    const rst = $('iq-reset');
+    if (rst) rst.addEventListener('click', () => {
+      if (rst.dataset.armed === '1') {
+        rst.dataset.armed = ''; rst.textContent = '입력 초기화'; rst.classList.remove('armed');
+        const f = $('inquiry-form'); if (f) f.reset();
+        clearInquiryErrors(); const box = $('iq-success'); if (box) box.hidden = true;
+        setInquiryType('일반 1:1 문의'); toast('입력란을 초기화했습니다.');
+      } else {
+        rst.dataset.armed = '1'; rst.textContent = '한 번 더 누르면 초기화'; rst.classList.add('armed');
+        setTimeout(() => { if (rst.isConnected && rst.dataset.armed === '1') { rst.dataset.armed = ''; rst.textContent = '입력 초기화'; rst.classList.remove('armed'); } }, 4000);
+      }
+    });
+    ['iq-org', 'iq-contact', 'iq-msg'].forEach((id) => {
+      const el = $(id); if (!el) return;
+      el.addEventListener('input', () => { if (el.classList.contains('invalid')) { el.classList.remove('invalid'); el.removeAttribute('aria-invalid'); const er = $(id + '-error'); if (er) er.hidden = true; } });
+      el.addEventListener('blur', () => {
+        if (!el.value.trim()) return;
+        if (id === 'iq-org' && el.value.trim().length < 2) showInquiryError('iq-org', '업체/기관명과 담당자를 2자 이상 적어 주세요.');
+        if (id === 'iq-contact') { const v = el.value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && !/^[0-9+\-()\s]{8,20}$/.test(v)) showInquiryError('iq-contact', '연락처를 이메일(name@company.com) 또는 전화번호로 적어 주세요.'); }
+        if (id === 'iq-msg' && el.value.trim().length < 5) showInquiryError('iq-msg', '요청 내용을 5자 이상 적어 주세요.');
+      });
+    });
+    document.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-inq-delete]');
+      if (d) deleteInquiry(d.dataset.inqDelete, d);
+    });
+    const box = $('iq-success');
+    if (box) box.addEventListener('click', () => { box.hidden = true; });
   }
 
   /* ---------- 수익 모델: B2B 2트랙 (스폰서 구좌 · 전문가 연결 리드젠) ---------- */
@@ -2703,17 +2924,17 @@
     const axes = [
       {
         kicker: 'TRACK 01 · 직접 B2B', hl: true, title: '직접 B2B 스폰서 구좌',
-        price: '월 20만~50만원 <small>/ 문의형</small>',
-        list: [['장비·렌탈·대관·AI 툴 업체 고정 배너', '월 20만~50만원'], ['히어로·공고판·뉴스레터 지면', '문의'], ['기간·지면 맞춤', '문의']],
-        desc: '장비·렌탈·대관·AI 툴 업체의 고정 배너. 월 20만~50만 원 문의형.',
-        product: '직접 B2B 스폰서 구좌', cta: '구좌 문의'
+        price: '별도 협의 · 맞춤 제안',
+        list: [['장비·렌탈·대관·AI 툴 업체 고정 배너', '별도 협의'], ['히어로·공고판·뉴스레터 지면', '별도 협의'], ['기간·지면 맞춤 캠페인', '맞춤 제안']],
+        desc: '장비·렌탈·대관·AI 툴 업체의 고정 배너. 지면과 기간에 맞춰 별도 협의·맞춤 제안으로 안내합니다.',
+        product: 'B2B 광고·스폰서', cta: '구좌 문의'
       },
       {
         kicker: 'TRACK 02 · 전문가 연결', hl: false, title: '전문가 연결 · 리드젠',
-        price: '건당 4.9만~9.9만원 <small>/ 문의형</small>',
-        list: [['AX 강연·컨설팅 연결', '건당 4.9만~9.9만원'], ['AI+인간 하이브리드 검증 리뷰', '건당 4.9만~9.9만원'], ['성사 시 건당 과금', '문의형']],
-        desc: 'AX 강연·컨설팅과 AI+인간 하이브리드 검증 리뷰를 전문가에게 연결합니다. 건당 4.9만~9.9만 원 문의형.',
-        product: '전문가 연결·리드젠 (AX 강연·컨설팅·검증 리뷰)', cta: '연결 문의'
+        price: '별도 협의 · 맞춤 견적',
+        list: [['AX 강연·컨설팅 연결', '별도 협의'], ['AI+인간 하이브리드 검증 리뷰', '별도 협의'], ['성사 시 맞춤 정산', '맞춤 견적']],
+        desc: 'AX 강연·컨설팅과 AI+인간 하이브리드 검증 리뷰를 전문가에게 연결합니다. 건별로 별도 협의·맞춤 견적으로 진행합니다.',
+        product: '전문가·기관 제휴', cta: '연결 문의'
       }
     ];
     box.innerHTML = axes.map((a) =>
@@ -2733,10 +2954,10 @@
     const groups = [
       { cat: 'SPONSOR 01 · 장비·렌탈·대관', title: '장비·디스플레이·음향·조명 · 렌탈·대관·운송',
         desc: '발주처·제작사가 견적·현장 단계에서 바로 보는 고정 배너.',
-        product: '히어로/공고판 네이티브 스폰서 카드' },
+        product: 'B2B 광고·스폰서' },
       { cat: 'SPONSOR 02 · AI·툴', title: 'AI 콘텐츠·클라우드·SaaS 툴',
         desc: 'RFP·제안서·콘텐츠 제작 도구를 쓰는 실무자에게 노출.',
-        product: '카테고리 독점 배너' }
+        product: 'B2B 광고·스폰서' }
     ];
     box.innerHTML = groups.map((g) =>
       '<div class="advertiser-card">' +
@@ -2744,10 +2965,10 @@
       '<h4>' + esc(g.title) + '</h4>' +
       '<p>' + esc(g.desc) + '</p>' +
       '<ul class="axis-list">' +
-        '<li>히어로·공고판 고정 배너 <span>월 20만~50만원</span></li>' +
-        '<li>카테고리 독점·뉴스레터 <span>월 20만~50만원</span></li>' +
+        '<li>히어로·공고판 고정 배너 <span>별도 협의</span></li>' +
+        '<li>카테고리 독점·뉴스레터 <span>별도 협의</span></li>' +
       '</ul>' +
-      '<div class="adv-price">월 20만~50만원 · 문의형</div>' +
+      '<div class="adv-price">별도 협의 · 맞춤 제안</div>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-inquiry-open="1" data-inquiry-product="' + esc(g.product) + '">구좌 문의</button>' +
       '</div>'
     ).join('');
@@ -3128,7 +3349,7 @@
       const b = e.target.closest('[data-rental-inquiry]');
       if (!b) return;
       const v = RENTAL_VENDORS.find((x) => x.id === b.dataset.rentalInquiry);
-      if (v) openInquirySheet('렌탈 견적 문의 — ' + v.name, { cat: '공간·렌탈·대관·운송 (전시장·렌탈·운송)', title: '장비 렌탈 견적 문의', note: RENTAL_DISCLAIMER });
+      if (v) openInquiryTab('일반 1:1 문의', { type: '일반 1:1 문의', prefill: '렌탈 견적 문의 — ' + v.name + ' (' + v.region + ' ' + v.district + ')' + '\n' + '희망 장비: ', period: v.region + ' ' + v.district });
     });
   }
 
@@ -3351,7 +3572,9 @@
       const ao = e.target.closest('[data-auth-open]');
       if (ao) { e.preventDefault(); openAuthModal(); return; }
       const inq = e.target.closest('[data-inquiry-open]');
-      if (inq) { openInquirySheet(inq.dataset.inquiryProduct || ''); return; }
+      if (inq) { e.preventDefault(); openInquiryTab(inq.dataset.inquiryProduct || ''); return; }
+      const srv = e.target.closest('[data-service-request]');
+      if (srv) { e.preventDefault(); openServiceRequestSheet(srv.dataset.serviceRequest, srv.dataset.serviceKind || 'expert'); return; }
       const fl = e.target.closest('[data-field-link]');
       if (fl) { boardField = fl.dataset.fieldLink; boardDeadline = 'open'; const dl = $('board-deadline'); if (dl) dl.value = 'open'; renderBoardFieldChips(); renderBoard(); setTab('board'); return; }
     });
@@ -3365,6 +3588,8 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (authOpen) { closeAuthModal(); return; }
+        if (typeof a11yOpen !== 'undefined' && a11yOpen) { closeA11yPanel(); return; }
+        if (typeof ahOpen !== 'undefined' && ahOpen) { closeAiHelper(); return; }
         closeSheet(); closeChat(); closeApplyDrawer();
       }
     });
@@ -3429,11 +3654,451 @@
     initRental();
     renderRentalPartner();
     renderRental();
+    /* v2.3 모듈 */
+    initInquiry();
+    renderInquiryList();
+    renderServiceRequests();
+    initA11y();
+    initAiHelper();
+    initLang();
 
     const hash = (location.hash || '').replace('#', '');
     if (hash && $('tab-' + hash)) setTab(hash);
 
     registerServiceWorker();
+  }
+
+
+  /* =========================================================
+     11) v2.3 — 빠른 섭외 요청 (전문가·단기 스태프) · 다국어 · 접근성 · AI 도우미
+     ========================================================= */
+
+  /* ---------- 11-A) 빠른 섭외 요청 ---------- */
+  function serviceRequestContext(noticeId, kind) {
+    const n = findNotice(noticeId) || {};
+    const k = kind === 'staff' ? 'staff' : 'expert';
+    return {
+      kind: k, noticeId: noticeId,
+      noticeTitle: n.title || '자유 섭외 요청',
+      org: n.org || '', field: n.field || '',
+      label: k === 'staff' ? '프로젝트 스태프·프리랜서 단기 섭외 요청' : '전문가 섭외·컨설팅·자문 요청'
+    };
+  }
+  function srvShowError(id, msg) {
+    const el = $(id); const er = $(id + '-error');
+    if (el) { el.setAttribute('aria-invalid', 'true'); el.classList.add('invalid'); }
+    if (er) { er.textContent = '⚠ ' + msg; er.hidden = false; }
+  }
+  function openServiceRequestSheet(noticeId, kind) {
+    const ctx = serviceRequestContext(noticeId, kind);
+    const staff = ctx.kind === 'staff';
+    const html = '<form id="srv-form" novalidate onsubmit="return false;">' +
+      '<div class="srv-ctx"><span class="pill blue">' + esc(ctx.label) + '</span><p class="muted small">' + esc(ctx.noticeTitle) + (ctx.org ? ' · ' + esc(ctx.org) : '') + '</p></div>' +
+      '<div class="field"><label for="srv-org">① 요청 기관·담당자 *</label><input type="text" id="srv-org" placeholder="예: ○○문화재단 / 김담당"><p class="field-error" id="srv-org-error" role="alert" hidden></p></div>' +
+      '<div class="field"><label for="srv-contact">② 연락처 (이메일/전화) *</label><input type="text" id="srv-contact" placeholder="예: name@org.kr 또는 010-0000-0000"><p class="field-error" id="srv-contact-error" role="alert" hidden></p></div>' +
+      '<div class="field"><label for="srv-when">③ ' + (staff ? '투입일·근무 기간' : '희망 일정·기간') + '</label><input type="text" id="srv-when" placeholder="' + (staff ? '예: 2027-02-05 09:00~18:00 (1일)' : '예: 2027년 2월 중 2시간 특강') + '"></div>' +
+      '<div class="field"><label for="srv-msg">④ 요청 내용</label><textarea id="srv-msg" rows="3" placeholder="' + (staff ? '필요한 포지션·인원·현장 조건을 간단히 적어 주세요.' : '섭외 배경·역량 요건·예산 범위를 간단히 적어 주세요.') + '"></textarea></div>' +
+      '<div class="form-actions"><button type="button" class="btn btn-primary" id="srv-submit">섭외 요청 보내기</button><button type="button" class="btn btn-ghost" id="srv-cancel">닫기</button></div>' +
+      '<p class="hint">' + esc(DEAL_DISCLAIMER) + ' 요청 내용은 이 브라우저(localStorage)에만 저장되는 데모입니다.</p>' +
+      '</form>';
+    openSheet(ctx.label, html);
+    const body = $('sheet-body');
+    body.querySelector('#srv-cancel').addEventListener('click', closeSheet);
+    body.querySelector('#srv-submit').addEventListener('click', () => {
+      const org = val('srv-org').trim(), contact = val('srv-contact').trim();
+      let bad = null;
+      if (org.length < 2) { srvShowError('srv-org', '요청 기관과 담당자를 2자 이상 적어 주세요.'); bad = bad || 'srv-org'; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) && !/^[0-9+\-()\s]{8,20}$/.test(contact)) { srvShowError('srv-contact', '연락처를 이메일 또는 전화번호로 적어 주세요.'); bad = bad || 'srv-contact'; }
+      if (bad) { const el = $(bad); if (el) el.focus(); return; }
+      const req = {
+        id: 'SRV-' + Date.now().toString(36).toUpperCase().slice(-6), ts: nowLabel(),
+        kind: ctx.kind, noticeId: ctx.noticeId, noticeTitle: ctx.noticeTitle,
+        org, contact, when: val('srv-when').trim(), message: val('srv-msg').trim()
+      };
+      store.serviceRequests.unshift(req);
+      if (store.serviceRequests.length > 30) store.serviceRequests = store.serviceRequests.slice(0, 30);
+      saveStore();
+      renderServiceRequests();
+      body.innerHTML = '<div class="inq-success"><b>✓ 섭외 요청이 접수되었습니다.</b> 접수번호 <b>' + esc(req.id) + '</b> · ' + esc(req.ts) + '<br>' +
+        esc(req.noticeTitle) + '<br><span class="muted">(데모: 이 브라우저에만 저장되며 실제 발송은 없습니다. 위촉·계약·대금은 당사자 간 직접 진행합니다.)</span></div>' +
+        '<div class="sheet-actions" style="margin-top:12px"><button type="button" class="btn btn-primary" id="srv-done">확인</button></div>';
+      body.querySelector('#srv-done').addEventListener('click', closeSheet);
+      toast('섭외 요청을 접수했습니다. (' + req.id + ')');
+    });
+  }
+  function renderServiceRequests() {
+    const box = $('service-request-list');
+    if (!box) return;
+    const list = store.serviceRequests || [];
+    const cnt = $('service-request-count');
+    if (cnt) cnt.textContent = list.length + '건';
+    if (!list.length) {
+      box.innerHTML = '<p class="muted">아직 보낸 섭외 요청이 없습니다. 전문가 섭외·단기 스태프 카드에서 <b>섭외 요청</b>을 눌러 짧게 요청해 보세요.</p>';
+      return;
+    }
+    box.innerHTML = list.slice(0, 12).map((r) =>
+      '<div class="inq-row"><span><span class="inq-id">' + esc(r.id) + '</span> · <span class="pill ' + (r.kind === 'staff' ? 'amber' : 'blue') + '">' + (r.kind === 'staff' ? '단기 스태프' : '전문가 섭외') + '</span> · <b>' + esc(r.org) + '</b> · ' + esc(r.contact) +
+      (r.when ? ' · 희망 ' + esc(r.when) : '') + '<br><span class="muted">' + esc(r.noticeTitle) + (r.message ? ' — ' + esc(r.message) : '') + '</span></span>' +
+      '<span class="muted small">' + esc(r.ts) + '</span></div>'
+    ).join('');
+  }
+
+  /* ---------- 11-B) 다국어 (KO · EN · JA · ZH) ---------- */
+  const LANG_KEY = 'lumenmatch_lang_v1';
+  const I18N_KEYS = {
+    en: {
+      nav_home: 'Home', nav_board: 'Notices', nav_quote: 'Quote · RFP', nav_match: 'Match · Chat', nav_rental: 'Equipment', nav_eval: 'Evaluators', nav_biz: 'Revenue', nav_inquiry: '1:1 Inquiry', nav_about: 'About',
+      tabbar_home: 'Home', tabbar_board: 'Notices', tabbar_quote: 'Quote', tabbar_match: 'Match', tabbar_rental: 'Rental', tabbar_evaluator: 'Panel', tabbar_biz: 'Revenue',
+      btn_login: 'Sign in', btn_install: 'Install app',
+      hero_eyebrow: 'LumenMatch · 12 professional fields · Public evaluation hub',
+      hero_h1: 'From media to AI & branding,<br><em>commission</em> it in one place.',
+      hero_lead: 'Quotes, RFPs, maker matching, evaluator notices and expert / short-term crew booking across 12 fields in one flow. Pick your client type and the contract method and documents adapt automatically.',
+      hero_cta_quote: 'Start a standard quote', hero_cta_board: 'See evaluator notices',
+      hero_proto_summary: 'About this prototype', hero_proto_body: 'Makers, references, notices and ad data are demo samples. Real payment, contracts and external delivery are not connected.',
+      act_quote: 'Standard quote', act_biz: 'Revenue & ads model',
+      guide_eyebrow: 'Guide video · 40 sec', guide_title: '40 seconds is enough to start',
+      guide_desc: 'From finding notices to quotes & RFPs, expert and short-term crew booking, and 1:1 inquiry — shown on the real LumenMatch screens in order.',
+      guide_point1: 'Narration and subtitles play together. Pause and follow along if you like.',
+      guide_point2: 'You can also ask the <b>AI helper</b> at the bottom right — it points you straight to the right tab.',
+      guide_download: 'Download the guide video',
+      board_title: 'Evaluator · expert · short-term crew notices',
+      board_lead: 'Filter by type, field, region and deadline, then <b>apply in one click</b> or <b>send a booking request</b>. <span class="muted">※ Includes sample notices.</span>',
+      biz_eyebrow: 'Revenue model', biz_title: 'Revenue comes from two B2B tracks',
+      biz_lead: 'Notices, evaluator application & evidence automation, standard quotes and RFP drafting are provided as one flow. Revenue comes from two inquiry-based B2B tracks. Prices are not published — we share <b>a tailored proposal after consultation</b>.',
+      biz_cta: 'Send a 1:1 inquiry',
+      inq_eyebrow: '1:1 Inquiry board', inq_title: 'Ads, listing, partnership and general inquiries in one place',
+      inq_lead: 'Pick an inquiry type and fill in just five fields. We will reply with a tailored proposal and media kit.',
+      inq_back_biz: 'See revenue & ads structure', inq_f1: '① Company / institution · contact person <span class="req">*</span>', inq_f2: '② Contact (email / phone) <span class="req">*</span>',
+      inq_f3: '③ Inquiry type', inq_f4: '④ Preferred location · period (optional)', inq_f5: '⑤ Your request <span class="req">*</span>',
+      inq_submit: 'Submit inquiry', inq_reset: 'Clear form',
+      inq_note: 'This static site stores your inquiry in this browser (localStorage) for now and will sync automatically once a database is connected. Nothing is sent externally.',
+      inq_side_title: 'What happens after you submit?', inq_side_1: 'A <b>reference number</b> is issued immediately and saved under <b>My inquiries</b>.',
+      inq_side_2: 'We review it and reply with a <b>tailored proposal · media kit</b>.', inq_side_3: 'Sponsor and partnership pricing is not published — we share <b>a tailored proposal after consultation</b>.',
+      inq_side_4: 'Expert matching and advisory are arranged as <b>a tailored quote after consultation</b>.', inq_history_title: 'My 1:1 inquiries',
+      footer_tagline: '— 12 fields (media, content, immersive, exhibition, media art, spatial, pop-up, AI·AX, live streaming, YouTube·SNS, web·app·data, branding·design·marketing) integrated matching & public evaluation hub',
+      footer_inquiry: '1:1 Inquiry', footer_guide: 'Guide video', footer_meta: 'PWA · offline cache · no payment · data in localStorage',
+      a11y_eyebrow: 'Accessibility', a11y_title: 'Accessibility settings', a11y_font: '① Text size', a11y_contrast: '② High contrast', a11y_underline: '③ Underline links', a11y_motion: '④ Reduce motion',
+      a11y_reset: 'Reset accessibility settings', a11y_done: 'Done', a11y_note: 'Settings are saved in this browser. Status is always shown with icons and text as well as colour.',
+      ah_title: 'AI helper', ah_sub: 'Quick answers on how to use LumenMatch', ah_send: 'Ask', ah_toggle: 'AI helper'
+    },
+    ja: {
+      nav_home: 'ホーム', nav_board: '公募', nav_quote: '見積・RFP', nav_match: 'マッチング', nav_rental: '機材レンタル', nav_eval: '評価委員', nav_biz: '収益・広告', nav_inquiry: '1:1 お問い合わせ', nav_about: '検証・案内',
+      tabbar_home: 'ホーム', tabbar_board: '公募', tabbar_quote: '見積', tabbar_match: 'マッチ', tabbar_rental: 'レンタル', tabbar_evaluator: '委員', tabbar_biz: '収益',
+      btn_login: 'ログイン', btn_install: 'アプリをインストール',
+      hero_eyebrow: 'LumenMatch · 12分野 統合マッチング · 公共評価ハブ',
+      hero_h1: 'メディアからAI・ブランディングまで、<br>発注を<em>ひとつの場所で</em>。',
+      hero_lead: '12分野の見積・RFP・制作会社マッチング・評価委員公募・専門家／短期スタッフの手配をひとつの流れに。発注者タイプを選ぶと契約方式と書類が自動で変わります。',
+      hero_cta_quote: '標準見積を始める', hero_cta_board: '評価委員の公募を見る',
+      hero_proto_summary: 'プロトタイプについて', hero_proto_body: '制作会社・実績・公募・広告データはデモ用サンプルです。実際の決済・契約・外部送信は接続されていません。',
+      act_quote: '標準見積', act_biz: '収益・広告モデル',
+      guide_eyebrow: 'ガイド動画 · 40秒', guide_title: '初めてでも40秒で十分です',
+      guide_desc: '公募探し → 見積・RFP → 専門家・短期スタッフ手配 → 1:1お問い合わせまで、実際の画面で順番に案内します。',
+      guide_point1: '音声と字幕が同時に流れます。止めて真似しながらご覧ください。',
+      guide_point2: '右下の <b>AIアシスタント</b> に聞いても、すぐに案内します。',
+      guide_download: 'ガイド動画をダウンロード',
+      board_title: '評価委員・専門家・短期スタッフの公募',
+      board_lead: '種類・分野・地域・締切で絞り込み、カードから<b>ワンクリック応募</b>や<b>手配依頼</b>ができます。<span class="muted">※ サンプル公募を含みます。</span>',
+      biz_eyebrow: '収益モデル', biz_title: '収益はB2B 2トラックから生み出します',
+      biz_lead: '公募の閲覧・登録、評価委員の応募書類・証憑の自動化、標準見積・RFP作成をひとつの流れで提供し、収益は問い合わせ型のB2B 2トラックで得ます。金額は公開せず<b>別途協議・カスタム提案</b>としてご案内します。',
+      biz_cta: '1:1 お問い合わせ',
+      inq_eyebrow: '1:1 お問い合わせ掲示板', inq_title: '広告・入札・提携・一般のお問い合わせを一か所で',
+      inq_lead: 'お問い合わせ種類を選び、5つの欄を埋めるだけで受付できます。確認後、カスタム提案書・メディアキットでご返信します。',
+      inq_back_biz: '収益・広告の構造を見る', inq_f1: '① 会社・機関名・担当者 <span class="req">*</span>', inq_f2: '② 連絡先（メール／電話） <span class="req">*</span>',
+      inq_f3: '③ お問い合わせ種類', inq_f4: '④ 希望の場所・期間（任意）', inq_f5: '⑤ ご依頼内容 <span class="req">*</span>',
+      inq_submit: 'お問い合わせを送信', inq_reset: '入力をクリア',
+      inq_note: '現在は静的サイトのため、このブラウザ（localStorage）に一時保存されます。データベース接続後に自動連携されます。外部への自動送信はありません。',
+      inq_side_title: '受付後の流れ', inq_side_1: '受付と同時に<b>受付番号</b>が発行され、下の<b>お問い合わせ履歴</b>に残ります。',
+      inq_side_2: '担当者が内容を確認し、<b>カスタム提案書・メディアキット</b>でご返信します。', inq_side_3: 'スポンサー・パートナーシップの金額は公開せず<b>別途協議・カスタム提案</b>でご案内します。',
+      inq_side_4: '専門家のご紹介・助言は<b>別途協議・カスタム見積</b>で進めます。', inq_history_title: '私のお問い合わせ履歴',
+      footer_tagline: '— 12分野（メディア・コンテンツ・没入映像・展示・メディアアート・空間演出・ポップアップ・AI·AX・ライブ配信・YouTube·SNS・ウェブ·アプリ·データ・ブランディング·デザイン·マーケティング）統合マッチング＆公共評価ハブ',
+      footer_inquiry: '1:1 お問い合わせ', footer_guide: 'ガイド動画', footer_meta: 'PWA · オフラインキャッシュ · 決済なし · データはlocalStorage',
+      a11y_eyebrow: 'アクセシビリティ', a11y_title: 'アクセシビリティ設定', a11y_font: '① 文字サイズ', a11y_contrast: '② ハイコントラスト', a11y_underline: '③ リンクに下線', a11y_motion: '④ 動きを減らす',
+      a11y_reset: 'アクセシビリティ設定をリセット', a11y_done: '完了', a11y_note: '設定はこのブラウザに保存されます。色だけでなくアイコンと文字でも状態を示します。',
+      ah_title: 'AIアシスタント', ah_sub: 'LumenMatchの使い方をすばやく案内します', ah_send: '質問', ah_toggle: 'AIアシスタント'
+    },
+    zh: {
+      nav_home: '首页', nav_board: '公告', nav_quote: '报价·RFP', nav_match: '匹配·聊天', nav_rental: '设备租赁', nav_eval: '评审委员', nav_biz: '收益·广告', nav_inquiry: '1:1 咨询', nav_about: '验证·指南',
+      tabbar_home: '首页', tabbar_board: '公告', tabbar_quote: '报价', tabbar_match: '匹配', tabbar_rental: '租赁', tabbar_evaluator: '委员', tabbar_biz: '收益',
+      btn_login: '登录', btn_install: '安装应用',
+      hero_eyebrow: 'LumenMatch · 12大专业领域 综合匹配 · 公共评审枢纽',
+      hero_h1: '从媒体到AI与品牌，<br><em>发包</em>一站完成。',
+      hero_lead: '12大领域的报价、RFP、制作公司匹配、评审委员公告与专家／短期人员预约，一条流程完成。选择发包方类型后，合同方式与所需文件会自动变化。',
+      hero_cta_quote: '开始标准报价', hero_cta_board: '查看评审委员公告',
+      hero_proto_summary: '原型说明', hero_proto_body: '制作公司、业绩、公告与广告数据均为演示样本，未接入真实支付、合同与外部发送。',
+      act_quote: '标准报价', act_biz: '收益·广告模式',
+      guide_eyebrow: '指南视频 · 40秒', guide_title: '初次使用，40秒就够',
+      guide_desc: '从查找公告 → 报价·RFP → 专家·短期人员预约 → 1:1咨询，用真实的LumenMatch界面依次说明。',
+      guide_point1: '配音与字幕同时播放，可暂停后跟着操作。',
+      guide_point2: '也可以询问右下角的 <b>AI助手</b>，会直接带您到对应页面。',
+      guide_download: '下载指南视频',
+      board_title: '评审委员·专家·短期人员公告',
+      board_lead: '按类型、领域、地区、截止日筛选，在卡片上<b>一键申请</b>或<b>发送预约请求</b>。<span class="muted">※ 含示例公告。</span>',
+      biz_eyebrow: '收益模式', biz_title: '收益来自两条B2B轨道',
+      biz_lead: '公告浏览·登记、评审委员申请书与证明材料自动化、标准报价与RFP生成提供为一条流程；收益来自两条咨询型B2B轨道。金额不公开，按<b>另行协商·定制方案</b>说明。',
+      biz_cta: '1:1 咨询',
+      inq_eyebrow: '1:1 咨询板', inq_title: '广告、入驻、合作与一般咨询集中在一处',
+      inq_lead: '选择咨询类型并填写五个栏目即可受理。确认后以定制方案书·媒体资料包回复。',
+      inq_back_biz: '查看收益·广告结构', inq_f1: '① 公司/机构名 · 负责人 <span class="req">*</span>', inq_f2: '② 联系方式（邮箱/电话） <span class="req">*</span>',
+      inq_f3: '③ 咨询类型', inq_f4: '④ 希望地点·期间（可选）', inq_f5: '⑤ 请求内容 <span class="req">*</span>',
+      inq_submit: '提交咨询', inq_reset: '清空输入',
+      inq_note: '当前为静态网站，咨询内容暂存在本浏览器（localStorage），日后接入数据库后自动联动，不会自动对外发送。',
+      inq_side_title: '提交后如何办理？', inq_side_1: '提交即生成<b>受理编号</b>，并保存在下方<b>我的咨询记录</b>中。',
+      inq_side_2: '负责人确认后，以<b>定制方案书·媒体资料包</b>回复。', inq_side_3: '赞助与合作伙伴金额不公开，按<b>另行协商·定制方案</b>说明。',
+      inq_side_4: '专家对接与顾问按<b>另行协商·定制报价</b>进行。', inq_history_title: '我的1:1咨询',
+      footer_tagline: '— 12大专业领域（媒体·内容·沉浸影像·展览·媒体艺术·空间导演·快闪·AI·AX·网络直播·YouTube·SNS·网页·应用·数据·品牌·设计·营销）综合匹配与公共评审枢纽',
+      footer_inquiry: '1:1 咨询', footer_guide: '指南视频', footer_meta: 'PWA · 离线缓存 · 无支付 · 数据存于localStorage',
+      a11y_eyebrow: '无障碍', a11y_title: '无障碍设置', a11y_font: '① 字体大小', a11y_contrast: '② 高对比模式', a11y_underline: '③ 链接下划线', a11y_motion: '④ 减少动效',
+      a11y_reset: '重置无障碍设置', a11y_done: '完成', a11y_note: '设置保存在本浏览器。状态同时用图标和文字表示，不只依靠颜色。',
+      ah_title: 'AI助手', ah_sub: '快速说明LumenMatch的用法', ah_send: '提问', ah_toggle: 'AI助手'
+    }
+  };
+  const LANG_NOTE = {
+    en: 'EN: Navigation, hero, main buttons, guide, modals and footer are translated. User-registered and sample notice bodies stay in the original Korean until the translation API is connected.',
+    ja: 'JA: ナビゲーション・ヒーロー・主要ボタン・ガイド・モーダル・フッターを中心に翻訳しています。利用者登録・サンプル公募の本文は翻訳API連携まで原文（韓国語）のままです。',
+    zh: 'ZH: 已优先翻译导航、首屏、主要按钮、指南、弹窗与页脚。用户登记与示例公告正文在接入翻译API之前保持韩文原文。'
+  };
+  let currentLang = 'ko';
+  let i18nOrig = new Map();
+  function captureI18nOriginals() {
+    i18nOrig = new Map();
+    document.querySelectorAll('[data-i18n], [data-i18n-html], [data-i18n-ph], [data-i18n-aria]').forEach((el) => {
+      if (i18nOrig.has(el)) return;
+      i18nOrig.set(el, {
+        text: el.textContent, html: el.innerHTML, isHtml: el.children.length > 0,
+        ph: el.getAttribute('placeholder'), aria: el.getAttribute('aria-label')
+      });
+    });
+  }
+  function applyLang(lang, opts) {
+    const o = opts || {};
+    const l = (lang === 'en' || lang === 'ja' || lang === 'zh') ? lang : 'ko';
+    currentLang = l;
+    const dict = I18N_KEYS[l] || null;
+    i18nOrig.forEach((orig, el) => {
+      if (!el.isConnected) return;
+      const keyT = el.getAttribute('data-i18n');
+      const keyH = el.getAttribute('data-i18n-html');
+      const keyP = el.getAttribute('data-i18n-ph');
+      const keyA = el.getAttribute('data-i18n-aria');
+      if (keyT != null) {
+        const has = dict && Object.prototype.hasOwnProperty.call(dict, keyT);
+        if (has) { if (orig.isHtml) el.innerHTML = dict[keyT]; else el.textContent = dict[keyT]; }
+        else if (orig.isHtml) el.innerHTML = orig.html; else el.textContent = orig.text;
+      }
+      if (keyH != null) el.innerHTML = (dict && Object.prototype.hasOwnProperty.call(dict, keyH)) ? dict[keyH] : orig.html;
+      if (keyP != null) { if (dict && dict[keyP]) el.setAttribute('placeholder', dict[keyP]); else if (orig.ph != null) el.setAttribute('placeholder', orig.ph); }
+      if (keyA != null) { if (dict && dict[keyA]) el.setAttribute('aria-label', dict[keyA]); else if (orig.aria != null) el.setAttribute('aria-label', orig.aria); }
+    });
+    document.documentElement.setAttribute('lang', l === 'ko' ? 'ko' : (l === 'zh' ? 'zh-CN' : l));
+    const sel = $('lang-select'); if (sel) sel.value = l;
+    const note = $('lang-note');
+    if (note) { if (l === 'ko') { note.hidden = true; note.textContent = ''; } else { note.hidden = false; note.textContent = LANG_NOTE[l] || ''; } }
+    try { if (!o.skipSave) localStorage.setItem(LANG_KEY, l); } catch (e) { /* noop */ }
+    if (typeof renderAiHelperQuick === 'function') renderAiHelperQuick();
+    if (typeof ahReset === 'function' && $('ai-helper-log')) ahReset();
+  }
+  function initLang() {
+    const sel = $('lang-select');
+    if (sel) sel.addEventListener('change', () => { applyLang(sel.value); toast(sel.value === 'ko' ? '한국어로 표시합니다.' : ('Language: ' + sel.value.toUpperCase())); });
+    let saved = 'ko';
+    try { saved = localStorage.getItem(LANG_KEY) || 'ko'; } catch (e) { /* noop */ }
+    captureI18nOriginals();
+    applyLang(saved, { skipSave: true });
+  }
+
+  /* ---------- 11-C) 배리어프리 (접근성 설정 패널) ---------- */
+  const A11Y_KEY = 'lumenmatch_a11y_v1';
+  let a11y = { font: '100', contrast: false, underline: false, motion: false };
+  function loadA11y() {
+    try {
+      const raw = localStorage.getItem(A11Y_KEY);
+      if (raw) {
+        const p = JSON.parse(raw) || {};
+        a11y = { font: (p.font === '112' || p.font === '125') ? p.font : '100', contrast: !!p.contrast, underline: !!p.underline, motion: !!p.motion };
+      }
+    } catch (e) { /* noop */ }
+  }
+  function saveA11y() { try { localStorage.setItem(A11Y_KEY, JSON.stringify(a11y)); } catch (e) { /* noop */ } }
+  function applyA11y() {
+    const root = document.documentElement;
+    root.setAttribute('data-font', a11y.font);
+    root.classList.toggle('a11y-contrast', !!a11y.contrast);
+    root.classList.toggle('a11y-underline', !!a11y.underline);
+    root.classList.toggle('a11y-reduce-motion', !!a11y.motion);
+    document.querySelectorAll('.a11y-seg-btn').forEach((b) => {
+      const on = b.dataset.font === a11y.font;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const map = { 'a11y-contrast': 'contrast', 'a11y-underline': 'underline', 'a11y-motion': 'motion' };
+    Object.keys(map).forEach((id) => { const el = $(id); if (el) el.checked = !!a11y[map[id]]; });
+  }
+  function setA11y(patch, opts) {
+    a11y = Object.assign({}, a11y, patch);
+    applyA11y();
+    if (!(opts && opts.silent)) saveA11y();
+  }
+  let a11yOpen = false;
+  function openA11yPanel() {
+    const p = $('a11y-panel'), b = $('a11y-backdrop'), btn = $('btn-a11y');
+    if (!p || !b) return;
+    b.hidden = false; p.hidden = false; a11yOpen = true;
+    requestAnimationFrame(() => { b.classList.add('show'); p.classList.add('open'); });
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    const f = p.querySelector('button'); if (f) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch (e) {} }, 80);
+  }
+  function closeA11yPanel() {
+    const p = $('a11y-panel'), b = $('a11y-backdrop'), btn = $('btn-a11y');
+    if (!p || !b || !a11yOpen) return;
+    a11yOpen = false;
+    p.classList.remove('open'); b.classList.remove('show');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    setTimeout(() => { if (!a11yOpen) { p.hidden = true; b.hidden = true; } }, 180);
+  }
+  function initA11y() {
+    loadA11y(); applyA11y();
+    const btn = $('btn-a11y'); if (btn) btn.addEventListener('click', openA11yPanel);
+    const cl = $('a11y-close'); if (cl) cl.addEventListener('click', closeA11yPanel);
+    const dn = $('a11y-done'); if (dn) dn.addEventListener('click', closeA11yPanel);
+    const bk = $('a11y-backdrop'); if (bk) bk.addEventListener('click', closeA11yPanel);
+    document.querySelectorAll('.a11y-seg-btn').forEach((b) => b.addEventListener('click', () => { setA11y({ font: b.dataset.font }); toast('글자 크기: ' + b.textContent.trim()); }));
+    const c1 = $('a11y-contrast'); if (c1) c1.addEventListener('change', () => { setA11y({ contrast: c1.checked }); toast(c1.checked ? '고대비 모드를 켰습니다.' : '고대비 모드를 껐습니다.'); });
+    const c2 = $('a11y-underline'); if (c2) c2.addEventListener('change', () => { setA11y({ underline: c2.checked }); toast(c2.checked ? '링크 밑줄 강조를 켰습니다.' : '링크 밑줄 강조를 껐습니다.'); });
+    const c3 = $('a11y-motion'); if (c3) c3.addEventListener('change', () => { setA11y({ motion: c3.checked }); toast(c3.checked ? '모션 줄이기를 켰습니다.' : '모션 줄이기를 껐습니다.'); });
+    const rs = $('a11y-reset'); if (rs) rs.addEventListener('click', () => { setA11y({ font: '100', contrast: false, underline: false, motion: false }); toast('접근성 설정을 초기화했습니다.'); });
+  }
+
+  /* ---------- 11-D) AI 도우미 (규칙·키워드 기반 · 외부 AI 호출 없음) ---------- */
+  const AH_INTENTS = [
+    { id: 'board', tab: 'board', quick: true, q: ['공고 찾기', 'Find notices', '公募を探す', '查找公告'],
+      keys: ['공고', '평가위원', '모집', '신청', '구인', '공모', 'notice', 'board', 'evaluat'],
+      msg: { ko: '공고 게시판에서 유형(평가위원·자문·전문가 섭외·단기 스태프)과 12대 분야, 지역, 마감으로 거를 수 있어요. 카드의 <b>바로 신청하기 / 섭외 요청하기</b>를 누르면 됩니다.', en: 'On the Notices board you can filter by type, 12 fields, region and deadline. Press <b>Apply</b> or <b>Booking request</b> on any card.', ja: '公募掲示板では種類・12分野・地域・締切で絞り込めます。カードの<b>応募／手配依頼</b>を押してください。', zh: '在公告板可按类型、12大领域、地区和截止日筛选，点击卡片上的<b>一键申请／预约请求</b>即可。' },
+      act: { tab: 'board', label: { ko: '공고 게시판 열기 →', en: 'Open Notices →', ja: '公募掲示板を開く →', zh: '打开公告板 →' } } },
+    { id: 'rental', tab: 'rental', quick: true, q: ['장비 렌탈', 'Equipment rental', '機材レンタル', '设备租赁'],
+      keys: ['렌탈', '장비', '카메라', '드론', '빔', '프로젝터', '조명', '음향', '스튜디오', 'rental', 'camera', 'drone'],
+      msg: { ko: '장비 렌탈 매칭에서 카메라·짐벌·드론·방송 스위칭·조명·음향·전시 빔프로젝터·LED·스튜디오를 찾아 <b>렌탈 견적 문의</b>로 연결할 수 있어요.', en: 'The Equipment tab covers cameras, gimbals, drones, broadcast switching, lighting, sound, projectors, LED and studios — press <b>Rental quote inquiry</b> on a vendor card.', ja: '機材レンタルではカメラ・ジンバル・ドローン・放送スイッチング・照明・音響・プロジェクター・LED・スタジオを探して<b>レンタル見積依頼</b>できます。', zh: '设备租赁页可查找相机、稳定器、无人机、播控、灯光、音响、投影、LED与摄影棚，并发送<b>租赁报价咨询</b>。' },
+      act: { tab: 'rental', label: { ko: '장비 렌탈 열기 →', en: 'Open Equipment rental →', ja: '機材レンタルを開く →', zh: '打开设备租赁 →' } } },
+    { id: 'expert', tab: 'board', quick: true, cat: EXPERT_CAT, q: ['전문가 섭외', 'Book an expert', '専門家に依頼', '预约专家'],
+      keys: ['전문가', '섭외', '자문', '컨설팅', '강연', '기술감리', '현장감독', '심사', '자문위원', 'expert', 'consult', 'advisor'],
+      msg: { ko: '공고 게시판에서 유형 <b>전문가 섭외·컨설팅·자문</b>을 고르면 AX 강연·RFP 자문·사업기획 컨설팅·심사/평가위원·기술감리·현장감독 태그의 섭외 카드가 보여요. 카드의 <b>섭외 요청하기</b>로 짧게 요청할 수 있고, 정직원 채용이 아닙니다.', en: 'On the Notices board choose type <b>Expert booking · consulting · advisory</b> to see cards tagged AX lecture, RFP advisory, business planning, review/panel, technical supervision and site supervision. Send a short request with <b>Booking request</b>. This is not a job recruitment listing.', ja: '公募掲示板で種類<b>専門家手配・コンサル・助言</b>を選ぶと、AX講演・RFP助言・事業企画・審査／評価委員・技術監理・現場監督のタグが付いたカードが表示されます。<b>手配依頼</b>で短く依頼できます。正社員採用ではありません。', zh: '在公告板选择类型<b>专家预约·咨询·顾问</b>，可看到带AX讲座、RFP顾问、事业企划、评审委员、技术监理、现场监督标签的卡片，点击<b>预约请求</b>发送简短需求。这不是正式招聘。' },
+      act: { tab: 'board', cat: EXPERT_CAT, label: { ko: '전문가 섭외 카드 보기 →', en: 'See expert booking cards →', ja: '専門家手配カードを見る →', zh: '查看专家预约卡片 →' } } },
+    { id: 'staff', tab: 'board', quick: true, cat: STAFF_CAT, q: ['단기 스태프', 'Short-term crew', '短期スタッフ', '短期人员'],
+      keys: ['스태프', '프리랜서', '단기', '일당', '오퍼레이터', '맵핑', '기사', '편집자', '조종사', 'crew', 'freelanc', 'staff'],
+      msg: { ko: '공고 게시판에서 유형 <b>프로젝트 스태프·단기 섭외</b>를 고르면 투입일·포지션(카메라 오퍼레이터·프로젝션 맵핑 기사·드론 조종사·유튜브 편집자 등)·지역·일당 범위를 한눈에 보고 <b>섭외 요청하기</b>로 바로 요청할 수 있어요.', en: 'Choose type <b>Project crew · short-term booking</b> on the Notices board to see work date, position (camera operator, projection mapping technician, drone pilot, YouTube editor…), region and day-rate range at a glance, then press <b>Booking request</b>.', ja: '公募掲示板で種類<b>プロジェクトスタッフ・短期手配</b>を選ぶと、稼働日・ポジション（カメラオペレーター、プロジェクションマッピング技師、ドローンパイロット、YouTube編集者など）・地域・日当範囲が一目で分かり、<b>手配依頼</b>からすぐ依頼できます。', zh: '在公告板选择类型<b>项目人员·短期预约</b>，可一眼看到投入日期、岗位（摄像师、投影映射技师、无人机飞手、YouTube剪辑师等）、地区和日薪范围，点击<b>预约请求</b>即可。' },
+      act: { tab: 'board', cat: STAFF_CAT, label: { ko: '단기 스태프 카드 보기 →', en: 'See short-term crew cards →', ja: '短期スタッフカードを見る →', zh: '查看短期人员卡片 →' } } },
+    { id: 'inquiry', tab: 'inquiry', quick: true, q: ['광고/1:1 문의', 'Ads / 1:1 inquiry', '広告・1:1問い合わせ', '广告/1:1咨询'],
+      keys: ['광고', '스폰서', '입점', '제휴', '문의', '1:1', '미디어킷', '배너', 'inquiry', 'contact', 'ad', 'sponsor'],
+      msg: { ko: '<b>1:1 문의 게시판</b>에서 유형(B2B 광고·스폰서 / 장비·렌탈 입점 / 전문가·기관 제휴 / 일반 1:1 문의)을 고르고 다섯 칸만 채우면 접수됩니다. 스폰서·파트너십 금액은 공개하지 않고 <b>별도 협의 · 맞춤 제안</b>으로 안내해요.', en: 'On the <b>1:1 Inquiry board</b>, pick a type (B2B ads/sponsor, equipment/rental listing, expert/institution partnership, general) and fill in five fields. Sponsor and partnership pricing is not published — we reply with a <b>tailored proposal after consultation</b>.', ja: '<b>1:1お問い合わせ掲示板</b>で種類（B2B広告・スポンサー／機材・レンタル入札／専門家・機関提携／一般）を選び、5つの欄を埋めると受付されます。スポンサー・提携金額は公開せず<b>別途協議・カスタム提案</b>でご案内します。', zh: '在<b>1:1咨询板</b>选择类型（B2B广告·赞助／设备·租赁入驻／专家·机构合作／一般咨询）并填写五个栏目即可提交。赞助与合作金额不公开，按<b>另行协商·定制方案</b>回复。' },
+      act: { tab: 'inquiry', label: { ko: '1:1 문의 열기 →', en: 'Open 1:1 Inquiry →', ja: '1:1お問い合わせを開く →', zh: '打开1:1咨询 →' } } },
+    { id: 'guide', tab: 'guide', quick: true, q: ['가이드 영상', 'Guide video', 'ガイド動画', '指南视频'],
+      keys: ['가이드', '영상', '사용법', '처음', '초보', '도움말', 'video', 'guide', 'how to'],
+      msg: { ko: '홈 화면의 <b>가이드 영상(40초)</b>이 실제 화면으로 공고 찾기 → 견적·RFP → 전문가·단기 스태프 섭외 → 1:1 문의 순서를 안내해요. 소리와 자막이 함께 나옵니다.', en: 'The <b>40-second guide video</b> on Home walks through notices → quote·RFP → expert & crew booking → 1:1 inquiry on the real screens, with narration and subtitles.', ja: 'ホーム画面の<b>ガイド動画（40秒）</b>が、実際の画面で公募探し → 見積・RFP → 専門家・短期スタッフ手配 → 1:1お問い合わせの順に案内します。音声と字幕付きです。', zh: '首页的<b>指南视频（40秒）</b>用真实界面依次介绍查找公告 → 报价·RFP → 专家·短期人员预约 → 1:1咨询，配有配音和字幕。' },
+      act: { tab: 'home', scroll: 'guide-card', label: { ko: '가이드 영상으로 이동 →', en: 'Go to the guide video →', ja: 'ガイド動画へ移動 →', zh: '前往指南视频 →' } } },
+    { id: 'quote', tab: 'quote', q: ['견적·RFP', 'Quote · RFP', '見積・RFP', '报价·RFP'],
+      keys: ['견적', '예산', 'rfp', '과업', '제안요청서', '비용', '얼마', 'quote', 'budget'],
+      msg: { ko: '<b>견적·RFP</b> 탭에서 프로젝트 유형(웹·앱 구축, 브랜딩·캠페인 패키지 포함 19종)과 규모를 고르면 표준 견적 범위가 바로 나오고, 제안요청서·과업지시서·비교견적서 3부도 만들 수 있어요.', en: 'On the <b>Quote · RFP</b> tab choose a project type (19 types including web/app build and branding campaign package) and size to get a price range instantly, and draft a 3-part RFP package.', ja: '<b>見積・RFP</b>タブでプロジェクト類型（ウェブ・アプリ構築、ブランディング・キャンペーンを含む19種）と規模を選ぶと標準見積範囲がすぐ出て、RFP 3部も作成できます。', zh: '在<b>报价·RFP</b>页选择项目类型（含网页·应用构建、品牌·活动套餐共19种）与规模，即可得到标准报价区间，还能生成三份RFP文件。' },
+      act: { tab: 'quote', label: { ko: '견적·RFP 열기 →', en: 'Open Quote · RFP →', ja: '見積・RFPを開く →', zh: '打开报价·RFP →' } } },
+    { id: 'match', tab: 'match', q: ['제작사 매칭', 'Maker matching', '制作会社マッチング', '制作公司匹配'],
+      keys: ['매칭', '제작사', '채팅', '업체', 'maker', 'chat'],
+      msg: { ko: '<b>매칭·채팅</b> 탭에서 제작사 카드를 별점·응답·인증으로 비교하고 1:1 견적 채팅을 열 수 있어요.', en: 'On the <b>Match · Chat</b> tab compare maker cards by rating, response time and badges, and open a 1:1 quote chat.', ja: '<b>マッチング・チャット</b>タブで制作会社カードを評価・応答・認証で比較し、1:1見積チャットを開けます。', zh: '在<b>匹配·聊天</b>页可按评分、响应速度和认证比较制作公司卡片，并打开1:1报价聊天。' },
+      act: { tab: 'match', label: { ko: '매칭·채팅 열기 →', en: 'Open Match · Chat →', ja: 'マッチング・チャットを開く →', zh: '打开匹配·聊天 →' } } },
+    { id: 'a11y', tab: null, q: [], keys: ['글자', '고대비', '접근성', '배리어프리', '밑줄', '모션', '확대', 'accessib', 'contrast', 'font'],
+      msg: { ko: '오른쪽 위 <b>접근성 설정(사람 모양 아이콘)</b>에서 글자 크기(100·112·125%), 고대비 모드, 링크 밑줄 강조, 모션 줄이기를 켤 수 있어요. 헤더의 <b>KO·EN·JA·ZH</b>로 언어도 바뀝니다.', en: 'Use the <b>accessibility button</b> at the top right for text size (100·112·125%), high contrast, underlined links and reduced motion. The <b>KO·EN·JA·ZH</b> selector in the header switches language.', ja: '右上の<b>アクセシビリティ設定</b>から文字サイズ（100·112·125%）・ハイコントラスト・リンク下線・動きを減らすを切り替えられます。ヘッダーの<b>KO·EN·JA·ZH</b>で言語も変わります。', zh: '右上角的<b>无障碍设置</b>可调整字号（100·112·125%）、高对比、链接下划线和减少动效。页头的<b>KO·EN·JA·ZH</b>可切换语言。' },
+      act: { a11y: true, label: { ko: '접근성 설정 열기 →', en: 'Open accessibility settings →', ja: 'アクセシビリティ設定を開く →', zh: '打开无障碍设置 →' } } }
+  ];
+  const AH_FALLBACK = { ko: '아직 그 질문은 잘 모르겠어요. 아래 빠른 질문을 눌러 보시거나 "공고, 렌탈, 전문가 섭외, 단기 스태프, 1:1 문의, 가이드 영상"처럼 적어 주세요.', en: 'I could not match that question yet. Try one of the quick questions below, or type words like "notice, rental, expert, crew, 1:1 inquiry, guide video".', ja: 'その質問にはまだお答えできません。下のクイック質問を押すか、「公募・レンタル・専門家・短期スタッフ・1:1問い合わせ・ガイド動画」のように入力してください。', zh: '暂未匹配到该问题。请点击下方快捷问题，或输入“公告、租赁、专家、短期人员、1:1咨询、指南视频”等关键词。' };
+  let ahOpen = false;
+  function ahLang() { return (currentLang === 'en' || currentLang === 'ja' || currentLang === 'zh') ? currentLang : 'ko'; }
+  function ahPick(o) { const l = ahLang(); return (o && (o[l] || o.ko)) || ''; }
+  function ahPickQ(it) { const i = ahLang() === 'en' ? 1 : ahLang() === 'ja' ? 2 : ahLang() === 'zh' ? 3 : 0; return (it.q && (it.q[i] || it.q[0])) || ''; }
+  function renderAiHelperQuick() {
+    const box = $('ai-helper-quick');
+    if (!box) return;
+    box.innerHTML = AH_INTENTS.filter((it) => it.quick).map((it) =>
+      '<button type="button" class="ah-q" data-ah-intent="' + it.id + '">' + esc(ahPickQ(it)) + '</button>'
+    ).join('');
+  }
+  const AH_ACTIONS = [];
+  function ahAdd(who, html, actions) {
+    const log = $('ai-helper-log');
+    if (!log) return;
+    const div = document.createElement('div');
+    div.className = 'ah-msg ' + (who === 'me' ? 'me' : 'bot');
+    const idxs = (actions || []).map((a) => { AH_ACTIONS.push(a); return AH_ACTIONS.length - 1; });
+    div.innerHTML = '<div class="ah-bubble">' + html + '</div>' +
+      (idxs.length ? '<div class="ah-actions">' + idxs.map((i, n) => '<button type="button" class="btn btn-ghost btn-sm ah-act" data-ah-act="' + i + '">' + esc(actions[n].label) + '</button>').join('') + '</div>' : '');
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    div.querySelectorAll('[data-ah-act]').forEach((btn) => btn.addEventListener('click', () => runAhAction(btn.dataset.ahAct)));
+  }
+  function runAhAction(idx) {
+    const a = AH_ACTIONS[Number(idx)];
+    if (!a) return;
+    if (a.a11y) { openA11yPanel(); return; }
+    if (a.cat) { boardCat = a.cat; boardDeadline = 'open'; const dl = $('board-deadline'); if (dl) dl.value = 'open'; boardSearch = ''; const bs = $('board-search'); if (bs) bs.value = ''; renderBoardCatChips(); renderBoard(); }
+    if (a.tab) setTab(a.tab === 'guide' ? 'home' : a.tab);
+    if (a.scroll) { setTimeout(() => { const el = $(a.scroll); if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} const v = el.querySelector('video'); if (v) { try { v.focus(); } catch (e) {} } } }, 180); }
+    closeAiHelper();
+  }
+  function ahAnswer(intent) {
+    const a = intent.act;
+    const actions = a ? [{ label: ahPick(a.label), tab: a.tab, cat: a.cat, scroll: a.scroll, a11y: a.a11y }] : [];
+    ahAdd('bot', ahPick(intent.msg), actions);
+  }
+  function ahAskIntent(id) {
+    const it = AH_INTENTS.find((x) => x.id === id);
+    if (!it) return;
+    ahAdd('me', esc(ahPickQ(it)));
+    ahAnswer(it);
+  }
+  function ahMatchText(text) {
+    const t = String(text || '').toLowerCase();
+    let best = null, bestScore = 0;
+    AH_INTENTS.forEach((it) => {
+      let sc = 0;
+      (it.keys || []).forEach((k) => { if (t.indexOf(String(k).toLowerCase()) >= 0) sc += String(k).length; });
+      if (sc > bestScore) { best = it; bestScore = sc; }
+    });
+    return best;
+  }
+  function ahReset() {
+    const log = $('ai-helper-log');
+    if (!log) return;
+    log.innerHTML = '';
+    ahAdd('bot', ahPick({ ko: '안녕하세요! 루멘매치 <b>AI 도우미</b>예요. 아래 빠른 질문을 누르거나 궁금한 낱말을 적어 주세요.', en: 'Hello! I am the LumenMatch <b>AI helper</b>. Tap a quick question below or type a keyword.', ja: 'こんにちは！LumenMatchの<b>AIアシスタント</b>です。下のクイック質問を押すか、キーワードを入力してください。', zh: '您好！我是LumenMatch的<b>AI助手</b>。请点击下方快捷问题或输入关键词。' }));
+  }
+  function openAiHelper() {
+    const p = $('ai-helper-panel'), btn = $('ai-helper-toggle');
+    if (!p) return;
+    if (!p.hidden && ahOpen) return;
+    p.hidden = false; ahOpen = true;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    if (!$('ai-helper-log').children.length) ahReset();
+    requestAnimationFrame(() => p.classList.add('open'));
+    setTimeout(() => { const i = $('ai-helper-input'); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 120);
+  }
+  function closeAiHelper() {
+    const p = $('ai-helper-panel'), btn = $('ai-helper-toggle');
+    if (!p || !ahOpen) return;
+    ahOpen = false; p.classList.remove('open'); p.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function initAiHelper() {
+    renderAiHelperQuick();
+    const t = $('ai-helper-toggle'); if (t) t.addEventListener('click', () => { if (ahOpen) closeAiHelper(); else openAiHelper(); });
+    const c = $('ai-helper-close'); if (c) c.addEventListener('click', closeAiHelper);
+    const q = $('ai-helper-quick');
+    if (q) q.addEventListener('click', (e) => { const b = e.target.closest('[data-ah-intent]'); if (b) ahAskIntent(b.dataset.ahIntent); });
+    const f = $('ai-helper-form');
+    if (f) f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = $('ai-helper-input'); const text = inp ? inp.value.trim() : '';
+      if (!text) { if (inp) inp.focus(); return; }
+      ahAdd('me', esc(text));
+      if (inp) inp.value = '';
+      const it = ahMatchText(text);
+      if (it) ahAnswer(it);
+      else ahAdd('bot', esc(ahPick(AH_FALLBACK)), []);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
