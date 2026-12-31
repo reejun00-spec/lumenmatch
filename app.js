@@ -1,7 +1,7 @@
 /* =========================================================
    LumenMatch 루멘매치 v2.2 — 프론트 인터랙션 (Minimal / Modern Light UI)
    미디어·콘텐츠·실감영상·XR·전시·미디어아트·공간연출·팝업·AI·AX·생성형AI 통합 매칭 & 공공 평가 허브
-   5대 발주처 · 60초 견적 · RFP 3부 · 제작사 매칭/채팅 · 공고 게시판 ·
+   5대 발주처 → 6대 발주처 · 10대 전문분야 · 60초 견적 · RFP 3부 · 제작사 매칭/채팅 · 공고 게시판 ·
    평가위원 원클릭 신청·증빙 묶음·인쇄/PDF · 수익·광고 모델 & 입점 문의
    외부 라이브러리 0 · localStorage 저장 · v2.1 AI 전문분야 통합(2027-01-01) → v2.2 미니멀 UI 리디자인(2027-01-01)
    ========================================================= */
@@ -226,7 +226,7 @@
   /* =========================================================
      2) 견적 시뮬레이터 설정 (v0.3 계승)
      ========================================================= */
-  const TYPE_ICONS = { exhibition: '01', mediafacade: '02', popup: '03', kiosk: '04', event: '05', '4d': '06', signage: '07', media: '08', content: '09', spatial: '10', ai_xr: '11', ai_gen: '12', ai_agent: '13', ax_consult: '14', ai_edu: '15' };
+  const TYPE_ICONS = { exhibition: '01', mediafacade: '02', popup: '03', kiosk: '04', event: '05', '4d': '06', signage: '07', media: '08', content: '09', spatial: '10', ai_xr: '11', ai_gen: '12', ai_agent: '13', ax_consult: '14', ai_edu: '15', live: '16', youtube: '17' };
   const PROJECT_TYPES = {
     exhibition: {
       name: '전시관·박물관 실감 콘텐츠', short: '전시관 실감 콘텐츠', base: 4200, weeks: 10,
@@ -302,13 +302,23 @@
       name: 'AI 교육·리터러시 프로그램', short: 'AI 교육·리터러시', base: 900, weeks: 4,
       tags: ['AI', 'AI교육'],
       note: '기본 900만 · 표준 4주 · 공무원·교원·직원 대상 생성형 AI 활용 교육·워크숍 기준'
+    },
+    live: {
+      name: '인터넷방송·라이브 스트리밍 제작', short: '라이브 송출·웨비나', base: 1800, weeks: 5,
+      tags: ['인터넷방송', '라이브', '영상', '행사'],
+      note: '기본 1,800만 · 표준 5주 · 라이브 스트리밍·유튜브/치지직/SOOP 송출·웨비나·이원중계·스튜디오·OB밴·카메라 스위칭 기준'
+    },
+    youtube: {
+      name: '유튜브·SNS 콘텐츠 제작·채널 운영', short: '유튜브·SNS 콘텐츠', base: 1500, weeks: 4,
+      tags: ['유튜브', 'SNS', '영상', '콘텐츠'],
+      note: '기본 1,500만 · 표준 4주 · 유튜브 롱폼·쇼츠, 인스타 릴스·틱톡, 썸네일·편집·자막·모션그래픽·브랜드 채널 운영 기준'
     }
   };
 
   /* AI 전문분야 세부 태그 (v2.1) */
   const AI_SUBFIELDS = ['생성형 AI', 'AI 영상·VFX', 'AI 에이전트·업무자동화', 'AX 전략·컨설팅', 'AI 교육·리터러시', 'AI 모델·데이터·SW 평가', 'AI 전시·인터랙티브'];
-  /* 8대 전문분야 (v2.1 — 기존 AI/XR을 AI·AX·생성형AI 독립 분야 + 실감영상·XR로 분리) */
-  const FIELDS8 = [
+  /* 10대 전문분야 (v2.2.1 — 09 인터넷방송·라이브영상, 10 유튜브·SNS 콘텐츠 제작 추가) */
+  const FIELDS10 = [
     { id: 'media', name: '미디어', en: 'Media', desc: '영상·방송·디지털 미디어 콘텐츠 제작' },
     { id: 'content', name: '콘텐츠', en: 'Content', desc: '기획·IP·시리즈 콘텐츠·브랜드 스토리' },
     { id: 'immersive', name: '실감영상·XR', en: 'Immersive · XR', desc: '실감미디어·XR·몰입형 영상·4D·특수영상' },
@@ -316,9 +326,11 @@
     { id: 'mediaart', name: '미디어아트', en: 'Media Art', desc: '미디어파사드·프로젝션 맵핑·야간 미디어아트' },
     { id: 'spatial', name: '공간연출', en: 'Spatial Design', desc: '공간 디자인·조명·무대·사이니지 연출' },
     { id: 'popup', name: '팝업', en: 'Pop-up', desc: '팝업스토어·브랜드 체험·행사·런칭쇼' },
-    { id: 'ai', name: 'AI·AX·생성형AI', chip: 'AI', en: 'AI · AX · GenAI', desc: '생성형 AI·AI 영상·AI 에이전트·AX 전략·AI 교육·AI 평가', tags: AI_SUBFIELDS }
+    { id: 'ai', name: 'AI·AX·생성형AI', chip: 'AI', en: 'AI · AX · GenAI', desc: '생성형 AI·AI 영상·AI 에이전트·AX 전략·AI 교육·AI 평가', tags: AI_SUBFIELDS },
+    { id: 'broadcast', name: '인터넷방송·라이브영상', chip: '인터넷방송', en: 'Live · Streaming', desc: '라이브 스트리밍·유튜브/치지직/SOOP 송출·웨비나·이원중계·스튜디오·OB밴·카메라 스위칭', tags: ['라이브 스트리밍', '유튜브·치지직·SOOP 송출', '웨비나·이원중계', '스튜디오·OB밴·스위칭'] },
+    { id: 'youtube', name: '유튜브·SNS 콘텐츠 제작', chip: '유튜브·SNS', en: 'YouTube · Social', desc: '유튜브 롱폼·쇼츠·인스타 릴스·틱톡·브랜드 채널 운영·썸네일·편집·자막·모션그래픽', tags: ['유튜브 롱폼·쇼츠', '인스타 릴스·틱톡', '채널 운영·기획', '썸네일·편집·자막·모션그래픽', '크리에이터 협업'] }
   ];
-  const FIELD8_NAMES = FIELDS8.map((f) => f.name);
+  const FIELD10_NAMES = FIELDS10.map((f) => f.name);
   function fieldChipLabel(f) { return f.chip || f.name; }
   const METHODS = {
     '2d': { name: '2D 모션그래픽', f: 1.0 },
@@ -843,9 +855,13 @@
     { id: 'm16', name: '레이어 공간연출', region: '서울', district: '용산구', min: 2800, since: 2019, projects: 33, response: 95, responseMin: 11, reviews: 20, rating: 4.8, sponsored: false, pro: false, tags: ['공간연출', '조명', '전시관', '행사', '콘텐츠'], badges: ['사업자 검증', '표준계약 사용'], certs: ['유관기관 실적 인증', '기업 NDA 인증', '신속응답 인증'] },
     { id: 'm17', name: '프롬프트웍스', region: '서울', district: '마포구', min: 2400, since: 2023, projects: 18, response: 97, responseMin: 7, reviews: 14, rating: 4.8, sponsored: false, pro: false, tags: ['AI', '생성형AI', 'AI교육', '콘텐츠', '영상'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공기관 납품 인증', '기업 NDA 인증', '신속응답 인증'] },
     { id: 'm18', name: '액셀러레이트 AX', region: '서울', district: '강남구', min: 2000, since: 2021, projects: 27, response: 96, responseMin: 9, reviews: 19, rating: 4.9, sponsored: false, pro: false, tags: ['AI', 'AX', '업무자동화', 'AI에이전트', '컨설팅'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['공공기관 납품 인증', '유관기관 실적 인증', '기업 NDA 인증'] },
-    { id: 'm19', name: '에이전틱 스튜디오', region: '경기', district: '성남시', min: 3200, since: 2022, projects: 21, response: 95, responseMin: 10, reviews: 13, rating: 4.8, sponsored: false, pro: false, tags: ['AI', 'AI에이전트', '생성형AI', 'XR', '인터랙티브'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '기업 NDA 인증', '신속응답 인증'] }
+    { id: 'm19', name: '에이전틱 스튜디오', region: '경기', district: '성남시', min: 3200, since: 2022, projects: 21, response: 95, responseMin: 10, reviews: 13, rating: 4.8, sponsored: false, pro: false, tags: ['AI', 'AI에이전트', '생성형AI', 'XR', '인터랙티브'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '기업 NDA 인증', '신속응답 인증'] },
+    { id: 'm20', name: '라이브웍스 스튜디오', region: '서울', district: '마포구', min: 1800, since: 2019, projects: 38, response: 96, responseMin: 9, reviews: 21, rating: 4.8, sponsored: false, pro: true, tags: ['인터넷방송', '라이브', '영상', '행사', '사이니지'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['유관기관 실적 인증', '기업 NDA 인증', '신속응답 인증'] },
+    { id: 'm21', name: '온에어 미디어랩', region: '경기', district: '고양시', min: 1400, since: 2020, projects: 31, response: 95, responseMin: 12, reviews: 17, rating: 4.7, sponsored: false, pro: false, tags: ['인터넷방송', '라이브', '영상', '행사'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '유관기관 실적 인증', '신속응답 인증'] },
+    { id: 'm22', name: '채널나인 스튜디오', region: '서울', district: '강남구', min: 1200, since: 2020, projects: 64, response: 97, responseMin: 8, reviews: 35, rating: 4.9, sponsored: false, pro: true, tags: ['유튜브', 'SNS', '영상', '콘텐츠', '모션그래픽'], badges: ['사업자 검증', '포트폴리오 검증'], certs: ['기업 NDA 인증', '유관기관 실적 인증', '신속응답 인증'] },
+    { id: 'm23', name: '릴스메이커스', region: '부산', district: '수영구', min: 900, since: 2022, projects: 47, response: 96, responseMin: 10, reviews: 24, rating: 4.8, sponsored: false, pro: false, tags: ['유튜브', 'SNS', '콘텐츠', '영상'], badges: ['사업자 검증', '표준계약 사용'], certs: ['공공기관 납품 인증', '신속응답 인증'] }
   ];
-  const SPECIALTIES = ['전체', '미디어파사드', '전시관', '팝업', '인터랙티브', '4D', '키오스크', '행사', '사이니지', '영상', '콘텐츠', 'AI', '생성형AI', 'AI에이전트', 'AX', 'AI교육', 'XR', '공간연출'];
+  const SPECIALTIES = ['전체', '미디어파사드', '전시관', '팝업', '인터랙티브', '4D', '키오스크', '행사', '사이니지', '영상', '콘텐츠', 'AI', '생성형AI', 'AI에이전트', 'AX', 'AI교육', 'XR', '공간연출', '인터넷방송', '라이브', '유튜브', 'SNS'];
 
   let filterSpecialty = '전체';
   function getActiveRequest() {
@@ -1751,7 +1767,7 @@
      ========================================================= */
   let deferredInstallPrompt = null;
   const TAB_META = {
-    home: ['◇', '홈', '8대 전문분야 · 5대 발주처 · 핵심 액션'],
+    home: ['◇', '홈', '10대 전문분야 · 6대 발주처 · 핵심 액션'],
     board: ['▤', '공고 게시판', '제안서평가 공고 찾기·등록·원클릭 신청'],
     quote: ['▦', '견적·RFP', '60초 표준 견적 + RFP 3부 자동 생성'],
     match: ['◎', '매칭·채팅', '제작사 카드 · 스폰서드 슬롯 · 1:1 견적 채팅'],
@@ -1963,7 +1979,7 @@
   }
 
   /* =========================================================
-     10-B) v2.0~v2.1 — 8대 전문분야(AI·AX·생성형AI 독립) · 공고 게시판 · 원클릭 신청 · 문의 · 수익 모델
+     10-B) v2.0~v2.2 — 10대 전문분야(AI·AX·생성형AI 독립, 인터넷방송·라이브영상, 유튜브·SNS 콘텐츠 제작) · 공고 게시판 · 원클릭 신청 · 문의 · 수익 모델
      ========================================================= */
   function dateDiffDays(iso) {
     const a = new Date(iso + 'T00:00:00');
@@ -1980,9 +1996,9 @@
   function renderDomainStrip() {
     const box = $('home-domains');
     if (!box) return;
-    box.innerHTML = FIELDS8.map((f, i) =>
+    box.innerHTML = FIELDS10.map((f, i) =>
       '<button type="button" class="domain-tile' + (f.id === 'ai' ? ' domain-ai' : '') + '" data-field-link="' + esc(f.name) + '" data-field-id="' + esc(f.id) + '">' +
-      '<span class="dt-no">0' + (i + 1) + '</span>' +
+      '<span class="dt-no">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span>' +
       '<strong>' + esc(f.name) + '</strong>' +
       '<span class="dt-en">' + esc(f.en) + '</span>' +
       '<span class="dt-desc">' + esc(f.desc) + '</span>' +
@@ -2068,7 +2084,15 @@
       mk({ id: 'bn18', cat: '연구·용역 RFP', org: '○○디지털진흥원', orgType: 'related', field: 'AI·AX·생성형AI', sub: 'AI 에이전트·업무자동화', regionCode: 'daejeon', district: '유성구',
         title: y + '년 민원 응대 AI 에이전트 구축·운영 연구·용역 RFP 공고', noticeNo: '2027-AG-042',
         due: isoToday(24), evalDate: isoToday(36), count: 6, fee: 30, budget: 30000,
-        desc: 'LLM·RAG 기반 민원 응대 AI 에이전트 구축·운영 연구·용역의 수행기관을 공모합니다. AI 에이전트·챗봇 구축·운영 경험과 기술 적합성을 함께 검토합니다.' })
+        desc: 'LLM·RAG 기반 민원 응대 AI 에이전트 구축·운영 연구·용역의 수행기관을 공모합니다. AI 에이전트·챗봇 구축·운영 경험과 기술 적합성을 함께 검토합니다.' }),
+      mk({ id: 'bn19', cat: '제안서평가위원', org: '○○방송문화재단', orgType: 'related', field: '인터넷방송·라이브영상', regionCode: 'seoul', district: '마포구',
+        title: y + '년 시민참여 라이브 스트리밍·웨비나 제작·송출 용역 제안서 평가위원 모집', noticeNo: '2027-LIVE-042',
+        due: isoToday(12), evalDate: isoToday(24), count: 5, fee: 25, budget: 6800,
+        desc: '유튜브·치지직·SOOP 동시 송출, 스튜디오·OB밴 운영, 웨비나 이원중계를 포함한 라이브 스트리밍 제작·송출 용역의 제안서 평가위원을 모집합니다. 인터넷방송·라이브 제작 실적 우대.' }),
+      mk({ id: 'bn20', cat: '전문위원', org: '○○미디어그룹', orgType: 'corp', field: '유튜브·SNS 콘텐츠 제작', regionCode: 'gyeonggi', district: '성남시',
+        title: y + '년 브랜드 유튜브 채널 운영·쇼츠·릴스 패키지 제작 전문위원 모집', noticeNo: '2027-SNS-115',
+        due: isoToday(16), evalDate: isoToday(27), count: 4, fee: 20, budget: 4200,
+        desc: '유튜브 롱폼·쇼츠, 인스타그램 릴스·틱톡, 썸네일·편집·자막·모션그래픽, 브랜드 채널 운영을 포함한 SNS 콘텐츠 제작 파트너의 전문위원을 모집합니다. 유튜브·SNS 콘텐츠 기획·제작 경력자 우대.' })
     ];
   }
   function allNotices() { return sampleNotices().concat(store.boardNotices || []); }
@@ -2090,7 +2114,7 @@
   function renderBoardFieldChips() {
     const box = $('board-field-chips');
     if (!box) return;
-    const chips = [{ name: '전체', label: '전체' }].concat(FIELDS8.map((f) => ({ name: f.name, label: fieldChipLabel(f) })));
+    const chips = [{ name: '전체', label: '전체' }].concat(FIELDS10.map((f) => ({ name: f.name, label: fieldChipLabel(f) })));
     box.innerHTML = '<span class="filter-label">분야</span>' + chips.map((c) =>
       '<button type="button" class="filter-chip' + (c.name === boardField ? ' active' : '') + '" data-board-field="' + esc(c.name) + '" aria-pressed="' + (c.name === boardField) + '">' + esc(c.label) + '</button>'
     ).join('');
@@ -2231,7 +2255,7 @@
   }
   function openNoticeForm() {
     const regionOptions = Object.keys(REGIONS).map((k) => '<option value="' + k + '">' + esc(REGIONS[k].name) + '</option>').join('');
-    const fieldOptions = FIELDS8.map((f) => '<option value="' + esc(f.name) + '">' + esc(f.name) + '</option>').join('');
+    const fieldOptions = FIELDS10.map((f) => '<option value="' + esc(f.name) + '">' + esc(f.name) + '</option>').join('');
     const subOptions = AI_SUBFIELDS.map((s) => '<option value="' + esc(s) + '"></option>').join('');
     const html = '<form id="notice-form" onsubmit="return false;">' +
       '<p class="auth-hint">로그인하면 내 공고 등록 이력과 관심 공고를 계정에 저장할 수 있어요. 지금은 이 브라우저에 임시 저장됩니다. <button type="button" class="link-btn" data-auth-open>로그인</button></p>' +
@@ -2294,7 +2318,7 @@
         cat: val('nf-cat') || NOTICE_CATS[0],
         org, orgType: val('nf-orgtype') || 'gov', title,
         noticeNo: val('nf-no').trim() || '미지정',
-        field: val('nf-field') || FIELD8_NAMES[0],
+        field: val('nf-field') || FIELD10_NAMES[0],
         sub: val('nf-sub').trim(),
         regionCode: val('nf-region') || 'seoul',
         district: (val('nf-district') || '전체'),

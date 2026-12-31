@@ -275,7 +275,7 @@ p { margin: 0; }
 .cp-tip { margin-top: 12px; font-size: 11.5px; color: rgba(255, 255, 255, 0.52); line-height: 1.5; position: relative; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ---------- 8 domains ---------- */
-.domain-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0; }
+.domain-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 6px 0; }
 .domain-tile {
   position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
   text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
@@ -875,7 +875,7 @@ details.disclaimer[open] summary { margin-bottom: 6px; }
   .chat-inner { width: 100%; }
   .apply-panel { width: 100%; }
   .bottom-sheet { border-radius: 22px 22px 0 0; }
-  .domain-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .domain-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-head { align-items: flex-start; }
 }
 @media (max-width: 600px) {
