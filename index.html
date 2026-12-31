@@ -160,6 +160,7 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="assets/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -169,7 +170,7 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="#home" data-tab-link="home" aria-label="루멘매치 홈">
-      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3bff"/><stop offset="1" stop-color="#0b9a6d"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="#0e1116"/><circle cx="32" cy="32" r="15" fill="none" stroke="url(#lmg)" stroke-width="4.5"/><circle cx="32" cy="32" r="5" fill="#ffffff"/><path d="M32 9v7M32 48v7M9 32h7M48 32h7" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></svg>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5F7FA6"/><stop offset="1" stop-color="#DCE3EC"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="#0e1116"/><circle cx="32" cy="32" r="15" fill="none" stroke="url(#lmg)" stroke-width="4.5"/><circle cx="32" cy="32" r="5" fill="#ffffff"/><path d="M32 9v7M32 48v7M9 32h7M48 32h7" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></svg>
       <span class="brand-text"><strong>루멘매치</strong><span>LumenMatch</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
@@ -195,7 +196,7 @@
       </button>
       <button type="button" class="auth-btn" id="btn-auth" data-auth-open aria-haspopup="dialog" aria-controls="auth-modal" data-i18n="btn_login">로그인</button>
       <button type="button" class="install-pill" id="btn-install" hidden data-i18n="btn_install">앱 설치</button>
-      <span class="proto-badge" title="LumenMatch v2.3 · PWA">v2.3</span>
+      <span class="proto-badge" title="LumenMatch v2.4 · PWA">v2.4</span>
       <button type="button" class="menu-btn" id="btn-menu" aria-label="앱 메뉴 열기" aria-haspopup="dialog" aria-controls="sheet">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -1090,7 +1091,7 @@
         <h3>아직 해결되지 않은 것 (냉정하게)</h3>
         <ul class="warn-list">
           <li><b>양면 콜드스타트</b> — 발주처와 검증 제작사, 그리고 공고를 올릴 기관이 동시에 있어야 합니다. 공급 우선 확보가 첫 과제.</li>
-          <li><b>v2.0~v2.3 신규 기능은 프로토타입</b> — 공고 게시판·평가위원 원클릭 신청·증빙서류 묶음·전문가/단기 스태프 섭외 요청·1:1 문의는 모두 데모입니다. 실제 접수·결제·청구·법적 효력이 없으며, 공고는 시연용 샘플입니다.</li>
+          <li><b>v2.0~v2.4 신규 기능은 프로토타입</b> — 공고 게시판·평가위원 원클릭 신청·증빙서류 묶음·전문가/단기 스태프 섭외 요청·1:1 문의는 모두 데모입니다. 실제 접수·결제·청구·법적 효력이 없으며, 공고는 시연용 샘플입니다.</li>
           <li><b>전문가 섭외·단기 스태프 섭외는 정직원 채용이 아님</b> — 루멘매치는 위촉·용역·직거래를 연결하는 중개 플랫폼이며 근로계약·채용 알선이 아닙니다(직업안정법상 유료 직업소개 금지 리스크 회피). 정직원 채용·구인구직 공고는 넣지 않았고, 일당·수당은 당사자 간 직접 협의·지급입니다.</li>
           <li><b>다국어·가이드 영상의 범위</b> — KO·EN은 주요 내비·히어로·버튼·가이드·모달·푸터를 번역하고 JA·ZH는 핵심 내비·히어로·주요 버튼·안내를 우선 번역했습니다. 사용자 등록 공고와 샘플 공고 본문은 번역 API 연동 전까지 원문(한국어)으로 표시합니다. 가이드 영상은 실제 화면 캡처·한국어 내레이션·자막으로 만든 정적 MP4입니다.</li>
           <li><b>파일 첨부는 이름만 저장</b> — 증빙서류 파일은 브라우저 보안상 localStorage에 저장되지 않아 파일명·메모만 기록됩니다. 실제 제출은 기관 접수처로 직접 하셔야 합니다.</li>
@@ -1142,7 +1143,7 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div>
-      <strong>루멘매치 LumenMatch v2.3</strong> <span class="muted" data-i18n="footer_tagline">— 미디어·콘텐츠·실감영상·전시·미디어아트·공간연출·팝업·AI·AX·인터넷방송·유튜브·SNS·웹·앱·데이터·브랜딩·마케팅 12대 전문분야 통합 매칭 &amp; 공공 평가 허브</span>
+      <strong>루멘매치 LumenMatch v2.4</strong> <span class="muted" data-i18n="footer_tagline">— 미디어·콘텐츠·실감영상·전시·미디어아트·공간연출·팝업·AI·AX·인터넷방송·유튜브·SNS·웹·앱·데이터·브랜딩·마케팅 12대 전문분야 통합 매칭 &amp; 공공 평가 허브</span>
     </div>
     <div class="footer-links">
       <button type="button" class="link-btn" data-tab-link="about" data-i18n="nav_about">검증·안내</button>
