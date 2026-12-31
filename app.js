@@ -3660,6 +3660,7 @@
     renderServiceRequests();
     initA11y();
     initAiHelper();
+    initGuideVideo();
     initLang();
 
     const hash = (location.hash || '').replace('#', '');
@@ -4081,6 +4082,16 @@
     if (!p || !ahOpen) return;
     ahOpen = false; p.classList.remove('open'); p.hidden = true;
     if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  /* 가이드 영상 폴백 — MP4를 불러올 수 없는 화면(피클 미니앱 등)에서는 포스터 + 브라우저 링크로 대체 */
+  function initGuideVideo() {
+    const v = $('guide-video'), fb = $('guide-fallback');
+    if (!v || !fb) return;
+    const showFb = () => { if (!fb.hidden) return; fb.hidden = false; v.hidden = true; };
+    v.addEventListener('error', showFb, true);
+    const src = v.querySelector('source');
+    if (src) src.addEventListener('error', showFb);
+    setTimeout(() => { if (v.readyState === 0 && (v.error || v.networkState === 3)) showFb(); }, 2500);
   }
   function initAiHelper() {
     renderAiHelperQuick();

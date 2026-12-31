@@ -1200,3 +1200,9 @@ input.invalid, textarea.invalid, select.invalid { border-color: var(--rose) !imp
 /* v2.3: 색만으로 상태를 구분하지 않도록 활성 칩·탭에 체크 아이콘 병기 */
 .filter-chip.active::before, .client-chip.active::before, .doc-tab.active::before { content: "✓ "; font-weight: 800; }
 .ah-act::before { content: "→ "; }
+
+/* v2.3: 가이드 영상 폴백 (미니앱 등 MP4 재생 불가 화면) */
+.guide-fallback { display: grid; gap: 8px; }
+.guide-fallback[hidden] { display: none !important; }
+.guide-fallback img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); display: block; }
+.guide-fallback .btn { justify-self: start; }
